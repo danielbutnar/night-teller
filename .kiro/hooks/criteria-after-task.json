@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Criteria after task",
+      "trigger": "PostTaskExec",
+      "description": "After a spec task finishes, list each cited acceptance criterion with its named test and add missing tests.",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec task has just finished. List each acceptance criterion the task cites and the named test that covers it. If a criterion has no test, write the test. Do not change, weaken, skip or delete any existing test. End with one line: criteria checked, tests added."
+      }
+    }
+  ]
+}
