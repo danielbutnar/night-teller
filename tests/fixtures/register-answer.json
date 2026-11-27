@@ -1,0 +1,8 @@
+{
+  "meta": { "total": 3 },
+  "data": [
+    { "data": { "NAME": "Example Bank One", "CERT": 90001, "WEBADDR": "www.example-one.test", "CITY": "Las Vegas", "STATE": "NV", "ID": "x1" }, "score": 1 },
+    { "data": { "NAME": "Example Bank Two", "CERT": 90002, "WEBADDR": null, "CITY": "Reno", "STATE": "NV" }, "score": 1 },
+    { "data": { "NAME": "Example Bank Three", "CERT": 90003, "WEBADDR": "www.example-three.test", "CITY": "Peoria", "STATE": "IL" }, "score": 1 }
+  ]
+}

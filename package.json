@@ -1,0 +1,15 @@
+{
+  "name": "night-teller",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "vitest run && node --test \"scripts/hooks/*.nodetest.mjs\" \"tests/hooks/*.test.mjs\"",
+    "fetch:register": "node scripts/fetch-register.mjs"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}
