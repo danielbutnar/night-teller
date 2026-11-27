@@ -4,4 +4,4 @@
 | 2026-11-27 | Kiro IDE | | | Sandbox: not used | 0 | | |
 | 2026-11-27 | Kiro IDE and CLI | | | Versions: Kiro IDE 1.5.49 (a2108536), Kiro CLI 3.6.0; model Auto | | | |
 | 2026-11-27 | Kiro IDE | Default | Auto | Sitting: repository, first commit, Part 6 (steering, hooks 1, 1b and 2 to 4, MCP file, reviewer agent) | 17.43 | f7f1e90 | |
-| 2026-11-27 | Kiro IDE and CLI | | | Fixed gitigonre by hand | | | |
+| 2026-11-27 | by hand | | | Fixed .gitignore by hand | | | |
