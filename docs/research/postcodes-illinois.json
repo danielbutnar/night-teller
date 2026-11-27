@@ -1,0 +1,247 @@
+{
+ "seed": 20261125,
+ "weighting": "even (the 2020 count could not be fetched: the Census service asked for a key)",
+ "universe": 1396,
+ "drawn": [
+  {
+   "code": "Q01",
+   "zcta": "60954",
+   "lat": 41.147708,
+   "lon": -87.622516,
+   "place": "Momence",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q02",
+   "zcta": "61114",
+   "lat": 42.306605,
+   "lon": -88.990894,
+   "place": "Rockford",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q03",
+   "zcta": "62281",
+   "lat": 38.70688,
+   "lon": -89.779355,
+   "place": "Saint Jacob",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q04",
+   "zcta": "60631",
+   "lat": 41.994769,
+   "lon": -87.813104,
+   "place": "Chicago",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q05",
+   "zcta": "60144",
+   "lat": 41.835076,
+   "lon": -88.51986,
+   "place": "Kaneville",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q06",
+   "zcta": "61439",
+   "lat": 41.029203,
+   "lon": -90.350207,
+   "place": "near Galesburg",
+   "how": "no register office in this postcode; nearest office's town (5.4 km)"
+  },
+  {
+   "code": "Q07",
+   "zcta": "62969",
+   "lat": 37.139667,
+   "lon": -89.333679,
+   "place": "near Tamms",
+   "how": "no register office in this postcode; nearest office's town (12.0 km)"
+  },
+  {
+   "code": "Q08",
+   "zcta": "61534",
+   "lat": 40.414961,
+   "lon": -89.664661,
+   "place": "Green Valley",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q09",
+   "zcta": "62841",
+   "lat": 37.858686,
+   "lon": -88.996437,
+   "place": "near Zeigler",
+   "how": "no register office in this postcode; nearest office's town (5.9 km)"
+  },
+  {
+   "code": "Q10",
+   "zcta": "61063",
+   "lat": 42.319457,
+   "lon": -89.340712,
+   "place": "Pecatonica",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q11",
+   "zcta": "62907",
+   "lat": 37.863159,
+   "lon": -89.495706,
+   "place": "Ava",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q12",
+   "zcta": "61447",
+   "lat": 40.8703,
+   "lon": -90.763381,
+   "place": "near Monmouth",
+   "how": "no register office in this postcode; nearest office's town (10.8 km)"
+  },
+  {
+   "code": "Q13",
+   "zcta": "61036",
+   "lat": 42.413689,
+   "lon": -90.375811,
+   "place": "Galena",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q14",
+   "zcta": "62610",
+   "lat": 39.538883,
+   "lon": -90.446226,
+   "place": "near Roodhouse",
+   "how": "no register office in this postcode; nearest office's town (8.9 km)"
+  },
+  {
+   "code": "Q15",
+   "zcta": "62434",
+   "lat": 38.842047,
+   "lon": -88.321795,
+   "place": "Ingraham",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q16",
+   "zcta": "62002",
+   "lat": 38.939234,
+   "lon": -90.134948,
+   "place": "Alton",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q17",
+   "zcta": "62901",
+   "lat": 37.740824,
+   "lon": -89.208976,
+   "place": "Carbondale",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q18",
+   "zcta": "62992",
+   "lat": 37.276105,
+   "lon": -89.141909,
+   "place": "Ullin",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q19",
+   "zcta": "61776",
+   "lat": 40.572114,
+   "lon": -88.870139,
+   "place": "near Bloomington",
+   "how": "no register office in this postcode; nearest office's town (8.2 km)"
+  },
+  {
+   "code": "Q20",
+   "zcta": "61572",
+   "lat": 40.797187,
+   "lon": -90.039721,
+   "place": "Yates City",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q21",
+   "zcta": "60417",
+   "lat": 41.427585,
+   "lon": -87.586149,
+   "place": "Crete",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q22",
+   "zcta": "62617",
+   "lat": 40.156822,
+   "lon": -90.16989,
+   "place": "near Astoria",
+   "how": "no register office in this postcode; nearest office's town (17.8 km)"
+  },
+  {
+   "code": "Q23",
+   "zcta": "62557",
+   "lat": 39.401766,
+   "lon": -89.105904,
+   "place": "Pana",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q24",
+   "zcta": "62692",
+   "lat": 39.583553,
+   "lon": -89.939164,
+   "place": "Waverly",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q25",
+   "zcta": "62884",
+   "lat": 38.085286,
+   "lon": -89.042349,
+   "place": "Sesser",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q26",
+   "zcta": "62896",
+   "lat": 37.892664,
+   "lon": -88.912076,
+   "place": "West Frankfort",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q27",
+   "zcta": "60050",
+   "lat": 42.329613,
+   "lon": -88.293245,
+   "place": "McHenry",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q28",
+   "zcta": "61477",
+   "lat": 40.495994,
+   "lon": -90.310552,
+   "place": "near Cuba",
+   "how": "no register office in this postcode; nearest office's town (9.7 km)"
+  },
+  {
+   "code": "Q29",
+   "zcta": "61332",
+   "lat": 41.188817,
+   "lon": -88.984548,
+   "place": "near Lostant",
+   "how": "no register office in this postcode; nearest office's town (8.2 km)"
+  },
+  {
+   "code": "Q30",
+   "zcta": "61421",
+   "lat": 41.187535,
+   "lon": -89.647909,
+   "place": "Bradford",
+   "how": "town of the register offices in this postcode"
+  }
+ ]
+}

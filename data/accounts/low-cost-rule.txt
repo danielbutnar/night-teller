@@ -1,0 +1,1 @@
+An account is in this table if the bank's own page shows a checking account with a monthly fee of $5 or less that charges no overdraft fees or allows no overdrafts.

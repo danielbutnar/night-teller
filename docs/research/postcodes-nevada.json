@@ -1,0 +1,279 @@
+{
+ "seed": 20261137,
+ "state": "NV",
+ "weighting": "in proportion to the 2010 count of people (POP10, 2010 gazetteer)",
+ "universe": 174,
+ "centres": "2010 gazetteer (INTPTLAT, INTPTLONG)",
+ "drawn": [
+  {
+   "code": "Q01",
+   "zcta": "89014",
+   "lat": 36.061711,
+   "lon": -115.058058,
+   "pop10": 36922,
+   "place": "Henderson",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q02",
+   "zcta": "89436",
+   "lat": 39.604161,
+   "lon": -119.689298,
+   "pop10": 36867,
+   "place": "Sparks",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q03",
+   "zcta": "89131",
+   "lat": 36.307145,
+   "lon": -115.245989,
+   "pop10": 43072,
+   "place": "Las Vegas",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q04",
+   "zcta": "89106",
+   "lat": 36.181688,
+   "lon": -115.163224,
+   "pop10": 25759,
+   "place": "Las Vegas",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q05",
+   "zcta": "89122",
+   "lat": 36.106445,
+   "lon": -115.040317,
+   "pop10": 45720,
+   "place": "Las Vegas",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q06",
+   "zcta": "89156",
+   "lat": 36.163408,
+   "lon": -114.988132,
+   "pop10": 27794,
+   "place": "near Las Vegas",
+   "how": "no register office in this postcode; nearest office's town (5.2 km)"
+  },
+  {
+   "code": "Q07",
+   "zcta": "89045",
+   "lat": 38.880562,
+   "lon": -116.968867,
+   "pop10": 1505,
+   "place": "near Tonopah",
+   "how": "no register office in this postcode; nearest office's town (93.2 km)"
+  },
+  {
+   "code": "Q08",
+   "zcta": "89419",
+   "lat": 40.374813,
+   "lon": -118.189048,
+   "pop10": 5150,
+   "place": "Lovelock",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q09",
+   "zcta": "89115",
+   "lat": 36.253638,
+   "lon": -115.041025,
+   "pop10": 58794,
+   "place": "Las Vegas",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q10",
+   "zcta": "89314",
+   "lat": 38.822807,
+   "lon": -115.772027,
+   "pop10": 158,
+   "place": "near Eureka",
+   "how": "no register office in this postcode; nearest office's town (80.7 km)"
+  },
+  {
+   "code": "Q11",
+   "zcta": "89128",
+   "lat": 36.196822,
+   "lon": -115.26437,
+   "pop10": 35669,
+   "place": "Las Vegas",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q12",
+   "zcta": "89044",
+   "lat": 35.902436,
+   "lon": -115.17894,
+   "pop10": 14260,
+   "place": "Henderson",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q13",
+   "zcta": "89110",
+   "lat": 36.171425,
+   "lon": -115.047748,
+   "pop10": 70994,
+   "place": "Las Vegas",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q14",
+   "zcta": "89183",
+   "lat": 35.995852,
+   "lon": -115.157608,
+   "pop10": 36005,
+   "place": "Las Vegas",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q15",
+   "zcta": "89061",
+   "lat": 36.086419,
+   "lon": -115.89833,
+   "pop10": 5252,
+   "place": "near Pahrump",
+   "how": "no register office in this postcode; nearest office's town (11.8 km)"
+  },
+  {
+   "code": "Q16",
+   "zcta": "89011",
+   "lat": 36.082721,
+   "lon": -114.968477,
+   "pop10": 19550,
+   "place": "near Henderson",
+   "how": "no register office in this postcode; nearest office's town (3.5 km)"
+  },
+  {
+   "code": "Q17",
+   "zcta": "89142",
+   "lat": 36.147921,
+   "lon": -115.036334,
+   "pop10": 33731,
+   "place": "Las Vegas",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q18",
+   "zcta": "89032",
+   "lat": 36.223177,
+   "lon": -115.172685,
+   "pop10": 40297,
+   "place": "North Las Vegas",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q19",
+   "zcta": "89403",
+   "lat": 39.231543,
+   "lon": -119.478309,
+   "pop10": 14158,
+   "place": "Dayton",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q20",
+   "zcta": "89101",
+   "lat": 36.172538,
+   "lon": -115.122231,
+   "pop10": 46055,
+   "place": "Las Vegas",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q21",
+   "zcta": "89169",
+   "lat": 36.124162,
+   "lon": -115.141303,
+   "pop10": 23304,
+   "place": "Las Vegas",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q22",
+   "zcta": "89801",
+   "lat": 41.247991,
+   "lon": -115.761405,
+   "pop10": 23298,
+   "place": "Elko",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q23",
+   "zcta": "89108",
+   "lat": 36.205266,
+   "lon": -115.223617,
+   "pop10": 70123,
+   "place": "Las Vegas",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q24",
+   "zcta": "89149",
+   "lat": 36.272251,
+   "lon": -115.292516,
+   "pop10": 31143,
+   "place": "Las Vegas",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q25",
+   "zcta": "89144",
+   "lat": 36.178887,
+   "lon": -115.320765,
+   "pop10": 18714,
+   "place": "near Las Vegas",
+   "how": "no register office in this postcode; nearest office's town (2.0 km)"
+  },
+  {
+   "code": "Q26",
+   "zcta": "89060",
+   "lat": 36.385724,
+   "lon": -116.060445,
+   "pop10": 10227,
+   "place": "near Pahrump",
+   "how": "no register office in this postcode; nearest office's town (20.3 km)"
+  },
+  {
+   "code": "Q27",
+   "zcta": "89104",
+   "lat": 36.151355,
+   "lon": -115.10869,
+   "pop10": 39909,
+   "place": "Las Vegas",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q28",
+   "zcta": "89119",
+   "lat": 36.084718,
+   "lon": -115.146127,
+   "pop10": 49445,
+   "place": "Las Vegas",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q29",
+   "zcta": "89410",
+   "lat": 38.871803,
+   "lon": -119.604152,
+   "pop10": 10557,
+   "place": "Gardnerville",
+   "how": "town of the register offices in this postcode"
+  },
+  {
+   "code": "Q30",
+   "zcta": "89048",
+   "lat": 36.165343,
+   "lon": -116.003323,
+   "pop10": 21169,
+   "place": "Pahrump",
+   "how": "town of the register offices in this postcode"
+  }
+ ]
+}
