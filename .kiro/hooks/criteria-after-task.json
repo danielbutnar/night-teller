@@ -7,7 +7,7 @@
       "description": "After a spec task finishes, list each cited acceptance criterion with its named test and add missing tests.",
       "action": {
         "type": "agent",
-        "prompt": "A spec task has just finished. List each acceptance criterion the task cites and the named test that covers it. If a criterion has no test, write the test. Do not change, weaken, skip or delete any existing test. End with one line: criteria checked, tests added."
+        "prompt": "A spec task has just finished. List each acceptance criterion the task cites and the named test that covers it. If a criterion has no test, write one among the project's own tests, never under tests/acceptance/, which is frozen once accepted; if it cannot be written elsewhere, name it in the last line instead. Do not change, weaken, skip or delete any existing test. End with one line: criteria checked, tests added, criteria without a test."
       }
     }
   ]
