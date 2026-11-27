@@ -12,13 +12,7 @@
 * What I changed: Any new behavior the design introduces goes back into `requirements.md` before I let Kiro generate the task list.
 * Did it happen again? Not yet — practice only covered one spec. (Check when the first design is drafted in Part 7.)
 
-## 3. False property caught by hand (P6)
-
-* What happened: Of the five properties I brought into the practice, one turned out to violate the practice's own rules. I only spotted it after working through a small example on paper. If a property is wrong, the test built from it won't actually verify the real rules.
-* What I changed: My review checklist now includes checking every property manually against a small case before running tasks, and I follow that step.
-* Did it happen again? Not yet — practice only covered one spec. (Check during manual property verification before running the first tasks in Part 7.)
-
-## 4. Supervised mode did not pause for file approval (P2, P4)
+## 3. Supervised mode did not pause for file approval (P2, P4)
 
 * What happened: Supervised mode is supposed to pause after every edit so I can approve or reject changes instead of letting files get modified without my sign-off. Two separate issues showed up:
    * P2 (steering): After the steering step, the mode menu switched to read `"Accept file changes"` instead of Supervised.
