@@ -17,11 +17,11 @@ const fixture = JSON.parse(
 );
 
 // A stand-in for fetch that serves pages cut from `rows`, with `total` as the register's count.
-function fakeRegister(rows, total = rows.length, pageSize = rows.length) {
-  const asked = [];
+function fakeRegister(rows: unknown[], total = rows.length, pageSize = rows.length) {
+  const asked: string[] = [];
   let inFlight = 0;
   let maxInFlight = 0;
-  const fn = async (url) => {
+  const fn = async (url: string) => {
     asked.push(url);
     inFlight++;
     maxInFlight = Math.max(maxInFlight, inFlight);
@@ -72,8 +72,8 @@ describe('fetch-register', () => {
   });
 
   it('stops at the first refusal and asks nothing else', async () => {
-    const asked = [];
-    const fn = async (url) => {
+    const asked: string[] = [];
+    const fn = async (url: string) => {
       asked.push(url);
       return { ok: false, status: 403, statusText: 'Forbidden' };
     };

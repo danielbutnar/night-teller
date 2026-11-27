@@ -2,11 +2,11 @@
 
 Source: `docs/research/tech.md`. Its dated notes govern. Reference only. Ask Daniel on any NOT DECIDED.
 ## Stack and versions
-- TypeScript on Node 24, exact patch versions pinned in `package.json` at install. Vitest for tests. fast-check for property tests. No framework in the core: pure functions over saved files.
+- TypeScript on Node 24, exact patch versions pinned in `package.json` at install. Vitest for tests. fast-check for property tests. @types/node (Node's types for the type-check). No framework in the core: pure functions over saved files.
 - No new dependency without asking. Source goes at the top level (for example `src/`). Update `structure.md`.
 
 ## Commands
-- `npm install`, `npm run dev`, `npm run build`, `npm run check` (type-check and lint).
+- `npm install`, `npm run dev`, `npm run build`, `npm run check` (type-check).
 - `npm test`, `npm run test:examples`, `npm run test:props`, `npm run accept`.
 - `npm run trips` writes `data/derived/trips.json`.
 - `data/derived/` stays in `.gitignore` until the trip's spec. Then Daniel lets that one file past.
