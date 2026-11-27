@@ -1,2 +1,3 @@
 | When | What it shows | Guide step | File |
 |---|---|---|---|
+| 2026-11-27 11:45 | first steering before any code | 6.1 A | film-09-first-steering-2026-11-27.png, film-09-first-steering-zoom-2026-11-27.png |
