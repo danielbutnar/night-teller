@@ -19,5 +19,5 @@ README.md              User-facing description
 ## Rules
 - No source directory exists yet. When adding code, create it at the top level (for example `src/`) and update this file.
 - Keep data in `data/`, research and process notes in `docs/`.
-- Don't edit `docs/research/` except to correct errors. Read `docs/research/acceptance.md` for what counts as done.
+- Never edit `docs/research/`, by a tool or by a shell command, not even to correct errors. It is read-only reference. Read `docs/research/acceptance.md` for what counts as done.
 - Before using any figure from the research notes, check it. Some are left out or superseded by later decisions (see the D9 note in `docs/research/tech.md`).
