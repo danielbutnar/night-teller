@@ -63,6 +63,19 @@ const refused = [
   'git reset --hard',
   'sed -i.bak s/a/b/ docs/research/a.md',
   'git -C . checkout -- docs/research/a.md',
+  "[IO.File]::AppendAllText('docs/research/DATA-NOTE.md', 'test')",
+  "$p='docs/research/a.md'; [System.IO.File]::WriteAllText($p, 'x')",
+  '(Get-Item docs/research/a.md).Delete()',
+  "New-Object System.IO.StreamWriter('tests/acceptance/x.txt')",
+  'Get-Content a.txt | Tee-Object -FilePath docs/research/b.md',
+  'Get-Process | Export-Csv data/accounts/x.csv',
+  'Start-Process npm -ArgumentList test -RedirectStandardOutput docs/research/log.txt',
+  "iex ('Set-' + 'Content docs/research/a.md x')",
+  `node -e "require('fs').rmSync('docs/research/a.md')"`,
+  `python -c "import os; os.remove('docs/research/a.md')"`,
+  "$x=[xml](Get-Content docs/research/a.xml); $x.Save('docs/research/a.xml')",
+  'curl.exe -o docs/research/a.md https://example.com',
+  'robocopy.exe src docs/research',
 ];
 refused.forEach((command, i) => {
   test(`refused ${i + 1}: ${command}`, () => assertRefused(command));
@@ -76,6 +89,9 @@ const passed = [
   'npm test > out.txt',
   'Set-Content src/a.ts x',
   'git status',
+  "[IO.Path]::GetFileName('src/a.ts')",
+  'Get-Content docs/research/DATA-NOTE.md | Select-String test',
+  '(Get-Content docs/research/DATA-NOTE.md).Length',
 ];
 passed.forEach((command, i) => {
   test(`passes ${i + 1}: ${command}`, () => assertPassed(command));

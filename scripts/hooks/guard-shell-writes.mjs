@@ -36,15 +36,31 @@ const WORDS = [
   'Remove-Item', 'Rename-Item', 'Clear-Content', 'Set-Item', 'Expand-Archive',
   'ni', 'sc', 'ac', 'ri', 'mi', 'cpi', 'tee', 'cp', 'mv', 'rm', 'rmdir', 'rd', 'del',
   'erase', 'copy', 'xcopy', 'robocopy', 'move', 'ren', '-OutFile',
+  'curl', 'wget', 'Start-BitsTransfer',
 ];
 const WORD_RES = [
-  ...WORDS.map((w) => [w, new RegExp(standalone(escapeRe(w)), 'i')]),
+  // Each word counts also with .exe right after it.
+  ...WORDS.map((w) => [w, new RegExp(standalone(`${escapeRe(w)}(?:\\.exe)?`), 'i')]),
   ['sed -i', new RegExp(`${standalone('sed')}[\\s\\S]*?${BEFORE}-i`, 'i')],
   ['tar -C/-x', new RegExp(`${standalone('tar')}[\\s\\S]*?${BEFORE}-[cx]`, 'i')],
   ['git checkout', new RegExp(`${standalone('git')}[\\s\\S]*?${standalone('checkout')}`, 'i')],
   ['git restore', new RegExp(`${standalone('git')}[\\s\\S]*?${standalone('restore')}`, 'i')],
 ];
 
+// Other ways of writing that are not one of the words above. Refused with a
+// guarded place, in any capitals.
+const WRITE_WAYS = [
+  ['::', /::/i],
+  ['New-Object', new RegExp(standalone('New-Object'), 'i')],
+  ['Tee-Object', new RegExp(standalone('Tee-Object'), 'i')],
+  ['Invoke-Expression', new RegExp(standalone('Invoke-Expression'), 'i')],
+  ['iex', new RegExp(standalone('iex'), 'i')],
+  ['Start-Transcript', new RegExp(standalone('Start-Transcript'), 'i')],
+  ['Compress-Archive', new RegExp(standalone('Compress-Archive'), 'i')],
+  ['Export-*', new RegExp(`${BEFORE}Export-`, 'i')],
+  ['-Redirect*', new RegExp(`${BEFORE}-Redirect`, 'i')],
+  ['a method call', /\.[A-Za-z_]\w*\(/],
+];
 // Refused whatever they name.
 const ALWAYS = [
   ['git reset --hard', new RegExp(`${standalone('git')}[\\s\\S]*?${standalone('reset')}[\\s\\S]*?${standalone('--hard')}`, 'i')],
@@ -76,6 +92,8 @@ export function judge(text) {
   if (!place) return null;
   const word = WORD_RES.find(([, re]) => re.test(text));
   if (word) return `refused: "${word[0]}" with ${place[0]}`;
+  const way = WRITE_WAYS.find(([, re]) => re.test(text));
+  if (way) return `refused: "${way[0]}" with ${place[0]}`;
   const sign = findRedirect(text);
   if (sign) return `refused: "${sign}" with ${place[0]}`;
   return null;
