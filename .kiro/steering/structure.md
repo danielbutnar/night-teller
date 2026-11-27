@@ -6,7 +6,7 @@ data/accounts/         Hand-built account data
   accounts.csv         Bank account table, with source link and date read
   trade-names.csv      Trade name to legal name map
   low-cost-rule.txt    Rule for what counts as low-cost
-docs/research/         Pre-build research by Claude. Reference only, no reusable code
+docs/research/         Reference pages made before the build, outside Kiro. Read, never edited.
   product.md, tech.md, decision.md, story.md, acceptance.md, core-step.md,
   three-minutes.md, kiro-surface.md, DATA-NOTE.md
   postcodes-illinois.json, postcodes-nevada.json
