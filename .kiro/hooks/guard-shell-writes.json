@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Guard shell writes",
+      "trigger": "PreToolUse",
+      "description": "Refuses shell commands that write to guarded places (docs/research, data/accounts, data/timetables, tests/acceptance, the hook log, .env, .pem, .key).",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "node scripts/hooks/guard-shell-writes.mjs",
+        "timeout": 10
+      }
+    }
+  ]
+}
