@@ -11,6 +11,8 @@
     "checkJs": false,
     "skipLibCheck": true,
     "esModuleInterop": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
     "forceConsistentCasingInFileNames": true
   },
   "include": ["src", "tests/**/*.ts"]

@@ -222,6 +222,8 @@ export function checkKeys(
 
 Responsibilities, and nothing else: locate and read the accounts table, the register and its note, the trade-names table, and the keys file (path from `ACCEPT_KEYS`, else `data/accounts/keys.csv`); call `parseAccountsTable`, `parseRegister`, `parseTradeNamesTable`, `joinAccounts`, then `checkKeys`; write `accept-result.json` at the project root; set `process.exitCode` per Requirement 11.8/11.9. If the keys file is missing it stops before calling `checkKeys` and reports `keys file missing` (9.1, 13.1) without writing a misleading result.
 
+**How the runner loads the `.ts` sources.** The files under `src/` import each other with `.js` specifiers, and Node's type stripping does not turn a `.js` import into a `.ts` file. A helper that only `scripts/accept.mjs` imports closes that gap: it calls `module.registerHooks` (checked present in the installed Node, v24.19.0) before anything from `src/` is imported, and its resolve hook maps a relative `.js` specifier that is not found to the `.ts` file beside it. The helper has its own test. `package.json`, Vitest and `tsc` do not load it. Task 10 builds it. Because Node only strips types, `tsconfig.json` sets `erasableSyntaxOnly` (no enums, namespaces or parameter properties) and `verbatimModuleSyntax` (a type-only import must be `import type`), so `npm run check` reports a source file that Node could not load.
+
 `accept-result.json` shape:
 
 ```json
