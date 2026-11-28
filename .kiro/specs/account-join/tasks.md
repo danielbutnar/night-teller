@@ -146,10 +146,11 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Made-up tables, made-up joins results and made-up keys lines. No `keys.csv`.
     - Test "empty keys file fails": Requirement 9.2.
     - Test "a table row with no line fails and reports the row number": 9.3.
-    - Test "a line naming a row the table lacks fails and reports the row number": 9.4.
+    - Test "a line naming a row the table lacks fails and reports the line's number in the Keys_File": 9.4.
     - Test "a row number that is not a whole number fails": 9.5.
-    - Test "a key that is neither a whole number nor `none`, or a wrong cell count, fails, names the line by row number as malformed, and the output holds none of the line's text": 9.6.
-    - Test "a row number repeated fails and reports it": 9.7.
+    - Test "a key that is neither a whole number nor `none`, or a wrong cell count, fails, names the line by its number in the Keys_File as malformed, and the output holds none of its cells": 9.6.
+    - Test "a row number repeated fails and reports the numbers of both lines in the Keys_File": 9.7.
+    - Test "a keys file with its two columns swapped, and a line that holds only a nine-digit key, each fail the run, and no key appears in the result or its reasons": 9.14.
     - Test "no row compared with a Key fails": 9.8.
     - Test "row numbers compare as whole numbers (`07` equals `7`)": 9.9.
     - Test "the checker has no file access": 9.10 (call it with no file system available and check the signature takes only values).
@@ -163,7 +164,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Test "a pass needs at least one compared row": 11.1, 13.3.
     - Test "no Key value appears anywhere in the result": 10.6, 11.6.
     - Test "all of the above run without Daniel's keys": 9.11, 10.8.
-    - _Requirements: 1.12, 1.13, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.11, 9.13, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 11.1, 11.4, 11.6, 11.7, 13.3_
+    - _Requirements: 1.12, 1.13, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.11, 9.13, 9.14, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 11.1, 11.4, 11.6, 11.7, 13.3_
   - [-] 9.2 Implement `checkKeys` and its types (`KeyedLine`, `RowCheck`, `KeyCheckResult`)
     - Pure. No file access. The result holds no Key and, for an Untied row, no institution that fits.
     - _Requirements: 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.13, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 11.1, 11.4, 11.5, 11.6, 11.7_
@@ -177,6 +178,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
 - [ ] 10. The acceptance runner and `npm run accept`
   - [~] 10.1 Write tests in `tests/accept-runner.test.ts` (runner exercised as a child process or imported function, against made-up files in a temp folder)
     - Point `ACCEPT_KEYS` at a made-up keys file in a temp folder. Never open `data/accounts/keys.csv`.
+    - Write this test first. Test "given through `ACCEPT_KEYS` a made-up keys file in a temporary folder whose keys have nine digits, so that no row is tied as its key says, the runner prints none of those keys on standard output or standard error, and its result file holds none of them, also when the made-up file's two columns are swapped": 9.14, 10.6, 11.6.
     - Test "when the keys file path does not exist the runner exits non-zero, prints `keys file missing`, and writes no `accept-result.json`": Requirements 9.1, 13.1, 13.2.
     - Test "`ACCEPT_KEYS` selects the keys file; unset, the default path is `data/accounts/keys.csv`" (assert on the resolved path value only, without opening the default): 9.12.
     - Test "a missing or unreadable register file and note file make the run fail naming the file": 2.5, 2.6, 2.7.
@@ -185,7 +187,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Test "exit code is non-zero when any row failed or the run failed, and zero when all conditions pass": 11.8, 11.9.
     - Test "the runner does not claim a pass when no row was compared": 13.3.
     - Test "the runner writes only `accept-result.json`; it never writes the accounts table or the trade-names table": 12.3, 12.4.
-    - _Requirements: 2.4, 2.5, 2.6, 2.7, 9.1, 9.12, 11.2, 11.3, 11.4, 11.5, 11.6, 11.8, 11.9, 12.3, 12.4, 13.1, 13.2, 13.3_
+    - _Requirements: 2.4, 2.5, 2.6, 2.7, 9.1, 9.12, 9.14, 10.6, 11.2, 11.3, 11.4, 11.5, 11.6, 11.8, 11.9, 12.3, 12.4, 13.1, 13.2, 13.3_
   - [~] 10.2 Implement `scripts/accept.mjs` and add `"accept": "node scripts/accept.mjs"` to `package.json` scripts
     - The only code that opens a keys file: path from `ACCEPT_KEYS`, else `data/accounts/keys.csv`.
     - Reads the accounts table, register, note and trade-names table; calls `parseAccountsTable`, `parseRegister`, `parseRegisterNote`, `parseTradeNamesTable`, `joinAccounts`, `checkKeys`; writes `accept-result.json` at the project root; sets the exit code.

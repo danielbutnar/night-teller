@@ -48,3 +48,6 @@
 {"time":"2026-11-28T16:43:44.464Z","hook":"Tests after task","task":"8.1","passed":false,"testsPassed":119,"testsFailed":0}
 {"time":"2026-11-28T16:43:45.560Z","hook":"Tests after task","task":"9.1","passed":false,"testsPassed":119,"testsFailed":0}
 {"time":"2026-11-28T16:48:22.627Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T16:51:57.580Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T16:54:37.807Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T16:58:53.005Z","hook":"Guard shell writes","tool":"shell","result":"refused"}

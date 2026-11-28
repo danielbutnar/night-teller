@@ -190,16 +190,17 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 1. IF the Keys_File is missing, THEN THE Acceptance_Runner SHALL fail the run and SHALL report `keys file missing`.
 2. IF the Keys_File is empty, THEN THE Key_Checker SHALL fail the run.
 3. IF a row of the Accounts_Table has no line in the Keys_File, THEN THE Key_Checker SHALL fail the run and SHALL report the row's number.
-4. IF a line of the Keys_File names a row that the Accounts_Table does not have, THEN THE Key_Checker SHALL fail the run and SHALL report the line's row number.
+4. IF a line of the Keys_File names a row that the Accounts_Table does not have, THEN THE Key_Checker SHALL fail the run and SHALL report the line's number in the Keys_File.
 5. IF the row number of a line is not a whole number, THEN THE Key_Checker SHALL fail the run.
-6. IF a line of the Keys_File has a key that is neither a whole number nor `none`, or has a wrong number of cells, THEN THE Key_Checker SHALL fail the run, SHALL name the line by its row number and as malformed, and SHALL NOT print the line's text.
-7. IF a row number stands twice in the Keys_File, THEN THE Key_Checker SHALL fail the run and SHALL report the row's number.
+6. IF a line of the Keys_File has a key that is neither a whole number nor `none`, or has a wrong number of cells, THEN THE Key_Checker SHALL fail the run, SHALL name the line by its number in the Keys_File and as malformed, and SHALL print none of its cells.
+7. IF a row number stands twice in the Keys_File, THEN THE Key_Checker SHALL fail the run and SHALL report the numbers of both lines in the Keys_File.
 8. IF no row was compared with a Key, THEN THE Key_Checker SHALL fail the run.
 9. THE Key_Checker SHALL compare row numbers as whole numbers.
 10. THE Key_Checker SHALL open no file; it SHALL take the rows and the lines as values.
-11. THE test suite SHALL test each failure of criteria 2 to 8 and of criterion 13 on a made-up table and a made-up keys file, and these tests SHALL run in `npm test` without Daniel's keys.
+11. THE test suite SHALL test each failure of criteria 2 to 8 and of criteria 13 and 14 on a made-up table and a made-up keys file, and these tests SHALL run in `npm test` without Daniel's keys.
 12. THE Acceptance_Runner SHALL take the path of the Keys_File from the environment variable `ACCEPT_KEYS` when it is set, and SHALL use `data/accounts/keys.csv` when it is not.
 13. IF the Join has rejected a row of the Accounts_Table because its first cell is not a whole number, THEN THE Key_Checker SHALL fail the run and SHALL report the row by its line number in the file and as a row without a number.
+14. THE Key_Checker SHALL print no cell of a line of the Keys_File in any report, so that a key that stands in the place of a row number, as in a file whose columns are swapped, is never printed.
 
 ### Requirement 10: Compare each keyed row with its key
 

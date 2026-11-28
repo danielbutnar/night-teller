@@ -212,7 +212,7 @@ export function checkKeys(
   tableRowNumbers: number[],        // every row number the table has, rejected rows included
   rejectedRows: RejectedRow[],      // from Requirement 1, so rejected rows can still be matched to a Key line; those with row: null cannot be, and fail the run (9.13)
   joinResults: Map<number, JoinResult>,
-  keyLines: string[],               // raw non-empty lines of the keys file, unparsed
+  keyLines: string[],               // every line of the keys file, blank ones included, in the file's order, unparsed; checkKeys skips the blank ones (empty or white space only, a trailing carriage return included), so they are neither checked nor counted, but they still take a line number
 ): KeyCheckResult;
 ```
 
@@ -220,7 +220,7 @@ export function checkKeys(
 
 ### `scripts/accept.mjs`
 
-Responsibilities, and nothing else: locate and read the accounts table, the register and its note, the trade-names table, and the keys file (path from `ACCEPT_KEYS`, else `data/accounts/keys.csv`); call `parseAccountsTable`, `parseRegister`, `parseTradeNamesTable`, `joinAccounts`, then `checkKeys`; write `accept-result.json` at the project root; set `process.exitCode` per Requirement 11.8/11.9. If the keys file is missing it stops before calling `checkKeys` and reports `keys file missing` (9.1, 13.1) without writing a misleading result.
+Responsibilities, and nothing else: locate and read the accounts table, the register and its note, the trade-names table, and the keys file (path from `ACCEPT_KEYS`, else `data/accounts/keys.csv`); call `parseAccountsTable`, `parseRegister`, `parseTradeNamesTable`, `joinAccounts`, then `checkKeys`; write `accept-result.json` at the project root; set `process.exitCode` per Requirement 11.8/11.9. `scripts/accept.mjs` gives the key checker every line of the keys file, blank ones included, in the file's order, so that a line's number in a report is its line in the file. If the keys file is missing it stops before calling `checkKeys` and reports `keys file missing` (9.1, 13.1) without writing a misleading result.
 
 **How the runner loads the `.ts` sources.** The files under `src/` import each other with `.js` specifiers, and Node's type stripping does not turn a `.js` import into a `.ts` file. A helper that only `scripts/accept.mjs` imports closes that gap: it calls `module.registerHooks` (checked present in the installed Node, v24.19.0) before anything from `src/` is imported, and its resolve hook maps a relative `.js` specifier that is not found to the `.ts` file beside it. Static imports are resolved before a file's body runs, so `scripts/accept.mjs` registers the hook first and then loads every module from `src/` with `await import()`, never with a static import. The helper has its own test. `package.json`, Vitest and `tsc` do not load it. Task 10 builds it. Because Node only strips types, `tsconfig.json` sets `erasableSyntaxOnly` (no enums, namespaces or parameter properties) and `verbatimModuleSyntax` (a type-only import must be `import type`), so `npm run check` reports a source file that Node could not load.
 
@@ -374,10 +374,10 @@ All generators for Properties 2–9 and 14 draw institution names and web addres
 | Keys file missing | Runner fails with `keys file missing`, changes nothing else | 9.1, 13.1, 13.2 |
 | Keys file empty | Key_Checker fails the run | 9.2 |
 | Table row with no keys-file line | Key_Checker fails, names the row | 9.3 |
-| Keys-file line naming a row the table lacks | Key_Checker fails, names the line's row number | 9.4 |
+| Keys-file line naming a row the table lacks | Key_Checker fails, names the line by its line number in the file, prints none of its cells | 9.4 |
 | Row number not a whole number | Key_Checker fails | 9.5 |
-| Malformed line (bad key token or wrong cell count) | Key_Checker fails, names the line by row number and "malformed"; never prints the line's text | 9.6 |
-| Row number repeated in keys file | Key_Checker fails, names the row | 9.7 |
+| Malformed line (bad key token or wrong cell count) | Key_Checker fails, names the line by its line number in the file and "malformed"; prints none of its cells | 9.6 |
+| Row number repeated in keys file | Key_Checker fails, names both lines by their line numbers in the file; prints none of their cells | 9.7 |
 | Zero rows compared with a Key | Key_Checker fails | 9.8 |
 | Rejected row carries a Key | Key_Checker counts it failed, named as rejected with its cell count; not treated as missing | 10.7 |
 | Counts don't reconcile (11.7) | Key_Checker fails | 11.7 |
@@ -407,5 +407,7 @@ Every failure above is reported through the result object/`accept-result.json` a
 **Integration test for Requirement 6.5–6.14** (run once over real cached data, not 100 random iterations — this is explicitly an integration-style check per the requirement's own test-construction rules, not a property test): build a table at run time from the real saved register (`data/cache/fdic-institutions.json`) using a fixed seed, sized between the real accounts-table row count and the register's institution count, with rows exercising all four outcomes (domain tie, legal-name tie, trade-name tie, untied); run the real Join against it and assert only that it completes and every row gets exactly one outcome. No network, no write to any file, no dependency on `data/accounts/keys.csv`.
 
 **Acceptance tests** (`tests/acceptance/account-join/`): given rows and keys-file lines handed to them by `scripts/accept.mjs`, they open neither `accounts.csv` nor `keys.csv` themselves and hold no row of either — they exercise the wiring between the Join, the Key_Checker and the runner's result file, on data the runner passes in.
+
+The acceptance tests never put a key, or anything taken from a line of the keys file, into a test's name, into a value that an assertion prints when it fails, into console output, or into a snapshot. A check that no cell of the result carries a key compares whole cells for equality, and its message names only the row.
 
 **What is explicitly not covered by PBT**: Requirement 7's name scan, Requirement 9–10's enumerable error conditions, and Requirement 6.5's real-data completeness check are example/integration tests by design — each is a discrete condition or a single real-data run, not a universal statement that benefits from 100+ random iterations.

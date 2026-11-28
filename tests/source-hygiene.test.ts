@@ -59,11 +59,22 @@ function columnValues(csvPath: string, columns: string[]): string[] {
   return values;
 }
 
-// Minimum length of a cell value to be compared: 5 characters.
-// Shorter values ("BMO", "Citi", a lone letter) occur inside ordinary words and
-// identifiers, so a match would not show a bank name in the code, only chance.
-// Longer values are specific enough that a match is a real copy of a name.
+// A cell value of 5 characters or more is matched as a substring, in any capitals.
+// A shorter value ("BMO", "Citi") occurs inside ordinary words and identifiers, so
+// it is matched only as a whole word, in any capitals. A lone character is skipped.
 const MIN_NAME_LENGTH = 5;
+const MIN_WORD_LENGTH = 2;
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// True when `text` (lower case) holds `name` (lower case) in the way its length requires.
+function holdsName(text: string, name: string): boolean {
+  if (name.length >= MIN_NAME_LENGTH) return text.includes(name);
+  const word = new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRegExp(name)}(?![\\p{L}\\p{N}_])`, 'u');
+  return word.test(text);
+}
 
 const srcFiles = listFiles(join(ROOT, 'src'));
 const scriptFiles = listFiles(join(ROOT, 'scripts'));
@@ -86,17 +97,28 @@ describe('source hygiene', () => {
         'register_legal_name',
       ]),
     ]
-      .filter((v) => v.length >= MIN_NAME_LENGTH)
+      .filter((v) => v.length >= MIN_WORD_LENGTH)
       .map((v) => v.toLowerCase());
     expect(srcFiles.length).toBeGreaterThan(0);
     const hits: string[] = [];
     for (const file of [...srcFiles, ...scriptFiles]) {
       const text = read(file).toLowerCase();
       for (const name of new Set(names)) {
-        if (text.includes(name)) hits.push(`${rel(file)} holds a name of length ${name.length}`);
+        if (holdsName(text, name)) hits.push(`${rel(file)} holds a name of length ${name.length}`);
       }
     }
     expect(hits).toEqual([]);
+  });
+
+  // Requirements 7.1, 7.2
+  it('name test helper: a text that holds BMO as a word is caught, in any capitals', () => {
+    expect(holdsName('const bank = "bmo";', 'bmo')).toBe(true);
+    expect(holdsName('// see BMO, then go'.toLowerCase(), 'bmo')).toBe(true);
+  });
+
+  // Requirements 7.1, 7.2
+  it('name test helper: the word submodule, which holds the letters bmo, is not caught', () => {
+    expect(holdsName('git submodule update'.toLowerCase(), 'bmo')).toBe(false);
   });
 
   // Requirements 12.3, 12.4, 2.2

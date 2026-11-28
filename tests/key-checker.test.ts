@@ -48,10 +48,31 @@ describe('checkKeys: the keys file as a whole', () => {
     expect(r.runFailureReason).toMatch(/\b31\b/);
   });
 
-  it('a line naming a row the table lacks fails and reports the row number (9.4)', () => {
+  it('a line naming a row the table lacks fails and reports the line number, not the row number (9.4)', () => {
     const r = checkKeys(baseRows, none, baseJoins(), [...baseLines, '47,100']);
     expect(r.pass).toBe(false);
-    expect(r.runFailureReason).toMatch(/\b47\b/);
+    expect(r.runFailureReason).toMatch(/\b4\b/);
+    expect(r.runFailureReason).not.toMatch(/\b47\b/);
+  });
+
+  it('a keys file with its two columns swapped and nine-digit made-up keys fails and prints no key (9.14)', () => {
+    const swapped = ['123456789,1', '234567891,2', '345678912,3'];
+    const r = checkKeys(baseRows, none, baseJoins(), swapped);
+    expect(r.pass).toBe(false);
+    const out = JSON.stringify(r);
+    for (const key of ['123456789', '234567891', '345678912']) {
+      expect(out).not.toContain(key);
+      expect(r.runFailureReason ?? '').not.toContain(key);
+    }
+  });
+
+  it('a line that holds only a nine-digit key fails and prints no key (9.6, 9.14)', () => {
+    const r = checkKeys(baseRows, none, baseJoins(), [...baseLines, '987654321']);
+    expect(r.pass).toBe(false);
+    expect(r.runFailureReason ?? '').toMatch(/\b4\b/);
+    expect(r.runFailureReason ?? '').toMatch(/malformed/i);
+    expect(JSON.stringify(r)).not.toContain('987654321');
+    expect(r.runFailureReason ?? '').not.toContain('987654321');
   });
 
   it('a row number that is not a whole number fails (9.5)', () => {
@@ -61,25 +82,64 @@ describe('checkKeys: the keys file as a whole', () => {
     }
   });
 
-  it('a bad key or wrong cell count fails, names the line by row number as malformed, and shows none of its text (9.6)', () => {
+  it('a bad key or wrong cell count fails, names the line by its line number as malformed, and prints none of its cells (9.6)', () => {
+    // The bad line stands third in the file and names row 2, so line number and row number differ.
     const cases = ['2,zzqx9', '2,100,extra', '2'];
     for (const bad of cases) {
-      const lines = ['1,100', bad, '3,300'];
+      const lines = ['1,100', '3,300', bad];
       const r = checkKeys(baseRows, none, baseJoins(), lines);
       expect(r.pass, bad).toBe(false);
-      expect(r.runFailureReason ?? '', bad).toMatch(/\b2\b/);
-      expect(r.runFailureReason ?? '', bad).toMatch(/malformed/i);
+      const reason = r.runFailureReason ?? '';
+      expect(reason, bad).toMatch(/\b3\b/);
+      expect(reason, bad).toMatch(/malformed/i);
       const out = JSON.stringify(r);
-      expect(out, bad).not.toContain('zzqx9');
-      expect(out, bad).not.toContain('extra');
-      expect(out, bad).not.toContain(bad);
+      for (const cell of bad.split(',')) {
+        // Short cells such as the row number 2 are checked as whole numbers in the reason.
+        expect(reason, bad).not.toMatch(new RegExp(`\\b${cell}\\b`));
+        if (cell.length >= 5 || /[a-z]/.test(cell)) expect(out, bad).not.toContain(cell);
+      }
+      expect(reason, bad).not.toContain(bad);
     }
   });
 
-  it('a row number repeated fails and reports it (9.7)', () => {
-    const r = checkKeys(baseRows, none, baseJoins(), [...baseLines, '2,200']);
+  it('a blank line in the middle and a line break at the end change nothing: same pass, same counts (11.4)', () => {
+    const plain = checkKeys(baseRows, none, baseJoins(), baseLines);
+    const r = checkKeys(baseRows, none, baseJoins(), ['1,100', '', '2,200', '3,300', '']);
+    expect(r.pass).toBe(true);
+    expect(r.counts).toEqual(plain.counts);
+    expect(r.failures).toEqual([]);
+    const spaced = checkKeys(baseRows, none, baseJoins(), ['1,100', '   \t', '2,200', '3,300']);
+    expect(spaced.pass).toBe(true);
+    expect(spaced.counts).toEqual(plain.counts);
+  });
+
+  it('the same file with Windows line ends passes the same (11.4)', () => {
+    const plain = checkKeys(baseRows, none, baseJoins(), baseLines);
+    const r = checkKeys(baseRows, none, baseJoins(), ['1,100\r', '\r', '2,200\r', '3,300\r', '']);
+    expect(r.pass).toBe(true);
+    expect(r.counts).toEqual(plain.counts);
+    expect(r.failures).toEqual([]);
+  });
+
+  it('a malformed line after a blank line is named by its line number in the file (9.6)', () => {
+    const r = checkKeys(baseRows, none, baseJoins(), ['1,100', '', '2,zzqx9', '3,300']);
+    expect(r.pass).toBe(false);
+    const reason = r.runFailureReason ?? '';
+    expect(reason).toMatch(/malformed/i);
+    expect(reason).toMatch(/\b3\b/);
+    expect(reason).not.toMatch(/\b4\b/);
+    expect(reason).not.toMatch(/\b2\b/);
+    expect(JSON.stringify(r)).not.toContain('zzqx9');
+  });
+
+  it('a row number repeated fails and reports the numbers of both lines, not the row number (9.7)', () => {
+    const rows = [11, 12, 13];
+    const jr = joins([[11, tied(100)], [12, tied(200)], [13, tied(300)]]);
+    const r = checkKeys(rows, none, jr, ['11,100', '12,200', '13,300', '12,200']);
     expect(r.pass).toBe(false);
     expect(r.runFailureReason).toMatch(/\b2\b/);
+    expect(r.runFailureReason).toMatch(/\b4\b/);
+    expect(r.runFailureReason).not.toMatch(/\b12\b/);
   });
 
   it('no row compared with a Key fails (9.8)', () => {
