@@ -217,20 +217,23 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
   - Give the one-line record for `docs/kiro/log.md`: what changed and which tests cover it.
   - _Requirements: 9.1, 11.1, 11.2, 11.8, 11.9, 13.1, 13.2, 13.3_
 
-- [ ] 14. Change the join to the narrowing rule (Daniel's decision to change the spec)
+- [x] 14. Change the join to the narrowing rule (Daniel's decision to change the spec)
   - Added after task 13's first run.
   - The requirements (4.5, 5.1 to 5.10), the glossary and the design (Property 7, Property 8, the `join.ts` section) are already changed. This task changes the tests, then the code.
-  - [ ] 14.1 Rewrite the tests of the old rule, before the code
+  - [x] 14.1 Rewrite the tests of the old rule, before the code
     - `tests/join.test.ts`: replace the test "two institutions with the same reduced domain leave the row Untied naming both, in ascending CERT order" with the narrowing examples listed in 7.1, and rewrite the "multi" part of "once a step ties a row no later step runs".
     - `tests/join.property.test.ts`: rewrite Property 7 and the reference of Property 8 to the new rule.
     - Every institution in the new tests is made up: they share a web address and differ in name. No bank is named.
     - Run `npx vitest run join` and show the new tests fail against the unchanged `src/join/join.ts`. Do not change `tests/acceptance/`.
+    - Covered by, in `tests/join.test.ts`, the describe "a step that fits two or more narrows the next step" (the legal name narrows to one; the trade name narrows to one; the legal name looks only among the domain's fits; a trade-name line that fits none leaves the row Untied naming them all; the legal name narrows to two and a trade name fits none; two that remain are named in ascending CERT order; institutions that share a CERT; a page address no institution holds) and "once a step ties a row no later step runs", "no step ties a row: Untied with fitting: [], no guess", and "two institutions sharing a CERT both fit and the row names both"; in `tests/join.property.test.ts`, the describe "property 7" (eight tests) and "property 8: the result equals trying domain, then legal name (if not empty), then trade name, each among the institutions the steps before kept". Done in the spec-change chat, committed in 532463c. The failing run against the old `join.ts` was not repeated here.
     - _Requirements: 4.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.8, 5.9, 5.10_
-  - [ ] 14.2 Change `src/join/join.ts` to the narrowing rule
+  - [x] 14.2 Change `src/join/join.ts` to the narrowing rule
     - Keep the signature of `joinRow` and `joinAccounts` and the shape of `JoinResult`. No bank fact in the code.
+    - Covered by the tests named in 14.1, and for 5.6 and 5.7 by `tests/join.test.ts` "an empty legal_name_on_page skips the legal-name step" and "once a step ties a row no later step runs"; for the whole register by `tests/join.integration.test.ts` "the join completes over the whole real register with a made-up table and every row gets exactly one outcome"; for no bank fact in the code by `tests/source-hygiene.test.ts`. Done in the spec-change chat, committed in 532463c.
     - _Requirements: 4.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10_
-  - [ ] 14.3 Run `npm run check` and `npm test`
+  - [x] 14.3 Run `npm run check` and `npm test`
     - Claim a pass only after seeing both pass in this session. Report any failing test and its input; do not weaken one.
+    - Seen in this session: `npm run check` exit 0; `npm test` 187 Vitest tests in 16 files and 197 Node tests, none failing. Criteria 5.1 to 5.10 are covered by the tests named in 14.1 and 14.2.
     - _Requirements: 5.1 to 5.10_
 
 ## Notes
