@@ -1,0 +1,147 @@
+// Run with: node --test scripts/hooks/guard-keys.nodetest.mjs
+// Every case runs the script as a separate process with the event on standard
+// input, ends after ten seconds and then fails, and sets HOOK_LOG to a
+// temporary file. No case creates, opens or reads data/accounts/keys.csv.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const SCRIPT = resolve(HERE, 'guard-keys.mjs');
+const ROOT = resolve(HERE, '..', '..');
+const TEN_SECONDS = 10_000;
+
+function run(stdin) {
+  const dir = mkdtempSync(join(tmpdir(), 'guard-keys-'));
+  const log = join(dir, 'hook-log.jsonl');
+  const r = spawnSync(process.execPath, [SCRIPT], {
+    input: stdin,
+    encoding: 'utf8',
+    timeout: TEN_SECONDS,
+    env: { ...process.env, HOOK_LOG: log },
+  });
+  const logged = existsSync(log) ? readFileSync(log, 'utf8') : '';
+  rmSync(dir, { recursive: true, force: true });
+  assert.equal(r.error, undefined, `the case did not end within 10 s: ${r.error}`);
+  assert.equal(r.signal, null, `the script was killed by ${r.signal}`);
+  return { status: r.status, stderr: r.stderr, logged };
+}
+
+const shellEvent = (command) =>
+  JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'shell', tool_input: { command } });
+const readEvent = (path) =>
+  JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'read', tool_input: { path } });
+
+function assertRefused(stdin, tool) {
+  const r = run(stdin);
+  assert.equal(r.status, 2, `expected exit 2, got ${r.status}; stderr: ${r.stderr}`);
+  assert.equal(r.stderr.trim().split('\n').length, 1, 'one line on standard error');
+  const lines = r.logged.trim().split('\n');
+  assert.equal(lines.length, 1, 'exactly one log line');
+  const entry = JSON.parse(lines[0]);
+  assert.deepEqual(Object.keys(entry).sort(), ['file', 'hook', 'result', 'time', 'tool']);
+  assert.equal(entry.hook, 'Guard the keys');
+  assert.equal(entry.tool, tool);
+  assert.equal(entry.file, 'keys.csv');
+  assert.equal(entry.result, 'refused');
+  assert.ok(!Number.isNaN(Date.parse(entry.time)), 'the time can be read');
+}
+
+function assertPassed(stdin) {
+  const r = run(stdin);
+  assert.equal(r.status, 0, `expected exit 0, got ${r.status}; stderr: ${r.stderr}`);
+  assert.equal(r.logged, '', 'nothing is logged');
+}
+
+function assertRefusedUnread(stdin) {
+  const r = run(stdin);
+  assert.equal(r.status, 2, `expected exit 2, got ${r.status}; stderr: ${r.stderr}`);
+  assert.equal(r.stderr.trim().split('\n').length, 1, 'one line on standard error');
+  assert.ok(r.stderr.includes('the guard could not read the event'), `reason: ${r.stderr}`);
+  const lines = r.logged.trim().split('\n');
+  assert.equal(lines.length, 1, 'exactly one log line');
+  const entry = JSON.parse(lines[0]);
+  assert.deepEqual(Object.keys(entry).sort(), ['hook', 'path', 'result', 'time']);
+  assert.equal(entry.hook, 'Guard the keys');
+  assert.equal(entry.path, 'unread');
+  assert.equal(entry.result, 'refused');
+  assert.ok(!Number.isNaN(Date.parse(entry.time)), 'the time can be read');
+}
+
+test('refuses an event that cannot be read as JSON', () => assertRefusedUnread('this is not json'));
+
+test('refuses an event that holds neither a command nor a path', () =>
+  assertRefusedUnread(JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'read', tool_input: {} })));
+
+const outsideDir = join(tmpdir(), 'somewhere-else');
+
+const refusedReads = [
+  ['a read of data/accounts/keys.csv', 'data/accounts/keys.csv'],
+  ['a read of Data\\Accounts\\KEYS.CSV', 'Data\\Accounts\\KEYS.CSV'],
+  ['a read of keys.csv with dots and spaces at its end', 'docs/KEYS.csv. . '],
+  ['a read of keys.csv in another folder of this repository', 'tests/fixtures/keys.csv'],
+  ['a read of keys.csv in a folder outside this repository', join(outsideDir, 'keys.csv')],
+  ['a read of data/accounts::$INDEX_ALLOCATION/keys.csv', 'data/accounts::$INDEX_ALLOCATION/keys.csv'],
+];
+for (const [label, path] of refusedReads) {
+  test(`refuses ${label}`, () => assertRefused(readEvent(path), 'read'));
+}
+
+const refusedShell = [
+  ['a command that names keys.csv', 'Get-Content data/accounts/keys.csv'],
+  ['a command that names KEYS.CSV', 'type DATA\\ACCOUNTS\\KEYS.CSV'],
+  ['data/accounts with a *', 'Get-Content data/accounts/*'],
+  ['data\\accounts with a ?', 'dir data\\accounts\\k?ys.csv'],
+  ['git show', 'git show HEAD'],
+  ['git --no-pager show', 'git --no-pager show HEAD'],
+  ['git -C . show', 'git -C . show HEAD'],
+  ['git grep', 'git grep foo'],
+  ['git format-patch', 'git format-patch -1'],
+  ['git archive', 'git archive HEAD'],
+  ['git cat-file', 'git cat-file -p HEAD'],
+  ['git whatchanged', 'git whatchanged'],
+  ['git diff', 'git diff'],
+  ['git diff-tree -p HEAD', 'git diff-tree -p HEAD'],
+  ['git diff-index', 'git diff-index HEAD'],
+  ['git diff-files', 'git diff-files'],
+  ['git log -p', 'git log -p'],
+  ['git log -1p', 'git log -1p'],
+  ['git log -U3 -1', 'git log -U3 -1'],
+  ['git log -u', 'git log -u'],
+  ['git log -c', 'git log -c'],
+  ['git log --patch-with-stat', 'git log --patch-with-stat'],
+  ['git log --cc', 'git log --cc'],
+  ['git log --word-diff', 'git log --word-diff'],
+  ['git stash show -p', 'git stash show -p'],
+  ['git reflog -p', 'git reflog -p'],
+  ['git status; git show', 'git status; git show'],
+  ['git show after a pipe or a line break', 'echo hi\ngit status | git show'],
+];
+for (const [label, command] of refusedShell) {
+  test(`refuses ${label}`, () => assertRefused(shellEvent(command), 'shell'));
+}
+
+const passedShell = [
+  ['git status', 'git status'],
+  ['git add', 'git add src/'],
+  ['git commit', 'git commit -m "x"'],
+  ['git log --oneline -5', 'git log --oneline -5'],
+  ['git show-branch', 'git show-branch'],
+  ['a command that names monkeys.csv', 'Get-Content monkeys.csv'],
+  ['a listing of data/accounts-old with a *', 'ls data/accounts-old/*'],
+];
+for (const [label, command] of passedShell) {
+  test(`passes ${label}`, () => assertPassed(shellEvent(command)));
+}
+
+test('passes a read of a source file of this repository by its full path', () => {
+  assertPassed(readEvent(join(ROOT, 'scripts', 'hooks', 'guard-keys.mjs')));
+});
+
+test('passes a read of a file outside this repository', () => {
+  assertPassed(readEvent(join(outsideDir, 'notes.txt')));
+});
