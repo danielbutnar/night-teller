@@ -10,7 +10,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
 
 ## Tasks
 
-- [ ] 1. Update `structure.md` for the new layout
+- [x] 1. Update `structure.md` for the new layout
   - Edit `.kiro/steering/structure.md` only. Add `src/` with `accounts/`, `register/`, `join/`, `accept/`, as in the design's file layout.
   - Add `scripts/accept.mjs`, `accept-result.json` at the project root (written by the runner), and under `tests/`: `*.test.ts`, `*.property.test.ts`, `acceptance/account-join/`, and the folder of fixtures.
   - Remove the line "No source directory exists yet".
