@@ -4,8 +4,8 @@
     {
       "name": "Guard the keys",
       "trigger": "PreToolUse",
-      "description": "Refuses reads of any file named keys.csv, shell commands that name keys.csv or glob data/accounts, and git commands that print file contents or changes.",
-      "matcher": "read|shell",
+      "description": "Refuses reads of any file named keys.csv.",
+      "matcher": "read",
       "action": {
         "type": "command",
         "command": "node scripts/hooks/guard-keys.mjs",

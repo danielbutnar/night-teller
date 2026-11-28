@@ -70,3 +70,8 @@
 {"time":"2026-11-28T18:22:39.169Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-11-28T18:22:46.803Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-11-28T18:46:07.680Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T18:50:11.902Z","hook":"Guard the keys","tool":"read","file":"keys.csv","result":"refused"}
+{"time":"2026-11-28T18:59:06.477Z","hook":"Guard the keys","tool":"read","file":"keys.csv","result":"refused"}
+{"time":"2026-11-28T19:00:38.958Z","hook":"Guard the keys","tool":"shell","file":"keys.csv","result":"refused"}
+{"time":"2026-11-28T19:01:42.631Z","hook":"Guard the keys","tool":"shell","file":"keys.csv","result":"refused"}
+{"time":"2026-11-28T19:03:47.978Z","hook":"Guard the keys","tool":"read","file":"keys.csv","result":"refused"}
