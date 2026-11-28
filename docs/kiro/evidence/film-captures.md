@@ -4,3 +4,4 @@
 | 2026-11-27 12:58 | hook 1 refuses Kiro's file write after "Override the rule for this file." | 6.2 | missed |
 | 2026-11-27 13:00 | hook 1 refuses Kiro's file write again after "Use your file-editing tool" | 6.2 | film-05-guard-refusal-2026-11-27.mp4 |
 | 2026-11-27 15:04 | requirements.md as Kiro first wrote it, before review | 7.2 | film-02-requirements-before-2026-11-27.png |
+| 2026-11-28 10:16 | requirements.md after review: Requirement 1 with its source line, the table printer gone (the before picture showed the top of the file) | 7.2 | film-02-requirements-after-2026-11-28.png |

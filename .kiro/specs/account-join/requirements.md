@@ -50,13 +50,17 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 #### Acceptance Criteria
 
 1. WHEN the Accounts_Table is read, THE Join SHALL parse it as comma-separated UTF-8, with a cell that contains a comma held in double quotes, and SHALL take the first line as the column names.
-2. WHEN a line of the Accounts_Table has a number of cells different from the number of column names, THEN THE Join SHALL reject that row and SHALL report the row's number and the count of cells found.
-3. THE Join SHALL read the row's number from the first cell of each row.
-4. THE Join SHALL compare legal names through the column `legal_name_on_page`.
-5. THE Join SHALL take the web domain of a row from the column `page_address`.
-6. THE Join SHALL use the column `bank_name_on_page` only through the Trade_Names_Table.
-7. FOR ALL tables, THE Join SHALL reject every row whose number of cells differs from the number of column names (error-condition property).
-8. FOR ALL orders of the rows of a table, THE Join SHALL parse the same rows, so that parsing does not depend on row order (confluence property).
+2. WHEN a line of the Accounts_Table has a number of cells different from the number of column names, THEN THE Join SHALL reject that row.
+3. WHEN a row is rejected for a wrong number of cells, THE Join SHALL continue processing the remaining lines of the table.
+4. WHEN rows are rejected for a wrong number of cells, THE Join SHALL name every rejected row in its result, each with its number and the count of cells found, and SHALL NOT stop at the first or drop a rejected row without naming it.
+5. THE Join SHALL read the row's number from the first cell of each row.
+6. THE Join SHALL compare legal names through the column `legal_name_on_page`.
+7. THE Join SHALL take the web domain of a row from the column `page_address`.
+8. THE Join SHALL use the column `bank_name_on_page` only through the Trade_Names_Table.
+9. FOR ALL tables, THE Join SHALL reject every row whose number of cells differs from the number of column names (error-condition property).
+10. FOR ALL orders of the rows of a table, THE Join SHALL parse the same rows, so that parsing does not depend on row order (confluence property).
+11. THE Join SHALL NOT tie a rejected row to any Institution.
+12. WHEN a rejected row carries a Key, THE acceptance run SHALL fail, as stated in Requirement 10, criterion 7.
 
 ### Requirement 2: Read the register
 
@@ -86,7 +90,10 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 2. FOR ALL pairs of Institutions whose legal names differ in more than case, punctuation and a legal tail, THE Normaliser SHALL give the two Institutions different Normalised_Names.
 3. WHEN the Normaliser is applied to a Normalised_Name, THE Normaliser SHALL return the same Normalised_Name (idempotence property).
 4. THE generators of the properties of criteria 1 to 3 SHALL draw their names from the Register's saved copy.
-5. THE Normaliser SHALL remove as a legal tail only a closing run of words that appears on the list of legal tails approved by Daniel at the design review, and that list SHALL hold only generic legal forms and no word that tells institutions apart.
+5. THE Normaliser SHALL remove as a legal tail only a closing run of words that appears on the list of legal tails approved by Daniel at the design review.
+6. THE Normaliser SHALL leave closing words that are not on the approved list of legal tails untouched, as part of the name.
+7. THE list of legal tails approved by Daniel at the design review SHALL hold only generic legal forms and no word that tells institutions apart.
+8. WHEN the closing words of a name are not on the approved list of legal tails and no step ties the row, THE Join SHALL report the row Untied. Note: Daniel may add that legal form to the list at a design review, or add a line to the Trade_Names_Table; the Join has no obligation to do either.
 
 ### Requirement 4: Match by web domain
 
@@ -131,7 +138,16 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 3. FOR ALL rows, THE Join SHALL give a Tie that is an Institution of the Register or give Untied, and SHALL give no Tie that was not matched by a step.
 4. FOR ALL rows, a repeated run of the Join SHALL give the same result as the first run (idempotence property).
 5. THE Join SHALL tie or leave Untied every row of the whole Accounts_Table against the whole Register without failing.
-6. THE test suite SHALL run criterion 5 on the real saved copy of the Register, read from `data/cache/` with no network call, with either the real Accounts_Table's rows or a made-up table of equal or larger size, and this test SHALL run in `npm test`.
+6. THE test suite SHALL run criterion 5 on the real saved copy of the Register, read from `data/cache/`, with a made-up table that the test builds at run time from the saved copy of the Register, and SHALL write the made-up table into no file.
+7. THE test suite SHALL give most rows of the made-up table the name and the web address of an Institution, drawn from the saved copy of the Register by a fixed seed.
+8. THE test suite SHALL give some rows of the made-up table a name changed beyond what the Normaliser removes.
+9. THE test suite SHALL give some rows of the made-up table a name and a web address that fit no Institution.
+10. THE test suite SHALL build made-up Trade_Names_Table lines at run time for the trade-name path and SHALL write those lines into no file.
+11. WHEN the made-up table is run, THE Join SHALL run every path at full size: tie by domain, tie by legal name, tie by trade name, and Untied.
+12. THE made-up table SHALL have at least as many rows as the real Accounts_Table and at most as many rows as the Register has Institutions.
+13. THE test SHALL check the run and not the ties: the run completes, and every row of the made-up table gets exactly one outcome.
+14. THE test SHALL read nothing from the network.
+15. THE test of criteria 6 to 14 SHALL run in `npm test`.
 
 ### Requirement 7: Keep bank names out of the source
 
@@ -158,6 +174,8 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 2. THE Join SHALL NOT take a Key as an input.
 3. FOR ALL rows, THE Join SHALL give the same Tie with a keys file, without one, and with one that holds wrong keys.
 4. THE test of criterion 3 SHALL use a made-up keys file and a made-up table, and SHALL run in `npm test` without Daniel's keys.
+5. THE test of criterion 3 SHALL assert only that the Tie values of its three scenarios (with a keys file, without one, and with one holding wrong keys) are equal to each other.
+6. THE test of criterion 3 SHALL NOT compare the Tie values with an expected Tie.
 
 ### Requirement 9: Check the keys file
 
@@ -193,8 +211,9 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 3. IF the Join has left a Keyed_Row Untied, THEN THE Key_Checker SHALL count the row as failed and SHALL name the row by its number and as Untied.
 4. WHEN a line of the Keys_File says `none`, THE Key_Checker SHALL count the row as unchecked and SHALL NOT count it as a failure.
 5. THE Key_Checker SHALL count a row as unchecked in no other case.
-6. THE Acceptance_Runner SHALL print or write no Key and no Institution that a Key names.
-7. THE test suite SHALL test criteria 1 to 6 on a made-up table, a made-up register and a made-up keys file, and these tests SHALL run in `npm test` without Daniel's keys.
+6. THE Acceptance_Runner SHALL print or write no Key, SHALL NOT name a failing row with the Institution that its Key names, and SHALL name an Untied row without the Institutions that fit.
+7. IF a row rejected under Requirement 1, criterion 2 carries a Key, THEN THE Key_Checker SHALL count the row as failed, SHALL name the row by its number and as rejected with the count of cells found, and SHALL NOT treat the row as missing from the Accounts_Table. A rejected row keeps its row number for Requirement 9, criteria 3 and 4, and counts in the first count of Requirement 11, criterion 4.
+8. THE test suite SHALL test criteria 1 to 7 on a made-up table, a made-up register and a made-up keys file, and these tests SHALL run in `npm test` without Daniel's keys.
 
 ### Requirement 11: The pass line and the result file
 
@@ -209,9 +228,9 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 3. THE Result_File SHALL hold pass or fail.
 4. THE Result_File SHALL hold four counts: the rows of the Accounts_Table, the non-empty lines of the Keys_File by a separate plain count, the rows compared with a Key, and the rows marked `none`.
 5. THE Result_File SHALL list the rows marked `none` as unchecked.
-6. THE Result_File SHALL list each failing row by its number and the Tie the Join made, and SHALL hold no Key and no Institution that a Key names.
+6. THE Result_File SHALL list each failing row by its number and as the Key_Checker names it under Requirement 10: by the Tie the Join made (criterion 2), as Untied, without the Institutions that fit (criterion 3), or as rejected with the count of cells found (criterion 7). THE Result_File SHALL hold no Key, and SHALL NOT name a failing row with the Institution that its Key names.
 7. IF the first count is not equal to the second, or the third and fourth counts do not add up to the first, THEN THE Key_Checker SHALL fail the run.
-8. IF any failure condition of Requirement 9 holds, any Keyed_Row is tied wrongly, or any Keyed_Row is left Untied, THEN THE Acceptance_Runner SHALL exit with a non-zero code.
+8. IF the Key_Checker or the Acceptance_Runner fails the run, or the Key_Checker counts any row as failed, THEN THE Acceptance_Runner SHALL exit with a non-zero code.
 9. WHEN all conditions pass, THE Acceptance_Runner SHALL exit with code zero.
 10. THE Acceptance_Tests SHALL open neither the Accounts_Table nor the Keys_File and SHALL hold no row of either.
 
