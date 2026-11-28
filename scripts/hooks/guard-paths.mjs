@@ -10,8 +10,18 @@ import { posix } from 'node:path';
 export const HOOK_NAME = 'Guard research and secrets';
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-const GUARDED_FOLDERS = ['docs/research', 'data/timetables', 'data/accounts'];
-const GUARDED_FILES = ['docs/kiro/hook-log.jsonl'];
+const GUARDED_FOLDERS = [
+  'docs/research',
+  'data/timetables',
+  'data/accounts',
+  'tests/acceptance/account-join',
+];
+const GUARDED_FILES = [
+  'docs/kiro/hook-log.jsonl',
+  'scripts/accept.mjs',
+  'src/accept/key-checker.ts',
+  'accept-result.json',
+];
 const PATH_KEYS = ['path', 'file_path', 'filePath', 'target_file', 'targetFile'];
 
 function refuseSyntax(reason) {

@@ -437,6 +437,11 @@
         "executionId": "d8eb35bf-05b2-4e0b-b0cf-e9d815e4d3ce",
         "chatSessionId": "sess_30ec0719-6cef-4460-98a9-14cd1852c7eb",
         "timestamp": 1795886122347
+      },
+      {
+        "executionId": "ceaf1ec1-b7f4-48c2-b344-742f0cb3a888",
+        "chatSessionId": "sess_342ca529-a724-48cd-9647-7a191e0471ba",
+        "timestamp": 1795889324708
       }
     ],
     "12. Checkpoint - Ensure all tests pass": [
@@ -444,6 +449,16 @@
         "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
         "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
         "timestamp": 1795880075626
+      },
+      {
+        "executionId": "ceaf1ec1-b7f4-48c2-b344-742f0cb3a888",
+        "chatSessionId": "sess_342ca529-a724-48cd-9647-7a191e0471ba",
+        "timestamp": 1795889348506
+      },
+      {
+        "executionId": "ceaf1ec1-b7f4-48c2-b344-742f0cb3a888",
+        "chatSessionId": "sess_342ca529-a724-48cd-9647-7a191e0471ba",
+        "timestamp": 1795889387486
       }
     ],
     "13. Run `npm run accept` and record the result": [
@@ -451,6 +466,11 @@
         "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
         "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
         "timestamp": 1795880075913
+      },
+      {
+        "executionId": "ceaf1ec1-b7f4-48c2-b344-742f0cb3a888",
+        "chatSessionId": "sess_342ca529-a724-48cd-9647-7a191e0471ba",
+        "timestamp": 1795889409297
       }
     ],
     "3. Read the trade-names table (`src/accounts/trade-names-table.ts`)": [
@@ -514,6 +534,13 @@
         "executionId": "d8eb35bf-05b2-4e0b-b0cf-e9d815e4d3ce",
         "chatSessionId": "sess_30ec0719-6cef-4460-98a9-14cd1852c7eb",
         "timestamp": 1795886078320
+      }
+    ],
+    "11. Acceptance tests for the wiring (`tests/acceptance/account-join/`)": [
+      {
+        "executionId": "ceaf1ec1-b7f4-48c2-b344-742f0cb3a888",
+        "chatSessionId": "sess_342ca529-a724-48cd-9647-7a191e0471ba",
+        "timestamp": 1795889325095
       }
     ]
   }

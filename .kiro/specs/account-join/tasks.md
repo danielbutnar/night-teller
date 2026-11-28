@@ -197,20 +197,20 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Does not run the acceptance step against `data/accounts/keys.csv` inside this task. Running it for real is task 13.
     - _Requirements: 2.4, 2.5, 2.6, 9.1, 9.12, 11.2, 11.3, 11.4, 11.5, 11.6, 11.8, 11.9, 13.1, 13.2, 13.3_
 
-- [ ] 11. Acceptance tests for the wiring (`tests/acceptance/account-join/`)
-  - [-] 11.1 Write `tests/acceptance/account-join/wiring.test.ts`
+- [x] 11. Acceptance tests for the wiring (`tests/acceptance/account-join/`)
+  - [x] 11.1 Write `tests/acceptance/account-join/wiring.test.ts`
     - Test "the tests receive the table's rows and the keys lines as values from the runner and open no file": Requirement 11.10.
     - Test "join results and the key checker agree with `accept-result.json` for the same data": 11.1, 11.4.
     - Test "no row of either table and no Key is written in the test file": 11.10.
     - Tell Daniel when this is written. He accepts it, and after that the folder is frozen: no later task writes there.
     - _Requirements: 11.1, 11.4, 11.10_
 
-- [~] 12. Checkpoint - Ensure all tests pass
+- [x] 12. Checkpoint - Ensure all tests pass
   - Run `npm run check` and `npm test`. Claim a pass only after seeing both pass in this session.
   - Ask Daniel if any test fails. Report the failing input; do not edit a test to make it pass.
   - _Requirements: 9.11, 10.8_
 
-- [~] 13. Run `npm run accept` and record the result
+- [-] 13. Run `npm run accept` and record the result
   - Run `npm run accept`.
   - If it prints `keys file missing`, report that and change nothing. Do not create, copy or fake a keys file. Do not read it. Daniel adds it.
   - If it runs, report only what `accept-result.json` holds: pass or fail, the four counts, the unchecked row numbers, and each failing row as named there. Do not open `keys.csv` to explain a failure.
