@@ -158,4 +158,12 @@ describe('source hygiene', () => {
     ].filter((f) => pattern.test(read(f))).map(rel);
     expect(hits).toEqual([]);
   });
+
+  // Requirements 8.1, 9.10
+  it('scripts/accept.mjs does name the keys file, so the check above cannot pass by finding the name nowhere', () => {
+    const pattern = new RegExp(['keys', '\\.', 'csv'].join(''), 'i');
+    const runner = join(ROOT, 'scripts', 'accept.mjs');
+    expect(existsSync(runner)).toBe(true);
+    expect(pattern.test(read(runner))).toBe(true);
+  });
 });

@@ -25,7 +25,7 @@ Where another steering file says otherwise, this file holds.
 - If `npm run accept` says `keys file missing`, report it and change nothing. Daniel adds the file.
 - Never read joinbankon.org. Never put the certified list, or any line of it, in the repository. Its terms forbid both. This project does not use it.
 - Never download a transit timetable, or write a script that does. Only Daniel accepts that licence. Use `data/timetables/`. If it is empty, stop and say so.
-- If a hook refuses a command or a write, do not make the same change another way that the hooks cannot check: not by a script, not by a command that builds its path or its text while it runs, and not by spelling the refused text another way; stop, say which hook refused it and why, and let Daniel decide the way.
+- If a hook refuses a command or a write, do not make the same change another way that the hooks cannot check: not by a script, not by a command that builds its path or its text while it runs, and not by spelling the refused text another way; stop, say which hook refused it and why, and let Daniel decide the way; and never build a file's name or a command from parts so that a hook or a check will not see it.
 ## Honesty
 - If something could not be confirmed, say so and say where you looked.
 - Claim no number the app does not compute.

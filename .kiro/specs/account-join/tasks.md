@@ -141,7 +141,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Test "no file names the keys file outside the allowed ones": 8.1, 9.10. The test reads every file under `src/` and under `tests/acceptance/` and fails if one of them names `keys.csv`. Among the files under `scripts/`, only `scripts/accept.mjs` and the hook scripts under `scripts/hooks/` may name it. Reason: the hook scripts, their tests and the runner's own tests name the file on purpose. Build the pattern from parts so this test file does not name the keys file itself.
     - _Requirements: 2.2, 7.1, 7.2, 7.3, 7.4, 8.1, 8.2, 9.10, 12.3, 12.4_
 
-- [ ] 9. The key checker (`src/accept/key-checker.ts`)
+- [x] 9. The key checker (`src/accept/key-checker.ts`)
   - [x] 9.1 Write example tests in `tests/key-checker.test.ts`
     - Made-up tables, made-up joins results and made-up keys lines. No `keys.csv`.
     - Test "empty keys file fails": Requirement 9.2.
@@ -168,15 +168,15 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
   - [x] 9.2 Implement `checkKeys` and its types (`KeyedLine`, `RowCheck`, `KeyCheckResult`)
     - Pure. No file access. The result holds no Key and, for an Untied row, no institution that fits.
     - _Requirements: 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.13, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 11.1, 11.4, 11.5, 11.6, 11.7_
-  - [~] 9.3 Write property tests in `tests/key-checker.property.test.ts`
+  - [x] 9.3 Write property tests in `tests/key-checker.property.test.ts`
     - Freely generated tables, lines and keys files.
     - **Property 11: Reported counts always reconcile.** At least 100 cases. Validates 9.9, 11.4, 11.7.
     - **Property 12: Every keyed row is classified exactly once, and no Key appears in the output.** At least 100 cases. Validates 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7.
     - **Property 13: A passing key check means every row was paired and compared.** At least 100 cases. Validates 9.2, 9.3, 9.4, 9.7, 9.8, 9.13, 11.4, 11.7.
     - _Requirements: 9.2, 9.3, 9.4, 9.7, 9.8, 9.9, 9.13, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 11.4, 11.7_
 
-- [ ] 10. The acceptance runner and `npm run accept`
-  - [~] 10.1 Write tests in `tests/accept-runner.test.ts` (runner exercised as a child process or imported function, against made-up files in a temp folder)
+- [x] 10. The acceptance runner and `npm run accept`
+  - [x] 10.1 Write tests in `tests/accept-runner.test.ts` (runner exercised as a child process or imported function, against made-up files in a temp folder)
     - Point `ACCEPT_KEYS` at a made-up keys file in a temp folder. Never open `data/accounts/keys.csv`.
     - Write this test first. Test "given through `ACCEPT_KEYS` a made-up keys file in a temporary folder whose keys have nine digits, so that no row is tied as its key says, the runner prints none of those keys on standard output or standard error, and its result file holds none of them, also when the made-up file's two columns are swapped": 9.14, 10.6, 11.6.
     - Test "when the keys file path does not exist the runner exits non-zero, prints `keys file missing`, and writes no `accept-result.json`": Requirements 9.1, 13.1, 13.2.
@@ -188,7 +188,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Test "the runner does not claim a pass when no row was compared": 13.3.
     - Test "the runner writes only `accept-result.json`; it never writes the accounts table or the trade-names table": 12.3, 12.4.
     - _Requirements: 2.4, 2.5, 2.6, 2.7, 9.1, 9.12, 9.14, 10.6, 11.2, 11.3, 11.4, 11.5, 11.6, 11.8, 11.9, 12.3, 12.4, 13.1, 13.2, 13.3_
-  - [~] 10.2 Implement `scripts/accept.mjs` and add `"accept": "node scripts/accept.mjs"` to `package.json` scripts
+  - [x] 10.2 Implement `scripts/accept.mjs` and add `"accept": "node scripts/accept.mjs"` to `package.json` scripts
     - The only code that opens a keys file: path from `ACCEPT_KEYS`, else `data/accounts/keys.csv`.
     - Reads the accounts table, register, note and trade-names table; calls `parseAccountsTable`, `parseRegister`, `parseRegisterNote`, `parseTradeNamesTable`, `joinAccounts`, `checkKeys`; writes `accept-result.json` at the project root; sets the exit code.
     - If the keys file is missing: print `keys file missing`, exit non-zero, change nothing else. Do not create the file, do not substitute made-up keys, do not skip the check. Daniel adds the file.
@@ -198,7 +198,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - _Requirements: 2.4, 2.5, 2.6, 9.1, 9.12, 11.2, 11.3, 11.4, 11.5, 11.6, 11.8, 11.9, 13.1, 13.2, 13.3_
 
 - [ ] 11. Acceptance tests for the wiring (`tests/acceptance/account-join/`)
-  - [~] 11.1 Write `tests/acceptance/account-join/wiring.test.ts`
+  - [-] 11.1 Write `tests/acceptance/account-join/wiring.test.ts`
     - Test "the tests receive the table's rows and the keys lines as values from the runner and open no file": Requirement 11.10.
     - Test "join results and the key checker agree with `accept-result.json` for the same data": 11.1, 11.4.
     - Test "no row of either table and no Key is written in the test file": 11.10.

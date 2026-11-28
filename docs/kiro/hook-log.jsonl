@@ -54,3 +54,11 @@
 {"time":"2026-11-28T17:03:52.620Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-11-28T17:03:57.313Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-11-28T17:05:27.909Z","hook":"Tests after task","task":"9.2","passed":true,"testsPassed":290,"testsFailed":0}
+{"time":"2026-11-28T17:10:31.473Z","hook":"Tests after task","task":"9.3","passed":false,"testsPassed":153,"testsFailed":14}
+{"time":"2026-11-28T17:10:31.906Z","hook":"Tests after task","task":"10.1","passed":false,"testsPassed":153,"testsFailed":14}
+{"time":"2026-11-28T17:12:19.095Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T17:13:33.566Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T17:15:16.014Z","hook":"Tests after task","task":"10.2","passed":true,"testsPassed":312,"testsFailed":0}
+{"time":"2026-11-28T17:16:11.455Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T17:58:32.495Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T17:58:36.263Z","hook":"Guard shell writes","tool":"shell","result":"refused"}

@@ -7,6 +7,10 @@
     "5.3 Write property tests in `tests/normalise-name.property.test.ts`": {
       "status": "passed",
       "lastRunTimestamp": 1795883627407
+    },
+    "9.3 Write property tests in `tests/key-checker.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795885773224
     }
   },
   "executionHistory": {
@@ -377,6 +381,16 @@
         "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
         "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
         "timestamp": 1795880073002
+      },
+      {
+        "executionId": "d8eb35bf-05b2-4e0b-b0cf-e9d815e4d3ce",
+        "chatSessionId": "sess_30ec0719-6cef-4460-98a9-14cd1852c7eb",
+        "timestamp": 1795885694848
+      },
+      {
+        "executionId": "d8eb35bf-05b2-4e0b-b0cf-e9d815e4d3ce",
+        "chatSessionId": "sess_30ec0719-6cef-4460-98a9-14cd1852c7eb",
+        "timestamp": 1795885810378
       }
     ],
     "10.1 Write tests in `tests/accept-runner.test.ts` (runner exercised as a child process or imported function, against made-up files in a temp folder)": [
@@ -384,6 +398,16 @@
         "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
         "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
         "timestamp": 1795880073929
+      },
+      {
+        "executionId": "d8eb35bf-05b2-4e0b-b0cf-e9d815e4d3ce",
+        "chatSessionId": "sess_30ec0719-6cef-4460-98a9-14cd1852c7eb",
+        "timestamp": 1795885696183
+      },
+      {
+        "executionId": "d8eb35bf-05b2-4e0b-b0cf-e9d815e4d3ce",
+        "chatSessionId": "sess_30ec0719-6cef-4460-98a9-14cd1852c7eb",
+        "timestamp": 1795885811112
       }
     ],
     "10.2 Implement `scripts/accept.mjs` and add `\"accept\": \"node scripts/accept.mjs\"` to `package.json` scripts": [
@@ -391,6 +415,16 @@
         "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
         "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
         "timestamp": 1795880074849
+      },
+      {
+        "executionId": "d8eb35bf-05b2-4e0b-b0cf-e9d815e4d3ce",
+        "chatSessionId": "sess_30ec0719-6cef-4460-98a9-14cd1852c7eb",
+        "timestamp": 1795885837987
+      },
+      {
+        "executionId": "d8eb35bf-05b2-4e0b-b0cf-e9d815e4d3ce",
+        "chatSessionId": "sess_30ec0719-6cef-4460-98a9-14cd1852c7eb",
+        "timestamp": 1795886077925
       }
     ],
     "11.1 Write `tests/acceptance/account-join/wiring.test.ts`": [
@@ -398,6 +432,11 @@
         "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
         "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
         "timestamp": 1795880075317
+      },
+      {
+        "executionId": "d8eb35bf-05b2-4e0b-b0cf-e9d815e4d3ce",
+        "chatSessionId": "sess_30ec0719-6cef-4460-98a9-14cd1852c7eb",
+        "timestamp": 1795886122347
       }
     ],
     "12. Checkpoint - Ensure all tests pass": [
@@ -461,6 +500,20 @@
         "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
         "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
         "timestamp": 1795884193217
+      }
+    ],
+    "9. The key checker (`src/accept/key-checker.ts`)": [
+      {
+        "executionId": "d8eb35bf-05b2-4e0b-b0cf-e9d815e4d3ce",
+        "chatSessionId": "sess_30ec0719-6cef-4460-98a9-14cd1852c7eb",
+        "timestamp": 1795885810781
+      }
+    ],
+    "10. The acceptance runner and `npm run accept`": [
+      {
+        "executionId": "d8eb35bf-05b2-4e0b-b0cf-e9d815e4d3ce",
+        "chatSessionId": "sess_30ec0719-6cef-4460-98a9-14cd1852c7eb",
+        "timestamp": 1795886078320
       }
     ]
   }
