@@ -95,7 +95,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Test "a row whose address equals exactly one institution's domain is tied to it": Requirement 4.1.
     - Test "an institution with an empty WEBADDR is never tied by domain": 4.2.
     - Test "a row on a sub-domain is not tied by that domain": 4.4 (design example c).
-    - Tests of the narrowing rule (made-up institutions that share a web address and differ in name; written again in task 13): the legal name narrows the domain's fits to one and ties; the trade name narrows them to one and ties; a legal name that fits none of them leaves the row Untied naming the domain's fits; a legal name that narrows them to two and a trade name that fits none of those leaves the row Untied naming the two; two that remain after the last step are named in ascending CERT order: 4.5, 5.1, 5.2, 5.3, 5.4, 5.8, 5.9.
+    - Tests of the narrowing rule (made-up institutions that share a web address and differ in name; written again in task 14): the legal name narrows the domain's fits to one and ties; the trade name narrows them to one and ties; a legal name that fits none of them leaves the row Untied naming the domain's fits; a legal name that narrows them to two and a trade name that fits none of those leaves the row Untied naming the two; two that remain after the last step are named in ascending CERT order: 4.5, 5.1, 5.2, 5.3, 5.4, 5.8, 5.9.
     - Test "a row with an empty page address is matched by names only and carries `addressMissing: true`": 4.6.
     - Test "a row whose address fits nothing is tied by its legal name": 5.1 (design example b).
     - Test "N.A. against National Association ties": 3.1 (design example d).
@@ -110,7 +110,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - _Requirements: 2.2, 2.3, 3.1, 3.8, 4.1, 4.2, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 6.3_
   - [x] 7.2 Implement `joinRow` and `joinAccounts` with `JoinResult`
     - Pure. No `keys` parameter, no file-system import, no network import.
-    - Order: domain, legal name, trade name. Each step looks among the Candidates (the whole register until a step fits at least one institution, then those that fit). `fitting` in ascending CERT, then NAME, then WEBADDR. Changed to the narrowing rule in task 13.
+    - Order: domain, legal name, trade name. Each step looks among the Candidates (the whole register until a step fits at least one institution, then those that fit). `fitting` in ascending CERT, then NAME, then WEBADDR. Changed to the narrowing rule in task 14.
     - _Requirements: 4.1, 4.2, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 8.1, 8.2_
   - [x] 7.3 Write property tests in `tests/join.property.test.ts`
     - Generators draw names and addresses from the saved register.
@@ -194,7 +194,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - If the keys file is missing: print `keys file missing`, exit non-zero, change nothing else. Do not create the file, do not substitute made-up keys, do not skip the check. Daniel adds the file.
     - Runs every folder under `tests/acceptance/` and hands the account-join tests their data as values (see Overview). Imports `.ts` sources through Node 24's type stripping; if that does not work in this repository, report it and ask before adding a build step.
     - Prints no Key and no institution named by a Key.
-    - Does not run the acceptance step against `data/accounts/keys.csv` inside this task. Running it for real is task 14.
+    - Does not run the acceptance step against `data/accounts/keys.csv` inside this task. Running it for real is task 13.
     - _Requirements: 2.4, 2.5, 2.6, 9.1, 9.12, 11.2, 11.3, 11.4, 11.5, 11.6, 11.8, 11.9, 13.1, 13.2, 13.3_
 
 - [x] 11. Acceptance tests for the wiring (`tests/acceptance/account-join/`)
@@ -210,27 +210,28 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
   - Ask Daniel if any test fails. Report the failing input; do not edit a test to make it pass.
   - _Requirements: 9.11, 10.8_
 
-- [ ] 13. Change the join to the narrowing rule (Daniel's decision to change the spec)
-  - The requirements (4.5, 5.1 to 5.10), the glossary and the design (Property 7, Property 8, the `join.ts` section) are already changed. This task changes the tests, then the code.
-  - [ ] 13.1 Rewrite the tests of the old rule, before the code
-    - `tests/join.test.ts`: replace the test "two institutions with the same reduced domain leave the row Untied naming both, in ascending CERT order" with the narrowing examples listed in 7.1, and rewrite the "multi" part of "once a step ties a row no later step runs".
-    - `tests/join.property.test.ts`: rewrite Property 7 and the reference of Property 8 to the new rule.
-    - Every institution in the new tests is made up: they share a web address and differ in name. No bank is named.
-    - Run `npx vitest run join` and show the new tests fail against the unchanged `src/join/join.ts`. Do not change `tests/acceptance/`.
-    - _Requirements: 4.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.8, 5.9, 5.10_
-  - [ ] 13.2 Change `src/join/join.ts` to the narrowing rule
-    - Keep the signature of `joinRow` and `joinAccounts` and the shape of `JoinResult`. No bank fact in the code.
-    - _Requirements: 4.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10_
-  - [ ] 13.3 Run `npm run check` and `npm test`
-    - Claim a pass only after seeing both pass in this session. Report any failing test and its input; do not weaken one.
-    - _Requirements: 5.1 to 5.10_
-
-- [-] 14. Run `npm run accept` and record the result
+- [-] 13. Run `npm run accept` and record the result
   - Run `npm run accept`.
   - If it prints `keys file missing`, report that and change nothing. Do not create, copy or fake a keys file. Do not read it. Daniel adds it.
   - If it runs, report only what `accept-result.json` holds: pass or fail, the four counts, the unchecked row numbers, and each failing row as named there. Do not open `keys.csv` to explain a failure.
   - Give the one-line record for `docs/kiro/log.md`: what changed and which tests cover it.
   - _Requirements: 9.1, 11.1, 11.2, 11.8, 11.9, 13.1, 13.2, 13.3_
+
+- [ ] 14. Change the join to the narrowing rule (Daniel's decision to change the spec)
+  - Added after task 13's first run.
+  - The requirements (4.5, 5.1 to 5.10), the glossary and the design (Property 7, Property 8, the `join.ts` section) are already changed. This task changes the tests, then the code.
+  - [ ] 14.1 Rewrite the tests of the old rule, before the code
+    - `tests/join.test.ts`: replace the test "two institutions with the same reduced domain leave the row Untied naming both, in ascending CERT order" with the narrowing examples listed in 7.1, and rewrite the "multi" part of "once a step ties a row no later step runs".
+    - `tests/join.property.test.ts`: rewrite Property 7 and the reference of Property 8 to the new rule.
+    - Every institution in the new tests is made up: they share a web address and differ in name. No bank is named.
+    - Run `npx vitest run join` and show the new tests fail against the unchanged `src/join/join.ts`. Do not change `tests/acceptance/`.
+    - _Requirements: 4.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.8, 5.9, 5.10_
+  - [ ] 14.2 Change `src/join/join.ts` to the narrowing rule
+    - Keep the signature of `joinRow` and `joinAccounts` and the shape of `JoinResult`. No bank fact in the code.
+    - _Requirements: 4.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10_
+  - [ ] 14.3 Run `npm run check` and `npm test`
+    - Claim a pass only after seeing both pass in this session. Report any failing test and its input; do not weaken one.
+    - _Requirements: 5.1 to 5.10_
 
 ## Notes
 
@@ -257,10 +258,10 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     { "id": 9, "tasks": ["10.2"] },
     { "id": 10, "tasks": ["11.1"] },
     { "id": 11, "tasks": ["12"] },
-    { "id": 12, "tasks": ["13.1"] },
-    { "id": 13, "tasks": ["13.2"] },
-    { "id": 14, "tasks": ["13.3"] },
-    { "id": 15, "tasks": ["14"] }
+    { "id": 12, "tasks": ["13"] },
+    { "id": 13, "tasks": ["14.1"] },
+    { "id": 14, "tasks": ["14.2"] },
+    { "id": 15, "tasks": ["14.3"] }
   ]
 }
 ```

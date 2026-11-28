@@ -82,3 +82,7 @@
 {"time":"2026-11-28T19:54:19.579Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-11-28T20:00:01.895Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-11-28T20:00:02.202Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T20:11:37.941Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T20:11:50.691Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T20:12:28.266Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T20:12:53.257Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
