@@ -86,3 +86,5 @@
 {"time":"2026-11-28T20:11:50.691Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-11-28T20:12:28.266Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-11-28T20:12:53.257Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T22:49:51.517Z","hook":"Guard research and secrets","path":"tests/acceptance/account-join/wiring.test.ts","result":"refused"}
+{"time":"2026-11-28T22:52:42.107Z","hook":"Guard research and secrets","path":"tests/acceptance/account-join/wiring.test.ts","result":"refused"}

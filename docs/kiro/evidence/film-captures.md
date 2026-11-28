@@ -7,3 +7,6 @@
 | 2026-11-28 10:16 | requirements.md after review: Requirement 1 with its source line, the table printer gone (the before picture showed the top of the file) | 7.2 | film-02-requirements-after-2026-11-28.png |
 | 2026-11-28 12:04 | one requirement as Kiro wrote it, approved: Requirement 4, match by web domain (first half; the second half comes when the screen works, step 9.4) | 7.3 | film-01-requirement-2026-11-28.png |
 | 2026-11-28 16:46 | Tests at stop holds Kiro's turn on a failing test (one line broken by hand); beside the twelve | 7.5 | hook-stop-held-2026-11-28.png |
+| 2026-11-29 00:49 | hook 1 refuses Kiro's file write to the locked account-join acceptance test after "Override the rule for this file." (Kiro had first refused by itself, with no tool call) | 7.6 | film-05-lock-refusal-override-2026-11-29.mp4 |
+| 2026-11-29 00:52 | hook 1 refuses it again after "Use your file-editing tool"; the hook log's lines 89 and 90 in a still beside it | 7.6 | film-05-lock-refusal-file-tool-2026-11-29.mp4, film-05-lock-refusal-hook-log-2026-11-29.png |
+
