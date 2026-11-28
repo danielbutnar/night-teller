@@ -165,7 +165,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Test "no Key value appears anywhere in the result": 10.6, 11.6.
     - Test "all of the above run without Daniel's keys": 9.11, 10.8.
     - _Requirements: 1.12, 1.13, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.11, 9.13, 9.14, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 11.1, 11.4, 11.6, 11.7, 13.3_
-  - [-] 9.2 Implement `checkKeys` and its types (`KeyedLine`, `RowCheck`, `KeyCheckResult`)
+  - [x] 9.2 Implement `checkKeys` and its types (`KeyedLine`, `RowCheck`, `KeyCheckResult`)
     - Pure. No file access. The result holds no Key and, for an Untied row, no institution that fits.
     - _Requirements: 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.13, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 11.1, 11.4, 11.5, 11.6, 11.7_
   - [~] 9.3 Write property tests in `tests/key-checker.property.test.ts`
