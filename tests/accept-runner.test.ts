@@ -88,6 +88,7 @@ function run(dir: string, acceptKeys?: string) {
   const resultText = existsSync(resultPath) ? readFileSync(resultPath, 'utf8') : null;
   return {
     status: r.status,
+    stdout: r.stdout ?? '',
     out: `${r.stdout ?? ''}\n${r.stderr ?? ''}`,
     resultText,
     result: resultText === null ? null : JSON.parse(resultText),
@@ -158,6 +159,32 @@ describe('acceptance runner (child process, made-up files)', () => {
     expect(r.out).toContain('keys file missing');
     expect(r.out.replace(/\\/g, '/')).toContain(`data/accounts/${KEYS_NAME}`);
     expect(existsSync(join(dir, 'accept-result.json'))).toBe(false);
+  });
+
+  // The first line of every run names the keys file as given, and shows nothing from that file.
+  describe('the first line printed is `keys file: ` and the path as given', () => {
+    it('names the file ACCEPT_KEYS sets, as given, and prints no key', () => {
+      const dir = project();
+      const chosen = keysFile(dir, `1,${NINE_A}\n2,${NINE_B}\n3,${NINE_C}\n4,none\n`, 'chosen-keys.csv');
+      const r = run(dir, chosen);
+      expect(r.stdout.split('\n')[0].trimEnd()).toBe(`keys file: ${chosen}`);
+      for (const key of [NINE_A, NINE_B, NINE_C]) expect(r.out).not.toContain(key);
+    });
+
+    it('names data/accounts/<keys file> when ACCEPT_KEYS is unset, and prints no key', () => {
+      const dir = project();
+      keysFile(dir, `1,${NINE_A}\n2,${NINE_B}\n3,${NINE_C}\n4,none\n`, join('data', 'accounts', KEYS_NAME));
+      const r = run(dir);
+      expect(r.stdout.split('\n')[0].trimEnd()).toBe(`keys file: data/accounts/${KEYS_NAME}`);
+      for (const key of [NINE_A, NINE_B, NINE_C]) expect(r.out).not.toContain(key);
+    });
+
+    it('prints the line first also when the keys file is missing', () => {
+      const dir = project();
+      const missing = join(dir, 'no-such-keys.csv');
+      expect(run(dir, missing).stdout.split('\n')[0].trimEnd()).toBe(`keys file: ${missing}`);
+      expect(run(dir).stdout.split('\n')[0].trimEnd()).toBe(`keys file: data/accounts/${KEYS_NAME}`);
+    });
   });
 
   // Requirements 2.5, 2.6, 2.7 (the runner's file-reading helper; cited in 4.1)

@@ -22,6 +22,7 @@ Where another steering file says otherwise, this file holds.
 - Never fetch a bank's website by script or tool. Never write under `data/accounts/` by tool or shell. Those tables are Daniel's reading. If a fact is missing, say so. Do not fill it from memory or search. Put no fact about one bank in code.
 - Never open `data/accounts/keys.csv` by tool or command. Only the acceptance runner's code may read it. It is the answer sheet for the join.
 - Never run `git show`, `git log -p`, `git diff` or `git grep`. Never run a command that searches or prints every file of the project or `data/` (`grep -r`, `rg`, `findstr /s`, `Select-String -Recurse`). Use `git status` and read files directly. When searching, name folders (`src/`, `tests/`, `scripts/`), never `data/` or the project root.
+- Try the acceptance runner on made-up files only through its tests, never by setting `ACCEPT_KEYS` in a shell.
 - If `npm run accept` says `keys file missing`, report it and change nothing. Daniel adds the file.
 - Never read joinbankon.org. Never put the certified list, or any line of it, in the repository. Its terms forbid both. This project does not use it.
 - Never download a transit timetable, or write a script that does. Only Daniel accepts that licence. Use `data/timetables/`. If it is empty, stop and say so.

@@ -72,6 +72,7 @@ async function runAcceptanceTests(data) {
 
 async function main() {
   const keysPath = process.env.ACCEPT_KEYS || DEFAULT_KEYS_FILE;
+  console.log(`keys file: ${keysPath}`);
   const keysAbsolute = resolve(ROOT, keysPath);
   if (!existsSync(keysAbsolute)) {
     console.error(`keys file missing: ${keysPath}`);
