@@ -61,6 +61,7 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 10. FOR ALL orders of the rows of a table, THE Join SHALL parse the same rows, so that parsing does not depend on row order (confluence property).
 11. THE Join SHALL NOT tie a rejected row to any Institution.
 12. WHEN a rejected row carries a Key, THE acceptance run SHALL fail, as stated in Requirement 10, criterion 7.
+13. IF the first cell of a row of the Accounts_Table is not a whole number, THEN THE Join SHALL reject the row, SHALL name it in the result by its line number in the file (the line of column names is line 1) as a row without a number, and SHALL NOT tie it, and THE acceptance run SHALL fail, as stated in Requirement 9, criterion 13, because the row cannot be paired with the Keys_File.
 
 ### Requirement 2: Read the register
 
@@ -195,8 +196,9 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 8. IF no row was compared with a Key, THEN THE Key_Checker SHALL fail the run.
 9. THE Key_Checker SHALL compare row numbers as whole numbers.
 10. THE Key_Checker SHALL open no file; it SHALL take the rows and the lines as values.
-11. THE test suite SHALL test each failure of criteria 2 to 8 on a made-up table and a made-up keys file, and these tests SHALL run in `npm test` without Daniel's keys.
+11. THE test suite SHALL test each failure of criteria 2 to 8 and of criterion 13 on a made-up table and a made-up keys file, and these tests SHALL run in `npm test` without Daniel's keys.
 12. THE Acceptance_Runner SHALL take the path of the Keys_File from the environment variable `ACCEPT_KEYS` when it is set, and SHALL use `data/accounts/keys.csv` when it is not.
+13. IF the Join has rejected a row of the Accounts_Table because its first cell is not a whole number, THEN THE Key_Checker SHALL fail the run and SHALL report the row by its line number in the file and as a row without a number.
 
 ### Requirement 10: Compare each keyed row with its key
 
