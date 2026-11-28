@@ -3,6 +3,10 @@
     "2.3 Write property tests in `tests/read-accounts-table.property.test.ts`": {
       "status": "passed",
       "lastRunTimestamp": 1795880440501
+    },
+    "5.3 Write property tests in `tests/normalise-name.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795883627407
     }
   },
   "executionHistory": {
@@ -198,6 +202,21 @@
         "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
         "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
         "timestamp": 1795880469768
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795883534865
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795883539715
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795883691264
       }
     ],
     "6.1 Write example tests in `tests/domain.test.ts`": [
@@ -239,6 +258,16 @@
         "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
         "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
         "timestamp": 1795880070359
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795883719087
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795883834983
       }
     ],
     "7.2 Implement `joinRow` and `joinAccounts` with `JoinResult`": [
@@ -246,6 +275,16 @@
         "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
         "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
         "timestamp": 1795880070586
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795883847354
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795883941316
       }
     ],
     "7.3 Write property tests in `tests/join.property.test.ts`": [
@@ -253,6 +292,16 @@
         "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
         "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
         "timestamp": 1795880070813
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795883974212
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795884190033
       }
     ],
     "7.4 Write the integration test in `tests/join.integration.test.ts`": [
@@ -260,6 +309,16 @@
         "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
         "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
         "timestamp": 1795880071071
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795883975106
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795884191381
       }
     ],
     "8.1 Write `tests/source-hygiene.test.ts`": [
@@ -267,6 +326,16 @@
         "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
         "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
         "timestamp": 1795880071296
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795883975509
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795884192928
       }
     ],
     "9.1 Write example tests in `tests/key-checker.test.ts`": [
@@ -274,6 +343,16 @@
         "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
         "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
         "timestamp": 1795880071560
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795883975864
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795884194242
       }
     ],
     "9.2 Implement `checkKeys` and its types (`KeyedLine`, `RowCheck`, `KeyCheckResult`)": [
@@ -281,6 +360,11 @@
         "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
         "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
         "timestamp": 1795880072179
+      },
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795884233464
       }
     ],
     "9.3 Write property tests in `tests/key-checker.property.test.ts`": [
@@ -351,6 +435,27 @@
         "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
         "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
         "timestamp": 1795880468266
+      }
+    ],
+    "5. Normalise names (`src/join/normalise-name.ts`)": [
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795883691624
+      }
+    ],
+    "7. The join (`src/join/join.ts`)": [
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795884191970
+      }
+    ],
+    "8. Keep bank names and file writes out of the source": [
+      {
+        "executionId": "a6f4e379-eca9-4642-ae76-68b074e773b7",
+        "chatSessionId": "sess_6e772bb5-0055-405b-bab4-f982a12b1c0b",
+        "timestamp": 1795884193217
       }
     ]
   }

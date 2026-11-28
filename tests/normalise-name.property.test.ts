@@ -1,197 +1,179 @@
-// Property tests for src/join/normalise-name.ts (spec: account-join, task 5.3).
-// Names are drawn from the saved register at run time. No bank name is written here.
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { LEGAL_TAILS, normaliseName } from '../src/join/normalise-name.js';
-import { parseRegister } from '../src/register/read-register.js';
+import { readFileSync } from 'node:fs';
+import { normaliseName, LEGAL_TAILS } from '../src/join/normalise-name.js';
+import { parseRegister, type Institution } from '../src/register/read-register.js';
 
-const registerPath = fileURLToPath(
-  new URL('../data/cache/fdic-institutions.json', import.meta.url),
+// Names come from the saved register copy (data/cache), read through parseRegister.
+// No bank name is typed in this file. No network.
+const institutions: Institution[] = parseRegister(
+  readFileSync('data/cache/fdic-institutions.json', 'utf8'),
 );
-const institutions = parseRegister(readFileSync(registerPath, 'utf8'));
-const names = institutions.map((i) => i.name);
+const names: string[] = institutions.map((i) => i.name);
 
-// Test-side reading of a name: lower-case, punctuation gone, single spaces. Tails kept.
-function plain(text: string): string {
+// The test's own plain tokeniser, written from the requirement (case, punctuation),
+// so the expected values do not come from the code under test.
+function plainWords(text: string): string[] {
   return text
     .toLowerCase()
     .replace(/[.'\u2019]/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim();
+    .split(' ')
+    .filter((w) => w.length > 0);
 }
-const tailTokens = LEGAL_TAILS.map((t) => plain(t).split(' '));
 
-// Does a token list end with one of the approved tails? Returns the tail length, or 0.
-function closingTailLength(words: string[]): number {
-  for (const tail of tailTokens) {
-    if (tail.length <= words.length) {
-      const off = words.length - tail.length;
-      if (tail.every((t, i) => words[off + i] === t)) return tail.length;
+const tailWords: string[][] = LEGAL_TAILS.map(plainWords);
+
+// Register names that end in two approved tails, found at run time (3.4).
+function twoTailRemainder(name: string): string[] | null {
+  const w = plainWords(name);
+  for (const b of tailWords) {
+    for (const a of tailWords) {
+      const k = a.length + b.length;
+      if (k > w.length) continue;
+      const tail = [...a, ...b];
+      if (tail.every((t, i) => w[w.length - k + i] === t)) return w.slice(0, w.length - k);
     }
   }
-  return 0;
+  return null;
+}
+const twoTailNames: string[] = names.filter((n) => twoTailRemainder(n) !== null);
+
+// True when `words` is a run of one or more approved tails, end to end.
+function isTailRun(words: string[]): boolean {
+  if (words.length === 0) return true;
+  return tailWords.some(
+    (t) => t.length <= words.length && t.every((x, i) => words[i] === x) && isTailRun(words.slice(t.length)),
+  );
 }
 
-// Register names whose closing words are at least two approved tails in a row.
-function endsInTwoTails(name: string): boolean {
-  const words = plain(name).split(' ').filter(Boolean);
-  for (const tail of tailTokens) {
-    if (tail.length > words.length) continue;
-    const off = words.length - tail.length;
-    if (!tail.every((t, i) => words[off + i] === t)) continue;
-    if (closingTailLength(words.slice(0, off)) > 0) return true;
+// True when two names differ only in case, punctuation and a closing run of tails.
+function differOnlyInAllowedWays(a: string, b: string): boolean {
+  const wa = plainWords(a);
+  const wb = plainWords(b);
+  let common = 0;
+  while (common < wa.length && common < wb.length && wa[common] === wb[common]) common++;
+  for (let p = 0; p <= common; p++) {
+    if (isTailRun(wa.slice(p)) && isTailRun(wb.slice(p))) return true;
   }
   return false;
 }
-const twoTailNames = names.filter(endsInTwoTails);
 
-const nameArb = fc.constantFrom(...names);
-const tailArb = fc.constantFrom(...LEGAL_TAILS);
-const sepArb = fc.constantFrom(' ', ', ', ' - ', '. ', '  ');
-const caseArb = fc.constantFrom('same', 'upper', 'lower');
+const FOREIGN = 'zzqx'; // made-up closing word, on no list
 
-function applyCase(text: string, mode: string): string {
-  return mode === 'upper' ? text.toUpperCase() : mode === 'lower' ? text.toLowerCase() : text;
+const baseName = fc.oneof(
+  { arbitrary: fc.constantFrom(...names), weight: 4 },
+  { arbitrary: fc.constantFrom(...twoTailNames), weight: 1 },
+);
+const separator = fc.constantFrom(' ', ', ', ' - ', '. ', ' / ', ' ,  ');
+const tailSeq = fc.array(fc.constantFrom(...LEGAL_TAILS), { minLength: 0, maxLength: 2 });
+
+function flipAsciiCase(text: string, flips: boolean[]): string {
+  let i = 0;
+  return text.replace(/[A-Za-z]/g, (c) => {
+    const f = flips[i++ % flips.length] ?? false;
+    return f ? (c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()) : c;
+  });
 }
 
-// Re-spell a name: change case, vary what stands between words.
-function respell(name: string, mode: string, seps: string[], trailing: string): string {
-  let k = 0;
-  const out = name.replace(/ +/g, () => seps[k++ % seps.length]);
-  return applyCase(out, mode) + trailing;
-}
-
-const spellArb = fc.record({
-  mode: caseArb,
-  seps: fc.array(sepArb, { minLength: 1, maxLength: 30 }),
-  trailing: fc.constantFrom('', ',', '.', ' '),
-});
-
-describe('register used by the generators', () => {
-  it('holds names, and names that end in two approved tails (Requirement 3.4)', () => {
+describe('normaliseName properties', () => {
+  it('register copy yields names, including some that end in two approved tails', () => {
     expect(names.length).toBeGreaterThan(0);
     expect(twoTailNames.length).toBeGreaterThan(0);
   });
-});
 
-describe('normaliseName properties', () => {
-  // Feature: account-join, Property 3: Normalisation collapses case, punctuation and an approved legal tail
+  // Feature: account-join, Property 3: Normalisation collapses case, punctuation and an approved legal tail.
   // Validates: Requirements 3.1, 3.5, 3.6
-  it('Property 3: case, punctuation and approved tails do not change the result', () => {
+  it('collapses case, punctuation and approved legal tails; leaves a closing word off the list', () => {
     fc.assert(
       fc.property(
-        nameArb,
-        spellArb,
-        fc.array(fc.tuple(tailArb, sepArb), { maxLength: 2 }),
-        (name, spell, tails) => {
-          const withTails = tails.reduce((acc, [tail, sep]) => acc + sep + tail, name);
-          const variant = respell(withTails, spell.mode, spell.seps, spell.trailing);
-          expect(normaliseName(variant)).toBe(normaliseName(name));
+        baseName,
+        fc.array(fc.boolean(), { minLength: 1, maxLength: 8 }),
+        fc.array(separator, { minLength: 1, maxLength: 6 }),
+        tailSeq,
+        fc.constantFrom('', '.', ',', ' .', ';'),
+        (name, flips, seps, tails, trailing) => {
+          const expected = normaliseName(name);
+
+          // Punctuation: replace each run of spaces with a punctuated separator.
+          let k = 0;
+          const punctuated = name.replace(/ +/g, () => seps[k++ % seps.length] as string);
+          // Case, and approved tails appended after a separator, then trailing punctuation.
+          const variant =
+            flipAsciiCase(punctuated, flips) +
+            tails.map((t) => ', ' + flipAsciiCase(t, flips)).join('') +
+            trailing;
+          expect(normaliseName(variant)).toBe(expected);
+
+          // 3.5: a name that ends in two approved tails loses both.
+          const rest = twoTailRemainder(name);
+          if (rest !== null) expect(normaliseName(name)).toBe(normaliseName(rest.join(' ')));
+
+          // 3.6: a closing word not on the list stays, as part of the name.
+          const kept = normaliseName(name + ' ' + FOREIGN);
+          expect(kept).toBe([...plainWords(name), FOREIGN].join(' '));
         },
       ),
       { numRuns: 1000 },
     );
   });
 
-  // Feature: account-join, Property 3: Normalisation collapses case, punctuation and an approved legal tail
-  // Validates: Requirements 3.1, 3.5 (names that end in two approved tails lose both)
-  it('Property 3: a register name that ends in two approved tails loses them', () => {
-    fc.assert(
-      fc.property(fc.constantFrom(...twoTailNames), spellArb, (name, spell) => {
-        const result = normaliseName(name);
-        const words = plain(name).split(' ');
-        const kept = result === '' ? [] : result.split(' ');
-        expect(kept.length).toBeLessThanOrEqual(words.length - 2);
-        expect(plain(name).startsWith(result)).toBe(true);
-        expect(closingTailLength(kept)).toBe(0);
-        expect(normaliseName(respell(name, spell.mode, spell.seps, spell.trailing))).toBe(result);
-      }),
-      { numRuns: 1000 },
-    );
-  });
-
-  // Feature: account-join, Property 3: Normalisation collapses case, punctuation and an approved legal tail
-  // Validates: Requirements 3.6 (a closing word not on the list stays in place)
-  it('Property 3: a closing word that is not an approved tail stays', () => {
-    const wordArb = fc
-      .stringMatching(/^[a-z]{4,10}$/)
-      .map((w) => `zq${w}`); // "zq" prefix: never an approved tail
-    fc.assert(
-      fc.property(nameArb, wordArb, spellArb, (name, word, spell) => {
-        const variant = respell(`${name} ${word}`, spell.mode, [' '], '');
-        const expected = [plain(name), word].filter(Boolean).join(' ');
-        expect(normaliseName(variant)).toBe(expected);
-      }),
-      { numRuns: 1000 },
-    );
-  });
-
-  // Feature: account-join, Property 4: Normalisation is idempotent
+  // Feature: account-join, Property 4: Normalisation is idempotent.
   // Validates: Requirements 3.3
-  it('Property 4: normalising a normalised name changes nothing', () => {
+  it('applying the normaliser to its own output returns the same output', () => {
     fc.assert(
-      fc.property(
-        fc.oneof(
-          nameArb,
-          fc.tuple(nameArb, spellArb, tailArb).map(([n, s, t]) =>
-            respell(`${n} ${t}`, s.mode, s.seps, s.trailing),
-          ),
-          fc.string(),
-        ),
-        (name) => {
-          const once = normaliseName(name);
-          expect(normaliseName(once)).toBe(once);
-        },
-      ),
+      fc.property(baseName, tailSeq, fc.array(fc.boolean(), { minLength: 1, maxLength: 8 }), (name, tails, flips) => {
+        const input = flipAsciiCase(name, flips) + tails.map((t) => ' ' + t).join('');
+        const once = normaliseName(input);
+        expect(normaliseName(once)).toBe(once);
+      }),
       { numRuns: 500 },
     );
   });
 
-  // Feature: account-join, Property 5: Distinct institutions normalise to distinct names
+  // Feature: account-join, Property 5: Distinct institutions normalise to distinct names.
   // Validates: Requirements 3.2
-  it('Property 5: institutions that differ in more than case, punctuation and a tail get different names', () => {
-    // Test-side view: letters and digits only, approved tails stripped from the end.
-    // Over-stripping here only removes pairs from the precondition, never adds them.
-    const compactTails = tailTokens.map((t) => t.join('')).sort((a, b) => b.length - a.length);
-    const compact = (name: string): string => {
-      let c = plain(name).replace(/ /g, '');
-      for (;;) {
-        const tail = compactTails.find((t) => t.length < c.length && c.endsWith(t));
-        if (!tail) return c;
-        c = c.slice(0, -tail.length);
-      }
-    };
-    const normalised = institutions.map((i) => normaliseName(i.name));
+  it('two names that differ in more than case, punctuation and a legal tail never share a normalised name', () => {
+    // Every pair that does share a normalised name (found over the whole register).
     const groups = new Map<string, number[]>();
-    normalised.forEach((n, i) => groups.set(n, [...(groups.get(n) ?? []), i]));
-    // Every pair that the normaliser sets equal, so none is left to chance.
-    const collidingPairs: [number, number][] = [];
-    for (const idx of groups.values()) {
-      for (let a = 0; a < idx.length; a++) {
-        for (let b = a + 1; b < idx.length; b++) collidingPairs.push([idx[a], idx[b]]);
+    names.forEach((n, i) => {
+      const key = normaliseName(n);
+      const g = groups.get(key);
+      if (g) g.push(i);
+      else groups.set(key, [i]);
+    });
+    const collidingPairs: Array<[number, number]> = [];
+    for (const g of groups.values()) {
+      for (let x = 0; x < g.length; x++) {
+        for (let y = x + 1; y < g.length; y++) collidingPairs.push([g[x] as number, g[y] as number]);
       }
     }
-    const randomPair = fc.tuple(
-      fc.nat({ max: institutions.length - 1 }),
-      fc.nat({ max: institutions.length - 1 }),
-    );
-    const pairArb =
-      collidingPairs.length > 0
-        ? fc.oneof(fc.constantFrom(...collidingPairs), randomPair)
-        : randomPair;
 
-    fc.assert(
-      fc.property(pairArb, ([i, j]) => {
-        fc.pre(i !== j);
-        fc.pre(compact(names[i]) !== compact(names[j]));
+    // A failing pair is reported, not skipped.
+    const check = (i: number, j: number): void => {
+      const a = names[i] as string;
+      const b = names[j] as string;
+      if (normaliseName(a) === normaliseName(b)) {
         expect(
-          normalised[i],
-          `pair: "${names[i]}" (CERT ${institutions[i].cert}) and "${names[j]}" (CERT ${institutions[j].cert})`,
-        ).not.toBe(normalised[j]);
+          differOnlyInAllowedWays(a, b),
+          `institutions at register index ${i} and ${j} share the normalised name ${JSON.stringify(normaliseName(a))} ` +
+            `but differ in more than case, punctuation and a legal tail: ${JSON.stringify(a)} | ${JSON.stringify(b)}`,
+        ).toBe(true);
+      }
+    };
+
+    // Every colliding pair, then generated pairs (random, and drawn from the colliding ones).
+    for (const [i, j] of collidingPairs) check(i, j);
+    const idx = fc.integer({ min: 0, max: names.length - 1 });
+    const pair: fc.Arbitrary<[number, number]> =
+      collidingPairs.length > 0
+        ? fc.oneof(fc.tuple(idx, idx), fc.constantFrom(...collidingPairs))
+        : fc.tuple(idx, idx);
+    fc.assert(
+      fc.property(pair, ([i, j]) => {
+        check(i, j);
       }),
-      { numRuns: 1000 },
+      { numRuns: 500 },
     );
   });
 });

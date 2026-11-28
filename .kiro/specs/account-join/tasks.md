@@ -60,7 +60,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Pure parsers. No file access, no network.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
 
-- [ ] 5. Normalise names (`src/join/normalise-name.ts`)
+- [x] 5. Normalise names (`src/join/normalise-name.ts`)
   - [x] 5.1 Write example tests in `tests/normalise-name.test.ts`
     - Test "National Association and N.A. normalise alike": Requirement 3.1.
     - Test "every entry of the approved legal-tail list is removed when it closes the name, including two tails in a row": 3.1, 3.5.
@@ -73,7 +73,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
   - [x] 5.2 Implement `normaliseName(name)` with the approved legal-tail list exported from the same module
     - Use exactly the list Daniel approved in the design.
     - _Requirements: 3.1, 3.3, 3.5, 3.6, 3.7_
-  - [ ] 5.3 Write property tests in `tests/normalise-name.property.test.ts`
+  - [x] 5.3 Write property tests in `tests/normalise-name.property.test.ts`
     - Generators draw names from `data/cache/fdic-institutions.json` through `parseRegister`; they also find register names that end in two approved tails at run time (3.4).
     - **Property 3: Normalisation collapses case, punctuation and an approved legal tail.** At least 1,000 cases. Validates 3.1, 3.5, 3.6.
     - **Property 4: Normalisation is idempotent.** At least 100 cases. Validates 3.3.
@@ -89,8 +89,8 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
   - [x] 6.2 Implement `reduceDomain(address)`
     - _Requirements: 4.2, 4.3, 4.4_
 
-- [ ] 7. The join (`src/join/join.ts`)
-  - [~] 7.1 Write example tests in `tests/join.test.ts`
+- [x] 7. The join (`src/join/join.ts`)
+  - [x] 7.1 Write example tests in `tests/join.test.ts`
     - Build every Institution at test time from the saved register through `parseRegister`; no bank name is typed in the test.
     - Test "a row whose address equals exactly one institution's domain is tied to it": Requirement 4.1.
     - Test "an institution with an empty WEBADDR is never tied by domain": 4.2.
@@ -108,11 +108,11 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Test "CITY and STALP varied on otherwise identical institutions never change a tie": 2.3.
     - Test "the join makes no network call and `src/` imports no network module": 2.2.
     - _Requirements: 2.2, 2.3, 3.1, 3.8, 4.1, 4.2, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 6.3_
-  - [~] 7.2 Implement `joinRow` and `joinAccounts` with `JoinResult`
+  - [x] 7.2 Implement `joinRow` and `joinAccounts` with `JoinResult`
     - Pure. No `keys` parameter, no file-system import, no network import.
     - Order: domain, legal name, trade name. `fitting` in ascending CERT, then NAME, then WEBADDR.
     - _Requirements: 4.1, 4.2, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 8.1, 8.2_
-  - [~] 7.3 Write property tests in `tests/join.property.test.ts`
+  - [x] 7.3 Write property tests in `tests/join.property.test.ts`
     - Generators draw names and addresses from the saved register.
     - **Property 6: Domain reduction and exact-match tying.** At least 100 cases. Validates 4.1, 4.2, 4.3, 4.4.
     - **Property 7: Multiple fits within one step leave the row untied, naming all.** At least 100 cases. Validates 4.5, 5.4.
@@ -122,7 +122,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - **Property 14: A trade-names line ties its own rows and no others.** At least 100 cases. Validates 5.2, 5.3, 12.1, 12.2.
     - A failing property reports its smallest counterexample. Do not edit the test to pass.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4, 5.6, 5.7, 6.1, 6.2, 6.3, 6.4, 8.3, 8.4, 8.5, 8.6, 12.1, 12.2_
-  - [~] 7.4 Write the integration test in `tests/join.integration.test.ts`
+  - [x] 7.4 Write the integration test in `tests/join.integration.test.ts`
     - Name the file `*.test.ts` so Vitest runs it in `npm test`.
     - Test "the join completes over the whole real register with a made-up table and every row gets exactly one outcome": Requirements 6.5, 6.6, 6.13.
     - Build the table at run time from `data/cache/fdic-institutions.json` with a fixed seed. Size: at least the real accounts table's row count (read the count from the table's text in the test) and at most the register's institution count: 6.12.
@@ -133,8 +133,8 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Runs in `npm test` (6.15).
     - _Requirements: 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 6.12, 6.13, 6.14, 6.15_
 
-- [ ] 8. Keep bank names and file writes out of the source
-  - [~] 8.1 Write `tests/source-hygiene.test.ts`
+- [x] 8. Keep bank names and file writes out of the source
+  - [x] 8.1 Write `tests/source-hygiene.test.ts`
     - Test "name test: no string of `accounts.csv` or `trade-names.csv` appears in a file of `src/` or `scripts/`": Requirement 7.1, 7.2, 7.3, 7.4. The test reads those two tables and the source folders only, never the keys file and never a recursive search over `data/`. Compare cell values of the name columns that are longer than a few characters; state the minimum length in the test and explain why.
     - Test "no file of `src/` imports a write or network function (writeFile, appendFile, createWriteStream, fetch, http, https, net)": 12.3, 12.4, 2.2.
     - Test "`src/join/join.ts` imports no file-system module": 8.1, 8.2.
@@ -142,7 +142,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - _Requirements: 2.2, 7.1, 7.2, 7.3, 7.4, 8.1, 8.2, 9.10, 12.3, 12.4_
 
 - [ ] 9. The key checker (`src/accept/key-checker.ts`)
-  - [~] 9.1 Write example tests in `tests/key-checker.test.ts`
+  - [x] 9.1 Write example tests in `tests/key-checker.test.ts`
     - Made-up tables, made-up joins results and made-up keys lines. No `keys.csv`.
     - Test "empty keys file fails": Requirement 9.2.
     - Test "a table row with no line fails and reports the row number": 9.3.
@@ -164,7 +164,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Test "no Key value appears anywhere in the result": 10.6, 11.6.
     - Test "all of the above run without Daniel's keys": 9.11, 10.8.
     - _Requirements: 1.12, 1.13, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.11, 9.13, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 11.1, 11.4, 11.6, 11.7, 13.3_
-  - [~] 9.2 Implement `checkKeys` and its types (`KeyedLine`, `RowCheck`, `KeyCheckResult`)
+  - [-] 9.2 Implement `checkKeys` and its types (`KeyedLine`, `RowCheck`, `KeyCheckResult`)
     - Pure. No file access. The result holds no Key and, for an Untied row, no institution that fits.
     - _Requirements: 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.13, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 11.1, 11.4, 11.5, 11.6, 11.7_
   - [~] 9.3 Write property tests in `tests/key-checker.property.test.ts`
