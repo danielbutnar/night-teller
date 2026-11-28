@@ -12,7 +12,7 @@ The join and the acceptance run are stated in separate groups of requirements.
 
 **Real field names, read from the saved copy.** The register file is one JSON array of flat objects. Each object has exactly these fields: `NAME` (the legal name), `CERT` (the register's own number for the bank), `WEBADDR` (the web address, which may be empty), `CITY` and `STATE`. `STATE` is null in the saved copy. The accounts table has these columns, in order: `row`, `bank_name_on_page`, `legal_name_on_page`, `account_name`, `page_address`, `monthly_fee`, `fee_waived_how`, `opening_deposit`, `overdraft_rule`, `page_says_meets_standards`, `who_may_open_on_page`, `date_read`. The trade-names table has the first line `page_name,register_legal_name,where_read`.
 
-Normalisation defines a legal tail as a closing run of words that names a legal form, such as "National Association". The design fixes the list of legal tails in one place.
+Normalisation defines a legal tail as a closing run of words that names a legal form, such as "National Association". The design proposes the list of legal tails in one place, and Daniel approves it at the design review. The list holds only generic legal forms (National Association, N.A., Inc., Corporation, Company, FSB, SSB and their spellings), never words that tell institutions apart, such as Bank or Trust.
 
 ## Glossary
 
@@ -36,7 +36,6 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 - **Acceptance_Tests**: the tests in `tests/acceptance/account-join/`. The Acceptance_Runner gives them the table's rows and the lines of the Keys_File.
 - **Result_File**: `accept-result.json` in the project root, written anew on every run.
 - **Normaliser**: the part of the Join that produces a Normalised_Name.
-- **Table_Printer**: the part of the Join that writes rows of the Accounts_Table back out as text.
 - **name test**: the test of `npm test` that checks the Source_Files for bank names.
 - **Source_Files**: the files of the project's code (under `src/` and `scripts/`).
 
@@ -46,6 +45,8 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 
 **User Story:** As Daniel, I want the table read exactly as I wrote it, so that a row is never guessed.
 
+**Source:** design decision.
+
 #### Acceptance Criteria
 
 1. WHEN the Accounts_Table is read, THE Join SHALL parse it as comma-separated UTF-8, with a cell that contains a comma held in double quotes, and SHALL take the first line as the column names.
@@ -54,12 +55,14 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 4. THE Join SHALL compare legal names through the column `legal_name_on_page`.
 5. THE Join SHALL take the web domain of a row from the column `page_address`.
 6. THE Join SHALL use the column `bank_name_on_page` only through the Trade_Names_Table.
-7. THE Table_Printer SHALL write rows back out as comma-separated UTF-8 in the table's form.
-8. FOR ALL valid tables, parsing, then printing, then parsing SHALL produce rows equal to the first parse (round-trip property).
+7. FOR ALL tables, THE Join SHALL reject every row whose number of cells differs from the number of column names (error-condition property).
+8. FOR ALL orders of the rows of a table, THE Join SHALL parse the same rows, so that parsing does not depend on row order (confluence property).
 
 ### Requirement 2: Read the register
 
 **User Story:** As Daniel, I want the join to read the register's saved copy by its real field names, so that no call goes to the network.
+
+**Source:** criterion 4: `docs/research/tech.md`, section "What the app must keep by itself" (the date each source was read). Criteria 1 to 3 and 5 to 7: design decision.
 
 #### Acceptance Criteria
 
@@ -67,10 +70,15 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 2. THE Join SHALL make no network call.
 3. THE Join SHALL NOT use the fields `STATE` and `CITY` of an Institution to tie a row.
 4. WHEN a result of the Join is reported, THE Join SHALL give the Register's read date from `requestedAt` in the note file.
+5. IF the Register's saved copy is missing or is not readable, including content that is not valid JSON, THEN THE Join SHALL fail the run and SHALL say that `data/cache/fdic-institutions.json` is missing or is unreadable.
+6. IF the note file `data/cache/fdic-institutions.note.json` is missing or is not readable, including content that is not valid JSON, THEN THE Join SHALL fail the run and SHALL say that `data/cache/fdic-institutions.note.json` is missing or is unreadable.
+7. THE test suite SHALL test criteria 5 and 6 on made-up missing files and made-up unreadable files, and these tests SHALL run in `npm test` without a network call.
 
 ### Requirement 3: Normalise names
 
 **User Story:** As Daniel, I want names compared without regard to case, punctuation and a legal tail, so that a page's spelling does not hide a bank.
+
+**Source:** criterion 1: `docs/research/acceptance.md`, section "Properties a property-based test could hold the build to" (matching is unchanged by case, punctuation and a legal tail). Criteria 2 to 5: design decision.
 
 #### Acceptance Criteria
 
@@ -78,10 +86,13 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 2. FOR ALL pairs of Institutions whose legal names differ in more than case, punctuation and a legal tail, THE Normaliser SHALL give the two Institutions different Normalised_Names.
 3. WHEN the Normaliser is applied to a Normalised_Name, THE Normaliser SHALL return the same Normalised_Name (idempotence property).
 4. THE generators of the properties of criteria 1 to 3 SHALL draw their names from the Register's saved copy.
+5. THE Normaliser SHALL remove as a legal tail only a closing run of words that appears on the list of legal tails approved by Daniel at the design review, and that list SHALL hold only generic legal forms and no word that tells institutions apart.
 
 ### Requirement 4: Match by web domain
 
 **User Story:** As Daniel, I want the web domain tried first, so that the page's own address ties the bank.
+
+**Source:** `docs/research/tech.md`, section "What makes it hard", item "The join" (the matcher uses the link's web domain first, then names). The exact domain rules: design decision.
 
 #### Acceptance Criteria
 
@@ -94,6 +105,8 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 ### Requirement 5: Match by name and trade name
 
 **User Story:** As Daniel, I want the name tried when the domain ties nothing, so that a bank whose address the register lacks is still tied.
+
+**Source:** `docs/research/tech.md`, section "What makes it hard", items "The join" and "Trade names" (domain first, then names, and a table of trade names); `docs/research/acceptance.md`, requirement 8 (an entry that cannot be tied is reported as untied, with no guess). The step order and the tie rules: design decision.
 
 #### Acceptance Criteria
 
@@ -109,16 +122,22 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 
 **User Story:** As Daniel, I want the rules that must never break stated as properties, so that a change cannot loosen the join unseen.
 
+**Source:** criteria 1 and 2: `docs/research/acceptance.md`, section "Properties a property-based test could hold the build to" (order independence; case, punctuation and legal tail). Criteria 3 to 6: design decision.
+
 #### Acceptance Criteria
 
 1. FOR ALL orders of the Accounts_Table's rows and of the Register's objects, THE Join SHALL give each row the same Tie or the same Untied result (confluence property).
 2. FOR ALL rows whose names differ only in case, punctuation or a legal tail, THE Join SHALL give the same result.
 3. FOR ALL rows, THE Join SHALL give a Tie that is an Institution of the Register or give Untied, and SHALL give no Tie that was not matched by a step.
 4. FOR ALL rows, a repeated run of the Join SHALL give the same result as the first run (idempotence property).
+5. THE Join SHALL tie or leave Untied every row of the whole Accounts_Table against the whole Register without failing.
+6. THE test suite SHALL run criterion 5 on the real saved copy of the Register, read from `data/cache/` with no network call, with either the real Accounts_Table's rows or a made-up table of equal or larger size, and this test SHALL run in `npm test`.
 
 ### Requirement 7: Keep bank names out of the source
 
 **User Story:** As Daniel, I want no fact about any one bank in the code, so that the join is the same for any table.
+
+**Source:** design decision.
 
 #### Acceptance Criteria
 
@@ -131,6 +150,8 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 
 **User Story:** As Daniel, I want the tie never to depend on the keys, so that the check is a real check.
 
+**Source:** design decision.
+
 #### Acceptance Criteria
 
 1. THE Join SHALL NOT read the Keys_File.
@@ -142,6 +163,8 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 
 **User Story:** As Daniel, I want a keys file that is wrong or incomplete to stop the run, so that a pass means every row was compared.
 
+**Source:** design decision.
+
 #### Acceptance Criteria
 
 1. IF the Keys_File is missing, THEN THE Acceptance_Runner SHALL fail the run and SHALL report `keys file missing`.
@@ -149,16 +172,19 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 3. IF a row of the Accounts_Table has no line in the Keys_File, THEN THE Key_Checker SHALL fail the run and SHALL report the row's number.
 4. IF a line of the Keys_File names a row that the Accounts_Table does not have, THEN THE Key_Checker SHALL fail the run and SHALL report the line's row number.
 5. IF the row number of a line is not a whole number, THEN THE Key_Checker SHALL fail the run.
-6. IF a row number stands twice in the Keys_File, THEN THE Key_Checker SHALL fail the run and SHALL report the row's number.
-7. IF no row was compared with a Key, THEN THE Key_Checker SHALL fail the run.
-8. THE Key_Checker SHALL compare row numbers as whole numbers.
-9. THE Key_Checker SHALL open no file; it SHALL take the rows and the lines as values.
-10. THE test suite SHALL test each failure of criteria 2 to 7 on a made-up table and a made-up keys file, and these tests SHALL run in `npm test` without Daniel's keys.
-11. THE Acceptance_Runner SHALL take the path of the Keys_File from the environment variable `ACCEPT_KEYS` when it is set, and SHALL use `data/accounts/keys.csv` when it is not.
+6. IF a line of the Keys_File has a key that is neither a whole number nor `none`, or has a wrong number of cells, THEN THE Key_Checker SHALL fail the run, SHALL name the line by its row number and as malformed, and SHALL NOT print the line's text.
+7. IF a row number stands twice in the Keys_File, THEN THE Key_Checker SHALL fail the run and SHALL report the row's number.
+8. IF no row was compared with a Key, THEN THE Key_Checker SHALL fail the run.
+9. THE Key_Checker SHALL compare row numbers as whole numbers.
+10. THE Key_Checker SHALL open no file; it SHALL take the rows and the lines as values.
+11. THE test suite SHALL test each failure of criteria 2 to 8 on a made-up table and a made-up keys file, and these tests SHALL run in `npm test` without Daniel's keys.
+12. THE Acceptance_Runner SHALL take the path of the Keys_File from the environment variable `ACCEPT_KEYS` when it is set, and SHALL use `data/accounts/keys.csv` when it is not.
 
 ### Requirement 10: Compare each keyed row with its key
 
 **User Story:** As Daniel, I want each row with a key compared to the institution its key names, so that the pass line is measured.
+
+**Source:** design decision.
 
 #### Acceptance Criteria
 
@@ -174,6 +200,8 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 
 **User Story:** As Daniel, I want one result file with fixed counts and a pass line I can not loosen, so that the run's outcome is plain.
 
+**Source:** design decision.
+
 #### Acceptance Criteria
 
 1. THE pass line SHALL be: every row of the accounts table that carries a key is tied as its key says.
@@ -185,12 +213,13 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 7. IF the first count is not equal to the second, or the third and fourth counts do not add up to the first, THEN THE Key_Checker SHALL fail the run.
 8. IF any failure condition of Requirement 9 holds, any Keyed_Row is tied wrongly, or any Keyed_Row is left Untied, THEN THE Acceptance_Runner SHALL exit with a non-zero code.
 9. WHEN all conditions pass, THE Acceptance_Runner SHALL exit with code zero.
-10. THE `.gitignore` SHALL be left unchanged by this spec; Daniel adds the path of the Result_File after the first run.
-11. THE Acceptance_Tests SHALL open neither the Accounts_Table nor the Keys_File and SHALL hold no row of either.
+10. THE Acceptance_Tests SHALL open neither the Accounts_Table nor the Keys_File and SHALL hold no row of either.
 
 ### Requirement 12: Trade names table
 
 **User Story:** As Daniel, I want the trade-names table kept as mine, so that no tool invents a bank's names.
+
+**Source:** `docs/research/tech.md`, sections "What makes it hard" (item "Trade names") and "What the app must keep by itself" (a table of trade names). The file format and the failure rules: design decision.
 
 #### Acceptance Criteria
 
@@ -198,10 +227,14 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 2. WHERE the Trade_Names_Table holds only its first line, THE Join SHALL treat it as empty.
 3. THE Join SHALL NOT write the Trade_Names_Table.
 4. THE Join SHALL NOT write the Accounts_Table.
+5. IF a line of the Trade_Names_Table has a wrong number of cells, or the first line is other than `page_name,register_legal_name,where_read`, THEN THE Join SHALL fail the run and SHALL name the line.
+6. THE test suite SHALL test each failure of criterion 5 on made-up trade-names tables, and these tests SHALL run in `npm test`.
 
 ### Requirement 13: Expected state until the keys arrive
 
 **User Story:** As Daniel, I want the missing keys file reported and not worked around, so that the first run is honest.
+
+**Source:** design decision.
 
 #### Acceptance Criteria
 
