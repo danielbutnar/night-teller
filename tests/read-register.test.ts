@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRegister, parseRegisterNote } from '../src/register/read-register.ts';
+import { parseRegister, parseRegisterNote } from '../src/register/read-register.js';
 
 const REGISTER_FILE = 'data/cache/fdic-institutions.json';
 const NOTE_FILE = 'data/cache/fdic-institutions.note.json';
@@ -41,6 +41,12 @@ describe('parseRegister', () => {
   // Requirement 2.1
   it('keeps an empty WEBADDR as an empty string', () => {
     const out = parseRegister(JSON.stringify([made({ WEBADDR: '' })]));
+    expect(out[0].webAddr).toBe('');
+  });
+
+  // Requirements 2.1, 4.2
+  it('reads a null WEBADDR as an empty string', () => {
+    const out = parseRegister(JSON.stringify([made({ WEBADDR: null })]));
     expect(out[0].webAddr).toBe('');
   });
 

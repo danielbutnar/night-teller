@@ -32,3 +32,6 @@
 {"time":"2026-11-28T15:39:05.463Z","hook":"Tests after task","task":"5.2","passed":true,"testsPassed":220,"testsFailed":0}
 {"time":"2026-11-28T15:39:05.595Z","hook":"Tests after task","task":"6.2","passed":true,"testsPassed":220,"testsFailed":0}
 {"time":"2026-11-28T15:41:18.003Z","hook":"Tests after task","task":"2.3","passed":false,"testsPassed":80,"testsFailed":0}
+{"time":"2026-11-28T16:02:18.257Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T16:02:28.418Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T16:03:30.012Z","hook":"Guard shell writes","tool":"shell","result":"refused"}

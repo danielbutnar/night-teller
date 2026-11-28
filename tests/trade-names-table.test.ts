@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTradeNamesTable } from '../src/accounts/trade-names-table';
+import { parseTradeNamesTable } from '../src/accounts/trade-names-table.js';
 
 // Made-up tables only. The names below are placeholders, not banks.
 const HEADER = 'page_name,register_legal_name,where_read';

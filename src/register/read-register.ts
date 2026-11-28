@@ -37,8 +37,8 @@ export function parseRegister(json: string): Institution[] {
     const { NAME, CERT, WEBADDR } = item;
     if (typeof NAME !== 'string') throw new Error(`${REGISTER_FILE}: element ${i} lacks NAME`);
     if (typeof CERT !== 'number') throw new Error(`${REGISTER_FILE}: element ${i} lacks CERT`);
-    if (typeof WEBADDR !== 'string') throw new Error(`${REGISTER_FILE}: element ${i} lacks WEBADDR`);
-    return { name: NAME, cert: CERT, webAddr: WEBADDR };
+    if (WEBADDR !== null && typeof WEBADDR !== 'string') throw new Error(`${REGISTER_FILE}: element ${i} lacks WEBADDR`);
+    return { name: NAME, cert: CERT, webAddr: WEBADDR ?? '' };
   });
 }
 
