@@ -109,6 +109,7 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 3. THE Join SHALL ignore the scheme, the port and the path of an address, remove a leading `www.` and ignore case, when it compares domains.
 4. THE Join SHALL NOT match a domain by subdomain; equality of the reduced hosts is the only match.
 5. IF a row's Page_Domain equals the Register_Domain of two or more Institutions, THEN THE Join SHALL leave the row Untied and SHALL name every Institution that fits.
+6. IF a row's `page_address` is empty, THEN THE Join SHALL match the row by its names only, and SHALL say in its result that the row has no page address.
 
 ### Requirement 5: Match by name and trade name
 

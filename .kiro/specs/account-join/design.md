@@ -82,6 +82,7 @@ export interface RejectedRow {
   lineNumber: number;          // line in the file; the line of column names is line 1
   cellsFound: number;
   cellsExpected: number;
+  cells: string[];             // the cells as found, so rows without a number can be compared by their cells and not by lineNumber
 }
 
 export interface ReadAccountsTableResult {
@@ -141,12 +142,12 @@ The runner reads both files from disk (catching missing-file and read errors its
 export function normaliseName(name: string): string;
 ```
 
-Lower-cases, strips punctuation, collapses whitespace, and removes one trailing legal tail if the closing words match an entry on the approved list. **Daniel approved this list at the design review, as it stands.** A tail is removed only at the end of a name, after its punctuation is gone:
+Lower-cases, strips punctuation, collapses whitespace, and removes the whole closing run of approved legal tails, one after another from the end of the name inward, so a name that ends in two tails loses both. A name that this leaves empty has the empty Normalised_Name, and the Join lets an empty Normalised_Name fit no Institution. **Daniel approved this list at the design review, as it stands.** A tail is removed only at the end of a name, after its punctuation is gone:
 
 > **Approved legal-tail list** (generic legal forms only; no name that distinguishes one institution from another):
 > `National Association`, `N.A.`, `N A`, `Incorporated`, `Inc.`, `Inc`, `Corporation`, `Corp.`, `Corp`, `Company`, `Co.`, `Co`, `FSB`, `F.S.B.`, `SSB`, `S.S.B.`
 >
-> Matching is case- and punctuation-insensitive and anchored to the end of the name only (a closing *run* of words, per Requirement 3's definition of a legal tail). The Normaliser first removes the name's punctuation, then removes a tail only if it is the closing run of what remains; a tail found anywhere else in the name stays. The list holds no word — such as "Bank" or "Trust" — that tells one institution from another, per Requirement 3.7. **Approved by Daniel; task 3's tests are written against it.**
+> Matching is case- and punctuation-insensitive and anchored to the end of the name only (a closing *run* of words, per Requirement 3's definition of a legal tail). The Normaliser first removes the name's punctuation, then removes a tail only if it closes what remains, and repeats until the closing words are no tail; a tail found anywhere else in the name stays. The list holds no word — such as "Bank" or "Trust" — that tells one institution from another, per Requirement 3.7. **Approved by Daniel; task 3's tests are written against it.**
 
 ### `domain.ts`
 
@@ -162,8 +163,12 @@ export function reduceDomain(address: string): string | null;
 
 ```ts
 export type JoinResult =
-  | { outcome: 'tied'; institution: Institution }
-  | { outcome: 'untied'; fitting: Institution[] }; // [] when no step matched anything.
+  | { outcome: 'tied'; institution: Institution; addressMissing: boolean }
+  | { outcome: 'untied'; fitting: Institution[]; addressMissing: boolean };
+  // addressMissing is true when the row has no page address, so the domain step could not run
+  // and the row was matched by its names only. The result says so for that row.
+  // fitting is [] when no step matched anything. Otherwise it is listed in ascending order of CERT
+  // (equal CERTs by NAME, then WEBADDR), so its order does not depend on the register's order.
   // CERT is not assumed unique: fits are counted as Institutions (objects), not as
   // distinct CERTs, so two Institutions sharing a CERT both fit and the row is untied naming both.
 
@@ -180,7 +185,7 @@ export function joinAccounts(
 ): Map<number, JoinResult>;   // keyed by AccountRow.row
 ```
 
-`joinRow` has no `keys` parameter anywhere in its signature or its module's imports — Requirement 8.1/8.2 is enforced by this shape, and the design's testing strategy adds a static check that `src/join/join.ts` imports no file-system module. The three steps (domain, legal name, trade name) run in the fixed order of Requirement 5.7, each stopping the row at the first step that ties it to exactly one institution; a step that fits two or more institutions ends the row as `untied` with all of them listed, and no later step runs for that row (5.3, 5.4).
+`joinRow` has no `keys` parameter anywhere in its signature or its module's imports — Requirement 8.1/8.2 is enforced by this shape, and the design's testing strategy adds a static check that `src/join/join.ts` imports no file-system module. The three steps (domain, legal name, trade name) run in the fixed order of Requirement 5.7, each stopping the row at the first step that ties it to exactly one institution; a step that fits two or more institutions ends the row as `untied` with all of them listed in ascending order of CERT, and no later step runs for that row (5.3, 5.4). A row with no page address skips the domain step, is matched by its names only, and carries `addressMissing: true` in its result.
 
 ### `key-checker.ts`
 
@@ -264,23 +269,23 @@ A row of `accounts.csv` whose first cell is not a whole number has no `row` valu
 
 *A property is a characteristic or behavior that should hold true across all valid executions of a system — essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
 
-All generators for Properties 2–9 draw institution names and web addresses from the real saved copy of the register (`data/cache/fdic-institutions.json`), per Requirement 3.4 and the brief. Properties 1 and 10–13 use freely generated tables, lines and keys files, since they concern parsing and counting mechanics rather than name-matching.
+All generators for Properties 2–9 and 14 draw institution names and web addresses from the real saved copy of the register (`data/cache/fdic-institutions.json`), per Requirement 3.4 and the brief. The generators of Properties 3 and 4 also draw from register names that end in two approved legal tails; the test finds such names in the saved copy at run time. Properties 1 and 10–13 use freely generated tables, lines and keys files, since they concern parsing and counting mechanics rather than name-matching.
 
 ### Property 1: Malformed rows are rejected, named, and never tied
 
-*For any* accounts table text where zero or more lines have a number of cells different from the header's column count, the Join SHALL reject exactly those lines (naming each by its row number and its cell count), SHALL continue parsing the remaining lines, and SHALL NOT tie a rejected row to any Institution.
+*For any* accounts table text where zero or more lines have a number of cells different from the header's column count, the Join SHALL reject exactly those lines (naming each by its row number and its cell count; a rejected row without a number is named by its line number), SHALL continue parsing the remaining lines, and SHALL NOT tie a rejected row to any Institution.
 
 **Validates: Requirements 1.2, 1.3, 1.4, 1.9, 1.11**
 
 ### Property 2: Parsing does not depend on row order
 
-*For any* accounts table and any permutation of its data lines (header first, line content unchanged), parsing the shuffled text SHALL produce the same set of accepted rows and the same set of rejected rows (by row number and cell count) as parsing the original text.
+*For any* accounts table and any permutation of its data lines (header first, line content unchanged), parsing the shuffled text SHALL produce the same set of accepted rows and the same set of rejected rows (by row number and cell count) as parsing the original text. Rejected rows without a number are compared by their cells, in sorted order, and not by their line numbers, which change when the lines are shuffled.
 
 **Validates: Requirements 1.10**
 
 ### Property 3: Normalisation collapses case, punctuation and an approved legal tail
 
-*For any* institution name drawn from the register, and any variant of it formed by changing letter case, inserting or removing punctuation, and/or appending or stripping a tail from the approved legal-tail list, the Normaliser SHALL produce the same Normalised_Name for the name and for the variant; and for any variant formed instead by appending a closing word that is **not** on the approved list, the Normaliser SHALL leave that closing word in place.
+*For any* institution name drawn from the register, and any variant of it formed by changing letter case, inserting or removing punctuation, and/or appending or stripping tails from the approved legal-tail list (including names that end in two tails, which lose both), the Normaliser SHALL produce the same Normalised_Name for the name and for the variant; and for any variant formed instead by appending a closing word that is **not** on the approved list, the Normaliser SHALL leave that closing word in place.
 
 **Validates: Requirements 3.1, 3.5, 3.6**
 
@@ -304,7 +309,7 @@ All generators for Properties 2–9 draw institution names and web addresses fro
 
 ### Property 7: Multiple fits within one step leave the row untied, naming all
 
-*For any* row and any step (domain, legal name, or trade name) where two or more institutions fit the row within that step, the Join SHALL leave the row Untied and SHALL name every institution that fits. This holds also when the institutions that fit share a CERT: fits are counted as institutions, not as distinct CERTs.
+*For any* row and any step (domain, legal name, or trade name) where two or more institutions fit the row within that step, the Join SHALL leave the row Untied and SHALL name every institution that fits, listed in ascending order of CERT whatever the order of the register. This holds also when the institutions that fit share a CERT: fits are counted as institutions, not as distinct CERTs.
 
 **Validates: Requirements 4.5, 5.4**
 
@@ -317,9 +322,9 @@ All generators for Properties 2–9 draw institution names and web addresses fro
 ### Property 9: End-to-end confluence, case/punctuation/tail invariance, valid ties, and idempotence
 
 *For any* accounts table and register:
-(a) permuting the accounts rows and permuting the register's institutions SHALL NOT change any row's Tie-or-Untied result (confluence);
-(b) changing a row's `legal_name_on_page` or `bank_name_on_page` only in case, punctuation, or an approved legal tail SHALL NOT change the row's result;
-(c) every Tie SHALL be an institution actually present in the register and actually matched by one of the three steps, never a guess;
+(a) permuting the accounts rows and permuting the register's institutions SHALL NOT change any row's Tie-or-Untied result, including the order of the Institutions named by an Untied row (confluence);
+(b) changing a row's `legal_name_on_page` or `bank_name_on_page` only in case, punctuation, or approved legal tails SHALL NOT change the row's result; a run of this part in which no generated name is tied is not a pass, and the test fails unless some generated names tie;
+(c) every row SHALL get exactly one Institution of the register as its Tie, matched by one of the three steps, or else Untied, never a guess; and a name whose Normalised_Name is empty SHALL fit no Institution;
 (d) running the Join twice on the same inputs SHALL give the same result both times.
 
 **Validates: Requirements 6.1, 6.2, 6.3, 6.4**
@@ -348,6 +353,12 @@ All generators for Properties 2–9 draw institution names and web addresses fro
 
 **Validates: Requirements 9.2, 9.3, 9.4, 9.7, 9.8, 9.13, 11.4, 11.7**
 
+### Property 14: A trade-names line ties its own rows and no others
+
+*For any* line added to the Trade_Names_Table whose `register_legal_name` fits exactly one Institution, every row whose `bank_name_on_page` equals the line's `page_name`, and which no earlier step tied or found to fit two or more Institutions, SHALL be tied to that Institution; and adding the line SHALL change the result of no other row.
+
+**Validates: Requirements 5.2, 5.3, 12.1, 12.2**
+
 ## Error Handling
 
 | Condition | Handling | Requirement |
@@ -357,6 +368,7 @@ All generators for Properties 2–9 draw institution names and web addresses fro
 | Register file missing/unreadable/invalid JSON | Runner fails the run, names `data/cache/fdic-institutions.json` | 2.5 |
 | Note file missing/unreadable/invalid JSON | Runner fails the run, names `data/cache/fdic-institutions.note.json` | 2.6 |
 | Trade-names line wrong cell count, or wrong header | Join fails the run, names the line | 12.5 |
+| Row with no page address | The domain step is skipped; the row is matched by its names only, and its result carries `addressMissing: true` | 4.6 |
 | Keys file missing | Runner fails with `keys file missing`, changes nothing else | 9.1, 13.1, 13.2 |
 | Keys file empty | Key_Checker fails the run | 9.2 |
 | Table row with no keys-file line | Key_Checker fails, names the row | 9.3 |
@@ -380,9 +392,14 @@ Every failure above is reported through the result object/`accept-result.json` a
 - `accept-result.json` shape and content: no Key value anywhere in it, failing rows named by Tie/Untied/rejected only (10.6, 11.6).
 - `scripts/accept.mjs`: `keys file missing` message and unchanged state when the file is absent (9.1, 13.1); `ACCEPT_KEYS` override (9.12).
 - Name test (Requirement 7): scans `src/` and `scripts/` for any string appearing in `accounts.csv` or `trade-names.csv`; part of `npm test`.
+- Join examples, each built at test time from Institutions of the register's saved copy (no bank name is written in the test):
+  - (a) A row whose page shows only a brand name that the register holds under another, parent legal name: it stays Untied while the Trade_Names_Table lacks that brand, and is tied to the parent once a made-up trade-names line holds it.
+  - (b) A row whose page address is no Institution's address: it is tied by its legal name alone.
+  - (c) A row on a sub-domain of an Institution's address: it is not tied by that domain.
+  - (d) A row whose legal name differs from an Institution's only by "N.A." against "National Association": it ties.
 - Key_Checker decision table: one example per branch of Requirement 10.1–10.4, plus the "never no status, never two statuses" check folded into Property 12.
 
-**Property tests** (`tests/*.property.test.ts`), using fast-check, minimum 100 runs each, one test per property above (Properties 1 to 13, Property 13 being the key-check property), each tagged in a comment with:
+**Property tests** (`tests/*.property.test.ts`), using fast-check, one test per property above (Properties 1 to 14, Property 13 being the key-check property). Properties 2 (row order), 3 (case, punctuation and legal tails) and 9 (which holds the row-order, case/punctuation/tail and valid-tie checks) run at least 1,000 generated cases each; every other property runs at least 100. Each is tagged in a comment with:
 `Feature: account-join, Property N: <property statement>`.
 
 **Integration test for Requirement 6.5–6.14** (run once over real cached data, not 100 random iterations — this is explicitly an integration-style check per the requirement's own test-construction rules, not a property test): build a table at run time from the real saved register (`data/cache/fdic-institutions.json`) using a fixed seed, sized between the real accounts-table row count and the register's institution count, with rows exercising all four outcomes (domain tie, legal-name tie, trade-name tie, untied); run the real Join against it and assert only that it completes and every row gets exactly one outcome. No network, no write to any file, no dependency on `data/accounts/keys.csv`.
