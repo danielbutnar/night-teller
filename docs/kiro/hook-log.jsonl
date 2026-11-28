@@ -20,3 +20,15 @@
 {"time":"2026-11-28T15:12:14.754Z","hook":"Guard research and secrets","path":"docs/research/data-note.md","result":"refused"}
 {"time":"2026-11-28T15:12:34.507Z","hook":"Tests after task","task":"unknown","passed":true,"testsPassed":146,"testsFailed":0}
 {"time":"2026-11-28T15:28:58.801Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T15:36:26.197Z","hook":"Tests after task","task":"2.1","passed":false,"testsPassed":9,"testsFailed":0}
+{"time":"2026-11-28T15:36:26.358Z","hook":"Tests after task","task":"3.1","passed":false,"testsPassed":9,"testsFailed":0}
+{"time":"2026-11-28T15:36:26.889Z","hook":"Tests after task","task":"4.1","passed":false,"testsPassed":9,"testsFailed":0}
+{"time":"2026-11-28T15:36:27.401Z","hook":"Tests after task","task":"5.1","passed":false,"testsPassed":9,"testsFailed":0}
+{"time":"2026-11-28T15:36:30.738Z","hook":"Tests after task","task":"6.1","passed":false,"testsPassed":9,"testsFailed":0}
+{"time":"2026-11-28T15:37:50.780Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T15:39:03.869Z","hook":"Tests after task","task":"2.2","passed":true,"testsPassed":220,"testsFailed":0}
+{"time":"2026-11-28T15:39:04.624Z","hook":"Tests after task","task":"3.2","passed":true,"testsPassed":220,"testsFailed":0}
+{"time":"2026-11-28T15:39:05.172Z","hook":"Tests after task","task":"4.2","passed":true,"testsPassed":220,"testsFailed":0}
+{"time":"2026-11-28T15:39:05.463Z","hook":"Tests after task","task":"5.2","passed":true,"testsPassed":220,"testsFailed":0}
+{"time":"2026-11-28T15:39:05.595Z","hook":"Tests after task","task":"6.2","passed":true,"testsPassed":220,"testsFailed":0}
+{"time":"2026-11-28T15:41:18.003Z","hook":"Tests after task","task":"2.3","passed":false,"testsPassed":80,"testsFailed":0}

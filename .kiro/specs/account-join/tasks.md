@@ -17,8 +17,8 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
   - Test: none needed for a steering file. Check by reading the file back; `npm test` still passes.
   - _Requirements: 7.1 (Source_Files are under `src/` and `scripts/`)_
 
-- [ ] 2. Read the accounts table (`src/accounts/read-accounts-table.ts`)
-  - [ ] 2.1 Write example tests in `tests/read-accounts-table.test.ts`
+- [x] 2. Read the accounts table (`src/accounts/read-accounts-table.ts`)
+  - [x] 2.1 Write example tests in `tests/read-accounts-table.test.ts`
     - Test "reads quoted commas and takes the first line as column names": Requirement 1.1.
     - Test "rejects a row with the wrong cell count, names its row number and cells found, and keeps parsing the rest": 1.2, 1.3, 1.4.
     - Test "reads row number, legal name, page address and trade-name column from the named columns": 1.5, 1.6, 1.7, 1.8.
@@ -27,28 +27,28 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Test "a rejected row keeps its row number so the keys check can still pair it": 1.12 (the failing outcome itself is tested in 9.1).
     - Use made-up table text built in the test. Do not read `accounts.csv`.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.11, 1.12, 1.13_
-  - [ ] 2.2 Implement `parseAccountsTable(csvText)` with the types `AccountRow`, `RejectedRow`, `ReadAccountsTableResult`
+  - [x] 2.2 Implement `parseAccountsTable(csvText)` with the types `AccountRow`, `RejectedRow`, `ReadAccountsTableResult`
     - Pure: text in, result out. No file access.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.11, 1.13_
-  - [ ] 2.3 Write property tests in `tests/read-accounts-table.property.test.ts`
+  - [x] 2.3 Write property tests in `tests/read-accounts-table.property.test.ts`
     - **Property 1: Malformed rows are rejected, named, and never tied.** At least 100 cases. Validates 1.2, 1.3, 1.4, 1.9, 1.11.
     - **Property 2: Parsing does not depend on row order.** At least 1,000 cases. Rejected rows without a number are compared by their cells, sorted. Validates 1.10.
     - _Requirements: 1.2, 1.3, 1.4, 1.9, 1.10, 1.11_
 
-- [ ] 3. Read the trade-names table (`src/accounts/trade-names-table.ts`)
-  - [ ] 3.1 Write example tests in `tests/trade-names-table.test.ts`
+- [x] 3. Read the trade-names table (`src/accounts/trade-names-table.ts`)
+  - [x] 3.1 Write example tests in `tests/trade-names-table.test.ts`
     - Test "reads the three columns in order": Requirement 12.1.
     - Test "a file holding only the header returns an empty table": 12.2.
     - Test "a wrong header throws and names the line": 12.5, 12.6.
     - Test "a line with the wrong cell count throws and names the line": 12.5, 12.6.
     - Made-up tables only.
     - _Requirements: 12.1, 12.2, 12.5, 12.6_
-  - [ ] 3.2 Implement `parseTradeNamesTable(csvText)` and `TradeNameLine`
+  - [x] 3.2 Implement `parseTradeNamesTable(csvText)` and `TradeNameLine`
     - Pure. It never writes any file (12.3, 12.4 are checked in 8.1).
     - _Requirements: 12.1, 12.2, 12.5_
 
-- [ ] 4. Read the register (`src/register/read-register.ts`)
-  - [ ] 4.1 Write example tests in `tests/read-register.test.ts`
+- [x] 4. Read the register (`src/register/read-register.ts`)
+  - [x] 4.1 Write example tests in `tests/read-register.test.ts`
     - Test "parseRegister keeps NAME, CERT, WEBADDR and drops CITY and STALP": Requirement 2.1, 2.3. Varying CITY or STALP on otherwise identical institutions changes nothing the parser returns.
     - Test "parseRegister on invalid JSON, or on JSON that is not an array of objects with NAME, CERT, WEBADDR, throws naming `data/cache/fdic-institutions.json`": 2.5, 2.7.
     - Test "parseRegisterNote returns `requestedAt`": 2.4.
@@ -56,12 +56,12 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Test "made-up missing and unreadable files make the runner's file-reading helper report the right file name": 2.5, 2.6, 2.7. The helper lives in `scripts/accept.mjs` (task 10.2); this test is written in 10.1 and cited here.
     - Made-up fixtures only. No network.
     - _Requirements: 2.1, 2.3, 2.4, 2.5, 2.6, 2.7_
-  - [ ] 4.2 Implement `parseRegister(json)`, `parseRegisterNote(json)`, `Institution`, `RegisterNote`
+  - [x] 4.2 Implement `parseRegister(json)`, `parseRegisterNote(json)`, `Institution`, `RegisterNote`
     - Pure parsers. No file access, no network.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
 
 - [ ] 5. Normalise names (`src/join/normalise-name.ts`)
-  - [ ] 5.1 Write example tests in `tests/normalise-name.test.ts`
+  - [x] 5.1 Write example tests in `tests/normalise-name.test.ts`
     - Test "National Association and N.A. normalise alike": Requirement 3.1.
     - Test "every entry of the approved legal-tail list is removed when it closes the name, including two tails in a row": 3.1, 3.5.
     - Test "a closing word not on the list (made-up) stays in place": 3.6.
@@ -70,7 +70,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Test "the approved list holds no distinguishing word such as Bank or Trust": 3.7 (assert on the exported list).
     - Test "a row whose closing words are not on the list and that no step ties is reported Untied": 3.8, checked through the join in 7.1 and cited there.
     - _Requirements: 3.1, 3.5, 3.6, 3.7, 3.8_
-  - [ ] 5.2 Implement `normaliseName(name)` with the approved legal-tail list exported from the same module
+  - [x] 5.2 Implement `normaliseName(name)` with the approved legal-tail list exported from the same module
     - Use exactly the list Daniel approved in the design.
     - _Requirements: 3.1, 3.3, 3.5, 3.6, 3.7_
   - [ ] 5.3 Write property tests in `tests/normalise-name.property.test.ts`
@@ -80,17 +80,17 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - **Property 5: Distinct institutions normalise to distinct names.** At least 100 cases. A failing pair is reported, not skipped. Validates 3.2. Do not weaken the test if it fails: report the pair.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
 
-- [ ] 6. Reduce web addresses to domains (`src/join/domain.ts`)
-  - [ ] 6.1 Write example tests in `tests/domain.test.ts`
+- [x] 6. Reduce web addresses to domains (`src/join/domain.ts`)
+  - [x] 6.1 Write example tests in `tests/domain.test.ts`
     - Test "scheme, port, path, leading www. and case are ignored": Requirement 4.3.
     - Test "a sub-domain is not equal to its parent host": 4.4.
     - Test "an empty or unparseable address returns null": 4.2, 4.6.
     - _Requirements: 4.2, 4.3, 4.4, 4.6_
-  - [ ] 6.2 Implement `reduceDomain(address)`
+  - [x] 6.2 Implement `reduceDomain(address)`
     - _Requirements: 4.2, 4.3, 4.4_
 
 - [ ] 7. The join (`src/join/join.ts`)
-  - [ ] 7.1 Write example tests in `tests/join.test.ts`
+  - [~] 7.1 Write example tests in `tests/join.test.ts`
     - Build every Institution at test time from the saved register through `parseRegister`; no bank name is typed in the test.
     - Test "a row whose address equals exactly one institution's domain is tied to it": Requirement 4.1.
     - Test "an institution with an empty WEBADDR is never tied by domain": 4.2.
@@ -108,11 +108,11 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Test "CITY and STALP varied on otherwise identical institutions never change a tie": 2.3.
     - Test "the join makes no network call and `src/` imports no network module": 2.2.
     - _Requirements: 2.2, 2.3, 3.1, 3.8, 4.1, 4.2, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 6.3_
-  - [ ] 7.2 Implement `joinRow` and `joinAccounts` with `JoinResult`
+  - [~] 7.2 Implement `joinRow` and `joinAccounts` with `JoinResult`
     - Pure. No `keys` parameter, no file-system import, no network import.
     - Order: domain, legal name, trade name. `fitting` in ascending CERT, then NAME, then WEBADDR.
     - _Requirements: 4.1, 4.2, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 8.1, 8.2_
-  - [ ] 7.3 Write property tests in `tests/join.property.test.ts`
+  - [~] 7.3 Write property tests in `tests/join.property.test.ts`
     - Generators draw names and addresses from the saved register.
     - **Property 6: Domain reduction and exact-match tying.** At least 100 cases. Validates 4.1, 4.2, 4.3, 4.4.
     - **Property 7: Multiple fits within one step leave the row untied, naming all.** At least 100 cases. Validates 4.5, 5.4.
@@ -122,7 +122,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - **Property 14: A trade-names line ties its own rows and no others.** At least 100 cases. Validates 5.2, 5.3, 12.1, 12.2.
     - A failing property reports its smallest counterexample. Do not edit the test to pass.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4, 5.6, 5.7, 6.1, 6.2, 6.3, 6.4, 8.3, 8.4, 8.5, 8.6, 12.1, 12.2_
-  - [ ] 7.4 Write the integration test in `tests/join.integration.test.ts`
+  - [~] 7.4 Write the integration test in `tests/join.integration.test.ts`
     - Name the file `*.test.ts` so Vitest runs it in `npm test`.
     - Test "the join completes over the whole real register with a made-up table and every row gets exactly one outcome": Requirements 6.5, 6.6, 6.13.
     - Build the table at run time from `data/cache/fdic-institutions.json` with a fixed seed. Size: at least the real accounts table's row count (read the count from the table's text in the test) and at most the register's institution count: 6.12.
@@ -134,7 +134,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - _Requirements: 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 6.12, 6.13, 6.14, 6.15_
 
 - [ ] 8. Keep bank names and file writes out of the source
-  - [ ] 8.1 Write `tests/source-hygiene.test.ts`
+  - [~] 8.1 Write `tests/source-hygiene.test.ts`
     - Test "name test: no string of `accounts.csv` or `trade-names.csv` appears in a file of `src/` or `scripts/`": Requirement 7.1, 7.2, 7.3, 7.4. The test reads those two tables and the source folders only, never the keys file and never a recursive search over `data/`. Compare cell values of the name columns that are longer than a few characters; state the minimum length in the test and explain why.
     - Test "no file of `src/` imports a write or network function (writeFile, appendFile, createWriteStream, fetch, http, https, net)": 12.3, 12.4, 2.2.
     - Test "`src/join/join.ts` imports no file-system module": 8.1, 8.2.
@@ -142,7 +142,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - _Requirements: 2.2, 7.1, 7.2, 7.3, 7.4, 8.1, 8.2, 9.10, 12.3, 12.4_
 
 - [ ] 9. The key checker (`src/accept/key-checker.ts`)
-  - [ ] 9.1 Write example tests in `tests/key-checker.test.ts`
+  - [~] 9.1 Write example tests in `tests/key-checker.test.ts`
     - Made-up tables, made-up joins results and made-up keys lines. No `keys.csv`.
     - Test "empty keys file fails": Requirement 9.2.
     - Test "a table row with no line fails and reports the row number": 9.3.
@@ -164,10 +164,10 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Test "no Key value appears anywhere in the result": 10.6, 11.6.
     - Test "all of the above run without Daniel's keys": 9.11, 10.8.
     - _Requirements: 1.12, 1.13, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.11, 9.13, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 11.1, 11.4, 11.6, 11.7, 13.3_
-  - [ ] 9.2 Implement `checkKeys` and its types (`KeyedLine`, `RowCheck`, `KeyCheckResult`)
+  - [~] 9.2 Implement `checkKeys` and its types (`KeyedLine`, `RowCheck`, `KeyCheckResult`)
     - Pure. No file access. The result holds no Key and, for an Untied row, no institution that fits.
     - _Requirements: 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.13, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 11.1, 11.4, 11.5, 11.6, 11.7_
-  - [ ] 9.3 Write property tests in `tests/key-checker.property.test.ts`
+  - [~] 9.3 Write property tests in `tests/key-checker.property.test.ts`
     - Freely generated tables, lines and keys files.
     - **Property 11: Reported counts always reconcile.** At least 100 cases. Validates 9.9, 11.4, 11.7.
     - **Property 12: Every keyed row is classified exactly once, and no Key appears in the output.** At least 100 cases. Validates 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7.
@@ -175,7 +175,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - _Requirements: 9.2, 9.3, 9.4, 9.7, 9.8, 9.9, 9.13, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 11.4, 11.7_
 
 - [ ] 10. The acceptance runner and `npm run accept`
-  - [ ] 10.1 Write tests in `tests/accept-runner.test.ts` (runner exercised as a child process or imported function, against made-up files in a temp folder)
+  - [~] 10.1 Write tests in `tests/accept-runner.test.ts` (runner exercised as a child process or imported function, against made-up files in a temp folder)
     - Point `ACCEPT_KEYS` at a made-up keys file in a temp folder. Never open `data/accounts/keys.csv`.
     - Test "when the keys file path does not exist the runner exits non-zero, prints `keys file missing`, and writes no `accept-result.json`": Requirements 9.1, 13.1, 13.2.
     - Test "`ACCEPT_KEYS` selects the keys file; unset, the default path is `data/accounts/keys.csv`" (assert on the resolved path value only, without opening the default): 9.12.
@@ -186,7 +186,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - Test "the runner does not claim a pass when no row was compared": 13.3.
     - Test "the runner writes only `accept-result.json`; it never writes the accounts table or the trade-names table": 12.3, 12.4.
     - _Requirements: 2.4, 2.5, 2.6, 2.7, 9.1, 9.12, 11.2, 11.3, 11.4, 11.5, 11.6, 11.8, 11.9, 12.3, 12.4, 13.1, 13.2, 13.3_
-  - [ ] 10.2 Implement `scripts/accept.mjs` and add `"accept": "node scripts/accept.mjs"` to `package.json` scripts
+  - [~] 10.2 Implement `scripts/accept.mjs` and add `"accept": "node scripts/accept.mjs"` to `package.json` scripts
     - The only code that opens a keys file: path from `ACCEPT_KEYS`, else `data/accounts/keys.csv`.
     - Reads the accounts table, register, note and trade-names table; calls `parseAccountsTable`, `parseRegister`, `parseRegisterNote`, `parseTradeNamesTable`, `joinAccounts`, `checkKeys`; writes `accept-result.json` at the project root; sets the exit code.
     - If the keys file is missing: print `keys file missing`, exit non-zero, change nothing else. Do not create the file, do not substitute made-up keys, do not skip the check. Daniel adds the file.
@@ -196,19 +196,19 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
     - _Requirements: 2.4, 2.5, 2.6, 9.1, 9.12, 11.2, 11.3, 11.4, 11.5, 11.6, 11.8, 11.9, 13.1, 13.2, 13.3_
 
 - [ ] 11. Acceptance tests for the wiring (`tests/acceptance/account-join/`)
-  - [ ] 11.1 Write `tests/acceptance/account-join/wiring.test.ts`
+  - [~] 11.1 Write `tests/acceptance/account-join/wiring.test.ts`
     - Test "the tests receive the table's rows and the keys lines as values from the runner and open no file": Requirement 11.10.
     - Test "join results and the key checker agree with `accept-result.json` for the same data": 11.1, 11.4.
     - Test "no row of either table and no Key is written in the test file": 11.10.
     - Tell Daniel when this is written. He accepts it, and after that the folder is frozen: no later task writes there.
     - _Requirements: 11.1, 11.4, 11.10_
 
-- [ ] 12. Checkpoint - Ensure all tests pass
+- [~] 12. Checkpoint - Ensure all tests pass
   - Run `npm run check` and `npm test`. Claim a pass only after seeing both pass in this session.
   - Ask Daniel if any test fails. Report the failing input; do not edit a test to make it pass.
   - _Requirements: 9.11, 10.8_
 
-- [ ] 13. Run `npm run accept` and record the result
+- [~] 13. Run `npm run accept` and record the result
   - Run `npm run accept`.
   - If it prints `keys file missing`, report that and change nothing. Do not create, copy or fake a keys file. Do not read it. Daniel adds it.
   - If it runs, report only what `accept-result.json` holds: pass or fail, the four counts, the unchecked row numbers, and each failing row as named there. Do not open `keys.csv` to explain a failure.

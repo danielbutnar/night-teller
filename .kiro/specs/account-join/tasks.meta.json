@@ -1,5 +1,10 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "2.3 Write property tests in `tests/read-accounts-table.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1795880440501
+    }
+  },
   "executionHistory": {
     "1. Update `structure.md` for the new layout": [
       {
@@ -23,6 +28,329 @@
         "executionId": "36f4152a-2ef0-4532-92cf-acb3505f7a5a",
         "chatSessionId": "sess_3c51e52f-30f3-4754-b5cc-c85a5e9bf458",
         "timestamp": 1795878741121
+      }
+    ],
+    "2.1 Write example tests in `tests/read-accounts-table.test.ts`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880067050
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880082112
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880173419
+      }
+    ],
+    "2.2 Implement `parseAccountsTable(csvText)` with the types `AccountRow`, `RejectedRow`, `ReadAccountsTableResult`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880067391
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880197709
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880303348
+      }
+    ],
+    "2.3 Write property tests in `tests/read-accounts-table.property.test.ts`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880067690
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880350180
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880467819
+      }
+    ],
+    "3.1 Write example tests in `tests/trade-names-table.test.ts`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880067898
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880082645
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880174168
+      }
+    ],
+    "3.2 Implement `parseTradeNamesTable(csvText)` and `TradeNameLine`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880068109
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880198292
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880304090
+      }
+    ],
+    "4.1 Write example tests in `tests/read-register.test.ts`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880068403
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880083443
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880174806
+      }
+    ],
+    "4.2 Implement `parseRegister(json)`, `parseRegisterNote(json)`, `Institution`, `RegisterNote`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880068674
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880200109
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880305433
+      }
+    ],
+    "5.1 Write example tests in `tests/normalise-name.test.ts`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880068978
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880084052
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880175570
+      }
+    ],
+    "5.2 Implement `normaliseName(name)` with the approved legal-tail list exported from the same module": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880069251
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880200950
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880306224
+      }
+    ],
+    "5.3 Write property tests in `tests/normalise-name.property.test.ts`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880069501
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880350765
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880469768
+      }
+    ],
+    "6.1 Write example tests in `tests/domain.test.ts`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880069737
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880084564
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880176198
+      }
+    ],
+    "6.2 Implement `reduceDomain(address)`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880070089
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880201689
+      },
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880306630
+      }
+    ],
+    "7.1 Write example tests in `tests/join.test.ts`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880070359
+      }
+    ],
+    "7.2 Implement `joinRow` and `joinAccounts` with `JoinResult`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880070586
+      }
+    ],
+    "7.3 Write property tests in `tests/join.property.test.ts`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880070813
+      }
+    ],
+    "7.4 Write the integration test in `tests/join.integration.test.ts`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880071071
+      }
+    ],
+    "8.1 Write `tests/source-hygiene.test.ts`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880071296
+      }
+    ],
+    "9.1 Write example tests in `tests/key-checker.test.ts`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880071560
+      }
+    ],
+    "9.2 Implement `checkKeys` and its types (`KeyedLine`, `RowCheck`, `KeyCheckResult`)": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880072179
+      }
+    ],
+    "9.3 Write property tests in `tests/key-checker.property.test.ts`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880073002
+      }
+    ],
+    "10.1 Write tests in `tests/accept-runner.test.ts` (runner exercised as a child process or imported function, against made-up files in a temp folder)": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880073929
+      }
+    ],
+    "10.2 Implement `scripts/accept.mjs` and add `\"accept\": \"node scripts/accept.mjs\"` to `package.json` scripts": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880074849
+      }
+    ],
+    "11.1 Write `tests/acceptance/account-join/wiring.test.ts`": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880075317
+      }
+    ],
+    "12. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880075626
+      }
+    ],
+    "13. Run `npm run accept` and record the result": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880075913
+      }
+    ],
+    "3. Read the trade-names table (`src/accounts/trade-names-table.ts`)": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880304456
+      }
+    ],
+    "4. Read the register (`src/register/read-register.ts`)": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880305722
+      }
+    ],
+    "6. Reduce web addresses to domains (`src/join/domain.ts`)": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880307257
+      }
+    ],
+    "2. Read the accounts table (`src/accounts/read-accounts-table.ts`)": [
+      {
+        "executionId": "4ab183df-95fa-49a0-9c18-6eb52be9a7fe",
+        "chatSessionId": "sess_f67f2caf-4569-4e96-b6be-963a6ef4160d",
+        "timestamp": 1795880468266
       }
     ]
   }
