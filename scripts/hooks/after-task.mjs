@@ -12,7 +12,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const HOOK_NAME = 'Tests after task';
-export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const REPO_ROOT = realpathSync.native(resolve(dirname(fileURLToPath(import.meta.url)), '..', '..'));
 
 // Where the event may name the task. Only a short label such as "3", "2.1" or
 // "T4" is kept, so a path or a sentence in the event never reaches the log.

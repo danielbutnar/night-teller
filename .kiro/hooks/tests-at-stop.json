@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Tests at stop",
+      "trigger": "Stop",
+      "description": "Runs npm test when the agent stops.",
+      "action": {
+        "type": "command",
+        "command": "node scripts/hooks/in-root.mjs npm test",
+        "timeout": 300
+      },
+      "enabled": true
+    }
+  ]
+}
