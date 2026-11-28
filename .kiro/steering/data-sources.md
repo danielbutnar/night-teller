@@ -14,7 +14,7 @@ fileMatchPattern: ["src/data/**", "scripts/fetch*", "data/**"]
 - **Form:** comma-separated, UTF-8, first cell of each row its row number, a cell with a comma in double quotes. A row with the wrong number of cells is rejected and reported, never guessed.
 - **Keys:** `data/accounts/keys.csv`. One line per row of the table and nothing else, no header (the runner counts lines). Each line: the row's number, a comma, the register's own bank number (CERT) or `none`.
   - It is the answer the join is checked against (see `testing.md`). Daniel fixed the pass line on 18 Nov 2026.
-  - Only the acceptance runner opens it. The agent never does. Once the keys guard is built, a hook refuses the reads it names (the file's path, and commands that name it). The code that ties a row never reads it.
+  - Only the acceptance runner opens it. The agent never does. Once the keys guard is built, a hook refuses the reads it names (the file's path, and commands that name it). The code that ties a row never reads it. The file is also named in `.kiroignore`, which only Daniel changes; never read it, and never search `data/`.
   - A key inside the table would be read by whoever reads the table. A row without a line would pass as "no key yet".
 - **Trade names, which only Daniel changes:** `data/accounts/trade-names.csv`, comma-separated UTF-8, first line `page_name,register_legal_name,where_read`. A file with that line only is an empty table.
   - One line per bank whose page prints no legal name and whose web address the register does not hold: the page's name, the register's legal name, and where Daniel read that they are one bank.
