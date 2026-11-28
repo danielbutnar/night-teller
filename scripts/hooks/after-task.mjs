@@ -14,27 +14,16 @@ import { fileURLToPath } from 'node:url';
 export const HOOK_NAME = 'Tests after task';
 export const REPO_ROOT = realpathSync.native(resolve(dirname(fileURLToPath(import.meta.url)), '..', '..'));
 
-// Where the event may name the task. Only a short label such as "3", "2.1" or
-// "T4" is kept, so a path or a sentence in the event never reaches the log.
-const TASK_KEYS = ['taskId', 'task_id', 'taskNumber', 'task_number', 'task'];
-const TASK_LABEL = /^[A-Za-z]{0,3}\d+(?:\.\d+)*$/;
+// The event names the task in task_name. Only its leading task number, such as
+// "14" or "2.1", is kept, so a title or a path in the event never reaches the log.
+const TASK_NUMBER = /^\s*(\d+(?:\.\d+)*)(?:\.|\s|$)/;
 
 export function extractTask(event) {
   if (!event || typeof event !== 'object') return 'unknown';
-  const candidates = [];
-  for (const key of TASK_KEYS) {
-    const v = event[key];
-    if (v && typeof v === 'object') {
-      candidates.push(v.id, v.number, v.taskId);
-    } else {
-      candidates.push(v);
-    }
-  }
-  for (const c of candidates) {
-    const s = typeof c === 'number' ? String(c) : c;
-    if (typeof s === 'string' && TASK_LABEL.test(s.trim())) return s.trim();
-  }
-  return 'unknown';
+  const name = event.task_name;
+  if (typeof name !== 'string') return 'unknown';
+  const m = TASK_NUMBER.exec(name);
+  return m ? m[1] : 'unknown';
 }
 
 const ANSI = /\u001b\[[0-9;?]*[A-Za-z]/g;

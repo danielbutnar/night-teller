@@ -116,3 +116,19 @@ test('log line holds exactly its six fields', () => {
   assert.deepEqual(Object.keys(entry), ['time', 'hook', 'task', 'passed', 'testsPassed', 'testsFailed']);
   assert.equal(entry.testsPassed, 134);
 });
+
+for (const [name, want] of [
+  ['14', '14'],
+  ['2.1 Write the reader', '2.1'],
+  ['14. Guard try', '14'],
+  ['Guard try', 'unknown'],
+]) {
+  test(`task: task_name ${JSON.stringify(name)} gives ${want}`, () => {
+    assert.equal(hook.extractTask({ task_name: name }), want);
+    assert.equal(JSON.parse(hook.buildLine({ event: { task_name: name }, exitCode: 0, counts: { passed: 1, failed: 0 } })).task, want);
+  });
+}
+
+test('task: an event with no task_name gives unknown', () => {
+  assert.equal(hook.extractTask({ other: 'x' }), 'unknown');
+});
