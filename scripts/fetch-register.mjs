@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const BASE_URL = 'https://api.fdic.gov/banks/institutions';
-export const FIELDS = ['NAME', 'CERT', 'WEBADDR', 'CITY', 'STATE'];
+export const FIELDS = ['NAME', 'CERT', 'WEBADDR', 'CITY', 'STALP'];
 export const PAGE_SIZE = 10000;
 export const DATA_FILE = 'fdic-institutions.json';
 export const NOTE_FILE = 'fdic-institutions.note.json';
@@ -41,10 +41,22 @@ export function parseAnswer(answer) {
       CERT: d.CERT ?? null,
       WEBADDR: d.WEBADDR ?? null,
       CITY: d.CITY ?? null,
-      STATE: d.STATE ?? null,
+      STALP: d.STALP ?? null,
     };
   });
   return { total, records };
+}
+
+// Throws when a field this script asks for is empty (null or "") in every row of
+// the whole download. That means the register does not have a field of that name.
+export function assertNoEmptyField(records) {
+  if (records.length === 0) return;
+  const empty = FIELDS.filter((f) => records.every((r) => r[f] === null || r[f] === undefined || r[f] === ''));
+  if (empty.length > 0) {
+    throw new Error(
+      `The register sent no value for ${empty.join(', ')} in any of ${records.length} rows. Check the field name${empty.length > 1 ? 's' : ''} asked for.`,
+    );
+  }
 }
 
 // Asks page after page, one at a time, until all institutions are received.
@@ -69,6 +81,7 @@ export async function fetchAll(fetchFn) {
     }
     records.push(...page.records);
   }
+  assertNoEmptyField(records);
   return { records, total, urls };
 }
 

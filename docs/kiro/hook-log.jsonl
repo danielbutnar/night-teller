@@ -10,3 +10,6 @@
 {"time":"2026-11-28T09:19:55.721Z","hook":"Refuse the refactoring tools","tool":"tool","result":"refused"}
 {"time":"2026-11-28T09:20:46.371Z","hook":"Refuse the refactoring tools","tool":"tool","result":"refused"}
 {"time":"2026-11-28T09:22:11.361Z","hook":"Guard research and secrets","path":"docs/research/data-note.md","result":"refused"}
+{"time":"2026-11-28T09:44:06.140Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T09:44:43.495Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T09:44:57.809Z","hook":"Guard shell writes","tool":"shell","result":"refused"}

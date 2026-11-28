@@ -41,7 +41,7 @@ describe('fetch-register', () => {
   it('asks the register at the stated address for the five fields, active only', () => {
     const url = new URL(buildUrl(0));
     expect(`${url.origin}${url.pathname}`).toBe(BASE_URL);
-    expect(url.searchParams.get('fields')).toBe('NAME,CERT,WEBADDR,CITY,STATE');
+    expect(url.searchParams.get('fields')).toBe('NAME,CERT,WEBADDR,CITY,STALP');
     expect(url.searchParams.get('filters')).toBe('ACTIVE:1');
   });
 
@@ -53,7 +53,7 @@ describe('fetch-register', () => {
       CERT: 90001,
       WEBADDR: 'www.example-one.test',
       CITY: 'Las Vegas',
-      STATE: 'NV',
+      STALP: 'NV',
     });
     expect(records[1].WEBADDR).toBeNull();
   });
@@ -84,6 +84,20 @@ describe('fetch-register', () => {
   it('stops if the register sends an empty page before the total', async () => {
     const reg = fakeRegister(fixture.data.slice(0, 1), 3);
     await expect(fetchAll(reg.fn)).rejects.toThrow(/empty page/);
+  });
+
+  it('fails when a field asked for is empty in every row of the whole download, across pages', async () => {
+    const rows = fixture.data.map((r: { data: Record<string, unknown> }) => ({
+      data: { ...r.data, STALP: undefined },
+    }));
+    const reg = fakeRegister(rows, rows.length, 2);
+    await expect(fetchAll(reg.fn)).rejects.toThrow(/STALP/);
+  });
+
+  it('does not fail when a field is empty in some rows only', async () => {
+    const reg = fakeRegister(fixture.data);
+    const { records } = await fetchAll(reg.fn);
+    expect(records.some((r) => r.WEBADDR === null)).toBe(true);
   });
 
   it('saves the institutions and a note with address, time and count', async () => {
