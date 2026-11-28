@@ -23,7 +23,8 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 - **CERT**: the Register's own number for an Institution.
 - **Trade_Names_Table**: the file `data/accounts/trade-names.csv`, which only Daniel changes. Its first line is `page_name,register_legal_name,where_read`. A file holding only that line is an empty table.
 - **Tie**: the Institution that the Join assigns to a row.
-- **Untied**: the state of a row that the Join could not tie. An untied row names no Tie and, where two Institutions fit, names both.
+- **Untied**: the state of a row that the Join could not tie. An untied row names no Tie and, where two or more Institutions remain Candidates, names every one of them.
+- **Candidates**: the Institutions the Join still considers for a row. They are the whole Register until a step fits at least one Institution. After that they are the Institutions that fit at the last step that fitted any. A step that is skipped leaves the Candidates as they were.
 - **Normalised_Name**: a legal name after the case, the punctuation and the legal tail are removed.
 - **Page_Domain**: the host of a row's `page_address`, with a leading `www.` removed and case ignored. Scheme, port and path are ignored.
 - **Register_Domain**: the host of an Institution's `WEBADDR`, reduced in the same way as the Page_Domain.
@@ -108,24 +109,27 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 2. WHERE an Institution's `WEBADDR` is empty, THE Join SHALL NOT tie any row to it by domain.
 3. THE Join SHALL ignore the scheme, the port and the path of an address, remove a leading `www.` and ignore case, when it compares domains.
 4. THE Join SHALL NOT match a domain by subdomain; equality of the reduced hosts is the only match.
-5. IF a row's Page_Domain equals the Register_Domain of two or more Institutions, THEN THE Join SHALL leave the row Untied and SHALL name every Institution that fits.
+5. IF a row's Page_Domain equals the Register_Domain of two or more Institutions, THEN THE Join SHALL NOT tie the row at the domain step, and SHALL take those Institutions, and only those, as the Candidates of the next step (Requirement 5, criteria 1 to 4, 8 and 9).
 6. IF a row's `page_address` is empty, THEN THE Join SHALL match the row by its names only, and SHALL say in its result that the row has no page address.
 
 ### Requirement 5: Match by name and trade name
 
 **User Story:** As Daniel, I want the name tried when the domain ties nothing, so that a bank whose address the register lacks is still tied.
 
-**Source:** `docs/research/tech.md`, section "What makes it hard", items "The join" and "Trade names" (domain first, then names, and a table of trade names); `docs/research/acceptance.md`, requirement 8 (an entry that cannot be tied is reported as untied, with no guess). The step order and the tie rules: design decision.
+**Source:** `docs/research/tech.md`, section "What makes it hard", items "The join" and "Trade names" (domain first, then names, and a table of trade names); `docs/research/acceptance.md`, requirement 8 (an entry that cannot be tied is reported as untied, with no guess). The step order and the tie rules: design decision. Criteria 1 to 5, 8 and 9 were changed by Daniel's decision: a step that fits two or more Institutions no longer ends the row; the next step looks only among those.
 
 #### Acceptance Criteria
 
-1. WHEN the domain step has tied nothing for a row, THE Join SHALL compare the Normalised_Name of the column `legal_name_on_page` with the Normalised_Name of each Institution's `NAME`.
-2. WHEN the legal-name step has tied nothing for a row and the row's `bank_name_on_page` equals a `page_name` of the Trade_Names_Table, THE Join SHALL compare the Normalised_Name of that line's `register_legal_name` with the Normalised_Name of each Institution's `NAME`.
-3. WHEN a step has tied a row, THE Join SHALL NOT run a later step for that row.
-4. IF two or more Institutions fit a row within one step, THEN THE Join SHALL leave the row Untied and SHALL name every Institution that fits.
-5. IF no step ties a row, THEN THE Join SHALL leave the row Untied and SHALL NOT guess.
-6. WHERE the column `legal_name_on_page` of a row is empty, THE Join SHALL skip the legal-name step for that row.
+1. WHEN the legal-name step runs for a row, THE Join SHALL compare the Normalised_Name of the column `legal_name_on_page` with the Normalised_Name of the `NAME` of each Candidate.
+2. WHEN the trade-name step runs for a row and the row's `bank_name_on_page` equals a `page_name` of the Trade_Names_Table, THE Join SHALL compare the Normalised_Name of that line's `register_legal_name` with the Normalised_Name of the `NAME` of each Candidate.
+3. WHEN a step fits exactly one Candidate, THE Join SHALL tie the row to that Institution and SHALL NOT run a later step for that row.
+4. IF a step fits two or more Candidates, THEN THE Join SHALL NOT tie the row at that step, and SHALL take the Institutions that fit, and only those, as the Candidates of the next step.
+5. IF no step fits any Institution, THEN THE Join SHALL leave the row Untied, SHALL name no Institution, and SHALL NOT guess.
+6. WHERE the column `legal_name_on_page` of a row is empty, THE Join SHALL skip the legal-name step for that row and SHALL leave the Candidates as they were.
 7. THE Join SHALL apply the steps in this order: web domain, legal name, trade name.
+8. IF two or more Institutions are still Candidates after the last step, THEN THE Join SHALL leave the row Untied and SHALL name every one of them, in ascending order of CERT.
+9. IF a step runs on Candidates that an earlier step narrowed to two or more Institutions, and fits none of them, THEN THE Join SHALL leave the row Untied, SHALL name every Institution that fit at the step before, and SHALL NOT run a later step for that row.
+10. THE Join SHALL count Candidates as Institutions, not as distinct CERTs, so that two Institutions that share a CERT can both remain Candidates.
 
 ### Requirement 6: Properties of the join
 

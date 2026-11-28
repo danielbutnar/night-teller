@@ -191,8 +191,9 @@ describe('join properties', () => {
     );
   });
 
-  // Feature: account-join, Property 7: Multiple fits within one step leave the row untied, naming all.
-  // Validates: Requirements 4.5, 5.4
+  // Feature: account-join, Property 7: A step that fits two or more narrows the next step, and the row is
+  // tied when exactly one remains.
+  // Validates: Requirements 4.5, 5.3, 5.4, 5.8, 5.9, 5.10
   describe('property 7', () => {
     const sameCert = fc.boolean();
     const seed = fc.integer();
@@ -207,7 +208,113 @@ describe('join properties', () => {
       }
     };
 
-    it('domain step', () => {
+    // A made-up group of 2 to 4 institutions on one made-up web address, with different names.
+    const WORDS = ['Alpha', 'Beta', 'Gamma', 'Delta'] as const;
+    const groupSpec = fc.record({
+      size: fc.integer({ min: 2, max: 4 }),
+      host: fc.integer({ min: 0, max: 999999 }),
+      sameCert: fc.boolean(),
+      j: fc.integer({ min: 0, max: 3 }),
+      seed: fc.integer(),
+      form: hostForm,
+      v: variation,
+    });
+    interface GroupSpec {
+      size: number;
+      host: number;
+      sameCert: boolean;
+      j: number;
+      seed: number;
+      form: { scheme: string; www: string; port: string; path: string; upper: boolean };
+      v: Variation;
+    }
+    const madeGroup = (g: GroupSpec): { host: string; members: Institution[]; j: number } => {
+      const host = `zzqx-grp-${g.host}.invalid`;
+      const shared = freshCert();
+      const members = Array.from({ length: g.size }, (_, k) => ({
+        name: `Zzqx ${WORDS[k]} ${g.host}`,
+        cert: g.sameCert ? shared : freshCert(),
+        webAddr: k % 2 === 0 ? host : `HTTPS://WWW.${host.toUpperCase()}/x`,
+      }));
+      return { host, members, j: g.j % g.size };
+    };
+
+    it('the legal name narrows the institutions that share the domain to one, and the row is tied to it', () => {
+      fc.assert(
+        fc.property(groupSpec, (g) => {
+          const { host, members, j } = madeGroup(g);
+          const reg = shuffle([...pool, ...members], g.seed);
+          const r = joinRow(row({ pageAddress: writeHost(host, g.form), legalNameOnPage: vary((members[j] as Institution).name, g.v) }), reg, []);
+          expect(r.outcome).toBe('tied');
+          if (r.outcome === 'tied') expect(iKey(r.institution)).toBe(iKey(members[j] as Institution));
+        }),
+        { numRuns: 100 },
+      );
+    });
+
+    it('the trade name narrows the institutions that share the domain to one, and the row is tied to it', () => {
+      fc.assert(
+        fc.property(groupSpec, (g) => {
+          const { host, members, j } = madeGroup(g);
+          const reg = shuffle([...pool, ...members], g.seed);
+          const r = joinRow(
+            row({ pageAddress: writeHost(host, g.form), bankNameOnPage: BRAND }),
+            reg,
+            [tradeLine(BRAND, (members[j] as Institution).name)],
+          );
+          expect(r.outcome).toBe('tied');
+          if (r.outcome === 'tied') expect(iKey(r.institution)).toBe(iKey(members[j] as Institution));
+        }),
+        { numRuns: 100 },
+      );
+    });
+
+    it('a later step that fits none of the institutions it looks among leaves the row untied, naming the fits of the step before', () => {
+      fc.assert(
+        fc.property(groupSpec, pick(namedPool), (g, outsider) => {
+          const { host, members } = madeGroup(g);
+          const reg = shuffle([...pool, ...members], g.seed);
+          const address = writeHost(host, g.form);
+          // legal name held only outside the group
+          check(joinRow(row({ pageAddress: address, legalNameOnPage: outsider.name }), reg, []), members);
+          // trade-name line to a name held by nobody
+          check(joinRow(row({ pageAddress: address, bankNameOnPage: BRAND }), reg, [tradeLine(BRAND, NOTHING)]), members);
+        }),
+        { numRuns: 100 },
+      );
+    });
+
+    it('two that remain after the legal name, and a trade name that fits none of them, are named, not the whole domain', () => {
+      fc.assert(
+        fc.property(groupSpec, (g) => {
+          const { host, members, j } = madeGroup({ ...g, size: Math.max(g.size, 3) });
+          const chosen = members[j % members.length] as Institution;
+          const other = members[(j + 1) % members.length] as Institution;
+          const twin: Institution = { name: chosen.name + ' Inc.', cert: freshCert(), webAddr: chosen.webAddr };
+          const reg = shuffle([...pool, ...members, twin], g.seed);
+          const r = joinRow(
+            row({ pageAddress: writeHost(host, g.form), legalNameOnPage: chosen.name, bankNameOnPage: BRAND }),
+            reg,
+            [tradeLine(BRAND, other.name)],
+          );
+          check(r, [chosen, twin]);
+        }),
+        { numRuns: 100 },
+      );
+    });
+
+    it('domain step with no later input: the institutions that share the domain remain and are named', () => {
+      fc.assert(
+        fc.property(groupSpec, (g) => {
+          const { host, members } = madeGroup(g);
+          const reg = shuffle([...pool, ...members], g.seed);
+          check(joinRow(row({ pageAddress: writeHost(host, g.form) }), reg, []), members);
+        }),
+        { numRuns: 100 },
+      );
+    });
+
+    it('domain step, then a legal name that fits none of the domain\'s fits: those fits are named', () => {
       fc.assert(
         fc.property(pick(uniqueDomain), sameCert, seed, hostForm, (x, same, s, form) => {
           const y: Institution = { name: x.name + ' ' + NOTHING, cert: same ? x.cert : freshCert(), webAddr: x.webAddr };
@@ -219,7 +326,7 @@ describe('join properties', () => {
       );
     });
 
-    it('legal-name step', () => {
+    it('legal-name step fits two or more across the whole register and nothing after it narrows them: all are named', () => {
       fc.assert(
         fc.property(pick(namedPool), sameCert, seed, variation, (x, same, s, v) => {
           const y: Institution = { name: x.name, cert: same ? x.cert : freshCert(), webAddr: '' };
@@ -232,7 +339,7 @@ describe('join properties', () => {
       );
     });
 
-    it('trade-name step', () => {
+    it('trade-name step fits two or more across the whole register and is the last step: all are named', () => {
       fc.assert(
         fc.property(pick(namedPool), sameCert, seed, (x, same, s) => {
           const y: Institution = { name: x.name, cert: same ? x.cert : freshCert(), webAddr: '' };
@@ -246,46 +353,64 @@ describe('join properties', () => {
     });
   });
 
-  // Feature: account-join, Property 8: The three steps run in order, each stopping the row.
-  // Validates: Requirements 5.1, 5.2, 5.3, 5.6, 5.7
-  it('property 8: the result equals trying domain, then legal name (if not empty), then trade name, stopping at the first step that fits', () => {
+  // Feature: account-join, Property 8: The three steps run in order, each over the Candidates the steps before left.
+  // Validates: Requirements 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9
+  it('property 8: the result equals trying domain, then legal name (if not empty), then trade name, each among the institutions the steps before kept', () => {
     const reg = registerWithClones;
-    // The test's own reference of the three steps, in order.
-    const settle = (fits: Institution[]): JoinResult | null =>
-      fits.length === 0
-        ? null
-        : fits.length === 1
-          ? { outcome: 'tied', institution: fits[0] as Institution, addressMissing: false }
-          : { outcome: 'untied', fitting: [...fits].sort(cmp), addressMissing: false };
-    const byName = (n: string): Institution[] => {
+    const byName = (n: string, scope: Institution[]): Institution[] => {
       const w = normaliseName(n);
-      return w === '' ? [] : reg.filter((i) => normaliseName(i.name) === w);
+      return w === '' ? [] : scope.filter((i) => normaliseName(i.name) === w);
     };
+    // The test's own reference of the three steps, in order, each over a scope.
     const reference = (r: AccountRow, lines: TradeNameLine[]): JoinResult => {
-      const missing = r.pageAddress.trim() === '';
-      const withFlag = (x: JoinResult | null): JoinResult | null => (x ? { ...x, addressMissing: missing } : null);
+      const addressMissing = r.pageAddress.trim() === '';
       const d = reduceDomain(r.pageAddress);
-      if (d !== null) {
-        const hit = withFlag(settle(reg.filter((i) => reduceDomain(i.webAddr) === d)));
-        if (hit) return hit;
+      const steps: Array<((scope: Institution[]) => Institution[]) | null> = [
+        d === null ? null : (scope) => scope.filter((i) => reduceDomain(i.webAddr) === d),
+        r.legalNameOnPage === '' ? null : (scope) => byName(r.legalNameOnPage, scope),
+        (scope) => {
+          const seen = new Set<Institution>();
+          for (const l of lines) if (l.pageName === r.bankNameOnPage) byName(l.registerLegalName, scope).forEach((i) => seen.add(i));
+          return [...seen];
+        },
+      ];
+      let kept: Institution[] | null = null; // null: still the whole register
+      for (const step of steps) {
+        if (step === null) continue;
+        const fits = step(kept ?? reg);
+        if (fits.length === 0) {
+          if (kept !== null) break; // fits none of those already narrowed: they are named
+          continue; // nothing has fitted yet: the next step looks at the whole register
+        }
+        kept = fits;
+        if (fits.length === 1) break;
       }
-      if (r.legalNameOnPage !== '') {
-        const hit = withFlag(settle(byName(r.legalNameOnPage)));
-        if (hit) return hit;
-      }
-      const seen = new Set<Institution>();
-      for (const l of lines) if (l.pageName === r.bankNameOnPage) byName(l.registerLegalName).forEach((i) => seen.add(i));
-      const hit = withFlag(settle([...seen]));
-      return hit ?? { outcome: 'untied', fitting: [], addressMissing: missing };
+      if (kept === null) return { outcome: 'untied', fitting: [], addressMissing };
+      if (kept.length === 1) return { outcome: 'tied', institution: kept[0] as Institution, addressMissing };
+      return { outcome: 'untied', fitting: [...kept].sort(cmp), addressMissing };
     };
 
+    // Rows that reach a domain shared by a clone and its source are generated on purpose.
+    const bases = uniqueDomain.slice(0, 3);
     const addr = fc.oneof(
       fc.constant(''),
       fc.constant(NOWHERE),
       pick(registerWithClones.filter((i) => reduceDomain(i.webAddr) !== null)).map(domainOf),
+      pick(clones).map(domainOf),
     );
-    const legal = fc.oneof(fc.constant(''), fc.constant(NOTHING), pick(namedPool).map((i) => i.name));
-    const tradeTarget = fc.oneof(pick(namedPool).map((i) => i.name), fc.constant(NOTHING));
+    const legal = fc.oneof(
+      fc.constant(''),
+      fc.constant(NOTHING),
+      pick(namedPool).map((i) => i.name),
+      pick(bases).map((i) => i.name),
+      pick(clones).map((i) => i.name),
+    );
+    const tradeTarget = fc.oneof(
+      pick(namedPool).map((i) => i.name),
+      pick(bases).map((i) => i.name),
+      pick(clones).map((i) => i.name),
+      fc.constant(NOTHING),
+    );
     fc.assert(
       fc.property(addr, legal, fc.boolean(), tradeTarget, (a, l, useBrand, t) => {
         const r = row({ pageAddress: a, legalNameOnPage: l, bankNameOnPage: useBrand ? BRAND : '' });

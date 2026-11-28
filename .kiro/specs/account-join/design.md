@@ -185,7 +185,9 @@ export function joinAccounts(
 ): Map<number, JoinResult>;   // keyed by AccountRow.row
 ```
 
-`joinRow` has no `keys` parameter anywhere in its signature or its module's imports — Requirement 8.1/8.2 is enforced by this shape, and the design's testing strategy adds a static check that `src/join/join.ts` imports no file-system module. The three steps (domain, legal name, trade name) run in the fixed order of Requirement 5.7, each stopping the row at the first step that ties it to exactly one institution; a step that fits two or more institutions ends the row as `untied` with all of them listed in ascending order of CERT, and no later step runs for that row (5.3, 5.4). A row with no page address skips the domain step, is matched by its names only, and carries `addressMissing: true` in its result.
+`joinRow` has no `keys` parameter anywhere in its signature or its module's imports — Requirement 8.1/8.2 is enforced by this shape, and the design's testing strategy adds a static check that `src/join/join.ts` imports no file-system module. The three steps (domain, legal name, trade name) run in the fixed order of Requirement 5.7 over a set of Candidates. The Candidates start as the whole register. A step that is skipped (no usable page address, an empty `legal_name_on_page`) leaves them as they were. A step that fits no Institution, while the Candidates are still the whole register, also leaves them as they were. A step that fits exactly one Candidate ties the row and ends it (5.3). A step that fits two or more Candidates makes those, and only those, the Candidates of the next step (4.5, 5.4). A step that fits none of Candidates already narrowed to two or more ends the row as `untied`, naming those Candidates (5.9). If two or more Candidates remain after the last step, the row is `untied` and names them all (5.8). In every `untied` result `fitting` is in ascending order of CERT, then NAME, then WEBADDR, and counts Institutions, not CERTs (5.10). If no step fits any Institution, `fitting` is `[]` (5.5). A row with no page address skips the domain step, is matched by its names only, and carries `addressMissing: true` in its result.
+
+The trade-name step finds the lines whose `page_name` equals the row's `bank_name_on_page`, matches each line's `register_legal_name` against the Candidates only, and so fits only Candidates.
 
 ### `key-checker.ts`
 
@@ -309,17 +311,22 @@ All generators for Properties 2–9 and 14 draw institution names and web addres
 
 **Validates: Requirements 4.1, 4.2, 4.3, 4.4**
 
-### Property 7: Multiple fits within one step leave the row untied, naming all
+### Property 7: A step that fits two or more narrows the next step, and the row is tied when exactly one remains
 
-*For any* row and any step (domain, legal name, or trade name) where two or more institutions fit the row within that step, the Join SHALL leave the row Untied and SHALL name every institution that fits, listed in ascending order of CERT whatever the order of the register. This holds also when the institutions that fit share a CERT: fits are counted as institutions, not as distinct CERTs.
+*For any* row whose domain step fits two or more institutions that share a web address and differ in name:
+(a) the legal-name step SHALL look only among those institutions, and the trade-name step SHALL look only among those the legal-name step kept (or among those the domain step fitted, when the legal-name step was skipped);
+(b) WHEN exactly one institution remains after a step, the Join SHALL tie the row to it, whatever the order of the register;
+(c) IF two or more institutions remain after the last step, the Join SHALL leave the row Untied and SHALL name every one of them, in ascending order of CERT whatever the order of the register;
+(d) IF a later step fits none of the institutions it looks among, the Join SHALL leave the row Untied and SHALL name the institutions that fit at the step before, and no later step SHALL run.
+This holds also when the institutions share a CERT: they are counted as institutions, not as distinct CERTs. It holds in the same way when the first step that fits is the legal-name step or the trade-name step and it fits two or more institutions.
 
-**Validates: Requirements 4.5, 5.4**
+**Validates: Requirements 4.5, 5.3, 5.4, 5.8, 5.9, 5.10**
 
 ### Property 8: The three steps run in order, each stopping the row
 
-*For any* row, register and trade-names table, the Join's result SHALL equal the result of trying the domain step, then — only if that step tied nothing — the legal-name step, then — only if that also tied nothing — the trade-name step (skipping the legal-name step when `legal_name_on_page` is empty), stopping at the first step that ties the row or finds multiple fits.
+*For any* row, register and trade-names table, the Join's result SHALL equal the result of trying the domain step, then the legal-name step (skipped when `legal_name_on_page` is empty), then the trade-name step, each over the Candidates the steps before left: the whole register until a step fits at least one institution, then the institutions that fit. The run stops at the first step that leaves exactly one Candidate (tied), or that fits none of Candidates already narrowed to two or more (untied, naming those Candidates). If it ends otherwise, the row is tied when one Candidate remains, untied naming all when two or more remain, and untied naming none when no step fitted any institution.
 
-**Validates: Requirements 5.1, 5.2, 5.3, 5.6, 5.7**
+**Validates: Requirements 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9**
 
 ### Property 9: End-to-end confluence, case/punctuation/tail invariance, valid ties, and idempotence
 

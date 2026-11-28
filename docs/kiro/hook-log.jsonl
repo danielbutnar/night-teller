@@ -75,3 +75,10 @@
 {"time":"2026-11-28T19:00:38.958Z","hook":"Guard the keys","tool":"shell","file":"keys.csv","result":"refused"}
 {"time":"2026-11-28T19:01:42.631Z","hook":"Guard the keys","tool":"shell","file":"keys.csv","result":"refused"}
 {"time":"2026-11-28T19:03:47.978Z","hook":"Guard the keys","tool":"read","file":"keys.csv","result":"refused"}
+{"time":"2026-11-28T19:44:26.157Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T19:54:08.169Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T19:54:14.093Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T19:54:14.182Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T19:54:19.579Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T20:00:01.895Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T20:00:02.202Z","hook":"Guard shell writes","tool":"shell","result":"refused"}

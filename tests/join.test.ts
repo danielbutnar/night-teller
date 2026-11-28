@@ -42,6 +42,15 @@ const [A, B, C] = withDomain as [Institution, Institution, Institution];
 const E = withoutDomain[0] as Institution;
 const domainOf = (i: Institution): string => reduceDomain(i.webAddr) as string;
 
+// Made-up institutions for the narrowing rule: one web address, different names, CERTs
+// above any the register holds. None is a real bank; the names are placeholders.
+const SHARED = 'zzqx-shared.invalid';
+const ALPHA = 'Zzqx Alpha';
+const BETA = 'Zzqx Beta';
+const GAMMA = 'Zzqx Gamma';
+const made = (name: string, cert: number, webAddr: string = SHARED): Institution => ({ name, cert, webAddr });
+const certsOf = (list: Institution[]): number[] => list.map((i) => i.cert);
+
 function row(over: Partial<AccountRow> = {}): AccountRow {
   return {
     row: 1,
@@ -82,6 +91,9 @@ describe('test setup draws on the saved register', () => {
     expect(nameCount.has(normaliseName(BRAND))).toBe(false);
     expect(nameCount.has(normaliseName(NOTHING))).toBe(false);
     expect(domainCount.has(NOWHERE)).toBe(false);
+    for (const n of [ALPHA, BETA, GAMMA]) expect(nameCount.has(normaliseName(n))).toBe(false);
+    expect(domainCount.has(SHARED)).toBe(false);
+    expect(Math.max(...register.map((i) => i.cert))).toBeLessThan(900000000);
   });
 });
 
@@ -109,16 +121,14 @@ describe('domain step', () => {
     expect(fittingOf(r)).toEqual([]);
   });
 
-  it('two institutions with the same reduced domain leave the row Untied naming both, in ascending CERT order', () => {
-    // Requirements 4.5, 5.4. Listed in descending CERT so the order must come from the join.
-    const twin: Institution = { ...B, webAddr: `HTTP://WWW.${domainOf(A).toUpperCase()}/` };
-    const input = [A, twin].sort((x, y) => y.cert - x.cert);
-    const r = joinRow(row({ pageAddress: domainOf(A) }), input, []);
-    const fitting = fittingOf(r);
-    expect(fitting).toHaveLength(2);
-    expect(fitting.map((i) => i.cert)).toEqual([A.cert, twin.cert].sort((x, y) => x - y));
-    expect(fitting).toContainEqual(A);
-    expect(fitting).toContainEqual(twin);
+  it('two institutions with the same reduced domain and different names stay Untied when no later step has input, both named in ascending CERT order', () => {
+    // Requirements 4.5, 5.8. Listed in descending CERT so the order must come from the join.
+    const p = made(ALPHA, 900000002);
+    const q = made(BETA, 900000001, `HTTP://WWW.${SHARED.toUpperCase()}/`);
+    const r = joinRow(row({ pageAddress: SHARED }), [p, q], []);
+    expect(certsOf(fittingOf(r))).toEqual([900000001, 900000002]);
+    expect(fittingOf(r)).toContainEqual(p);
+    expect(fittingOf(r)).toContainEqual(q);
   });
 
   it('a row with an empty page address is matched by names only and carries addressMissing: true', () => {
@@ -199,12 +209,17 @@ describe('step order', () => {
     );
     expect(tiedTo(byName)).toEqual(B);
 
-    // Domain fits two: the row stays untied naming both, and the legal name does not break the tie.
-    const twin: Institution = { ...B, webAddr: A.webAddr };
-    const multi = joinRow(row({ pageAddress: domainOf(A), legalNameOnPage: C.name }), [A, twin, C], []);
-    expect(fittingOf(multi).map((i) => i.cert).sort((x, y) => x - y)).toEqual(
-      [A.cert, twin.cert].sort((x, y) => x - y),
+    // Requirement 5.3, 5.4. Domain fits two made-up institutions; the legal name narrows them to one
+    // and ties the row. The trade-name line, which points at the other one, does not run.
+    const first = made(ALPHA, 900000001);
+    const second = made(BETA, 900000002);
+    const toSecond: TradeNameLine = { pageName: BRAND, registerLegalName: BETA, whereRead: 'made up for this test' };
+    const narrowed = joinRow(
+      row({ pageAddress: SHARED, legalNameOnPage: ALPHA, bankNameOnPage: BRAND }),
+      [A, first, second, C],
+      [toSecond],
     );
+    expect(tiedTo(narrowed)).toEqual(first);
   });
 
   it('no step ties a row: Untied with fitting: [], no guess', () => {
@@ -216,6 +231,71 @@ describe('step order', () => {
       [lineToNothing],
     );
     expect(r).toEqual({ outcome: 'untied', fitting: [], addressMissing: false });
+  });
+});
+
+describe('a step that fits two or more narrows the next step', () => {
+  // Requirements 4.5, 5.1 to 5.4, 5.8, 5.9, 5.10. Every institution here is made up: one web
+  // address, different names. The real A, B and C only fill the register around them.
+  const alpha = made(ALPHA, 900000003);
+  const beta = made(BETA, 900000001);
+  const gamma = made(GAMMA, 900000002);
+  const group = [alpha, beta, gamma];
+  const around = [A, B, C];
+  const toBeta: TradeNameLine = { pageName: BRAND, registerLegalName: BETA, whereRead: 'made up for this test' };
+
+  it('the legal name narrows the institutions that share the domain to one and the row is tied', () => {
+    const r = joinRow(row({ pageAddress: SHARED, legalNameOnPage: 'ZZQX ALPHA, N.A.' }), [...around, ...group], []);
+    expect(tiedTo(r)).toEqual(alpha);
+  });
+
+  it('the trade name narrows the institutions that share the domain to one and the row is tied', () => {
+    const r = joinRow(row({ pageAddress: SHARED, bankNameOnPage: BRAND }), [...around, ...group], [toBeta]);
+    expect(tiedTo(r)).toEqual(beta);
+  });
+
+  it('the legal name looks only among the institutions of the domain: a name held elsewhere does not tie the row', () => {
+    // B's name fits B in the register, but B is not among the domain's fits.
+    const r = joinRow(row({ pageAddress: SHARED, legalNameOnPage: B.name }), [...around, ...group], []);
+    expect(certsOf(fittingOf(r))).toEqual([900000001, 900000002, 900000003]);
+  });
+
+  it('a trade-name line that fits none of the domain\'s fits leaves the row Untied naming them all', () => {
+    const toNothing: TradeNameLine = { pageName: BRAND, registerLegalName: NOTHING, whereRead: 'made up for this test' };
+    const r = joinRow(row({ pageAddress: SHARED, bankNameOnPage: BRAND }), [...around, ...group], [toNothing]);
+    expect(certsOf(fittingOf(r))).toEqual([900000001, 900000002, 900000003]);
+  });
+
+  it('the legal name narrows to two and a trade name that fits none of those leaves the row Untied naming the two, not the three', () => {
+    const alphaInc = made('Zzqx Alpha Inc.', 900000004);
+    const r = joinRow(
+      row({ pageAddress: SHARED, legalNameOnPage: ALPHA, bankNameOnPage: BRAND }),
+      [...around, alphaInc, beta, alpha],
+      [toBeta],
+    );
+    expect(certsOf(fittingOf(r))).toEqual([900000003, 900000004]);
+    expect(fittingOf(r)).toContainEqual(alpha);
+    expect(fittingOf(r)).toContainEqual(alphaInc);
+    expect(fittingOf(r)).not.toContainEqual(beta);
+  });
+
+  it('two that remain after the last step, whatever step that is, are named in ascending CERT order', () => {
+    // The domain fits nothing, the legal name fits two; there is no trade-name input.
+    const alphaInc = made('Zzqx Alpha Inc.', 900000004);
+    const r = joinRow(row({ pageAddress: NOWHERE, legalNameOnPage: ALPHA }), [alphaInc, ...around, alpha], []);
+    expect(certsOf(fittingOf(r))).toEqual([900000003, 900000004]);
+  });
+
+  it('institutions that share a CERT are counted as institutions: the legal name still narrows to one of them', () => {
+    const one = made(ALPHA, 900000001);
+    const other = made(BETA, 900000001);
+    const r = joinRow(row({ pageAddress: SHARED, legalNameOnPage: BETA }), [one, other], []);
+    expect(tiedTo(r)).toEqual(other);
+  });
+
+  it('a row with a page address that no institution holds is matched among the whole register by its names', () => {
+    const r = joinRow(row({ pageAddress: NOWHERE, legalNameOnPage: BETA, bankNameOnPage: BRAND }), [...around, ...group], [toBeta]);
+    expect(tiedTo(r)).toEqual(beta);
   });
 });
 
