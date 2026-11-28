@@ -10,7 +10,7 @@ The join and the acceptance run are stated in separate groups of requirements.
 
 **Test set, measure and pass line of this spec.** The test set is the rows of the accounts table that have a key. A row is right when the join ties it to the institution its key names. The pass line is fixed: every row of the accounts table that carries a key is tied as its key says.
 
-**Real field names, read from the saved copy.** The register file is one JSON array of flat objects. Each object has exactly these fields: `NAME` (the legal name), `CERT` (the register's own number for the bank), `WEBADDR` (the web address, which may be empty), `CITY` and `STATE`. `STATE` is null in the saved copy. The accounts table has these columns, in order: `row`, `bank_name_on_page`, `legal_name_on_page`, `account_name`, `page_address`, `monthly_fee`, `fee_waived_how`, `opening_deposit`, `overdraft_rule`, `page_says_meets_standards`, `who_may_open_on_page`, `date_read`. The trade-names table has the first line `page_name,register_legal_name,where_read`.
+**Real field names, read from the saved copy.** The register file is one JSON array of flat objects. Each object has exactly these fields: `NAME` (the legal name), `CERT` (the register's own number for the bank), `WEBADDR` (the web address, which may be empty), `CITY` and `STALP`. The accounts table has these columns, in order: `row`, `bank_name_on_page`, `legal_name_on_page`, `account_name`, `page_address`, `monthly_fee`, `fee_waived_how`, `opening_deposit`, `overdraft_rule`, `page_says_meets_standards`, `who_may_open_on_page`, `date_read`. The trade-names table has the first line `page_name,register_legal_name,where_read`.
 
 Normalisation defines a legal tail as a closing run of words that names a legal form, such as "National Association". The design proposes the list of legal tails in one place, and Daniel approves it at the design review. The list holds only generic legal forms (National Association, N.A., Inc., Corporation, Company, FSB, SSB and their spellings), never words that tell institutions apart, such as Bank or Trust.
 
@@ -72,7 +72,7 @@ Normalisation defines a legal tail as a closing run of words that names a legal 
 
 1. WHEN the Join runs, THE Join SHALL read the Register from `data/cache/fdic-institutions.json` and the fields `NAME`, `CERT` and `WEBADDR` of each Institution.
 2. THE Join SHALL make no network call.
-3. THE Join SHALL NOT use the fields `STATE` and `CITY` of an Institution to tie a row.
+3. THE Join SHALL NOT use the fields `STALP` and `CITY` of an Institution to tie a row.
 4. WHEN a result of the Join is reported, THE Join SHALL give the Register's read date from `requestedAt` in the note file.
 5. IF the Register's saved copy is missing or is not readable, including content that is not valid JSON, THEN THE Join SHALL fail the run and SHALL say that `data/cache/fdic-institutions.json` is missing or is unreadable.
 6. IF the note file `data/cache/fdic-institutions.note.json` is missing or is not readable, including content that is not valid JSON, THEN THE Join SHALL fail the run and SHALL say that `data/cache/fdic-institutions.note.json` is missing or is unreadable.
