@@ -1,103 +1,278 @@
 // PreToolUse hook "Guard shell writes".
-// Reads the hook event as JSON on standard input. Exits 2 with a one-line reason
-// on standard error when the shell command names a guarded place together with a
-// listed word. Otherwise exits 0.
+// Reads the hook event as JSON on standard input and takes the text of the
+// shell command. Exits 2 with a one-line reason on standard error when the
+// command names a guarded place and is not a plain read, when it holds a git
+// command other than status, add or ls-files, or when the event cannot be
+// read. Otherwise exits 0. Importing this file runs nothing but the
+// definitions.
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dirname, join } from 'node:path';
+import { normalizePath, REPO_ROOT } from './guard-paths.mjs';
 
 const HOOK_NAME = 'Guard shell writes';
 
-// A word stands apart when each side is the start/end of the text, a space, a
-// quotation mark, a semicolon, a pipe, an ampersand or a bracket.
-const EDGE = '\\s"\';|&()\\[\\]{}';
-const BEFORE = `(?<![^${EDGE}])`;
-const AFTER = `(?![^${EDGE}])`;
-const standalone = (src) => `${BEFORE}(?:${src})${AFTER}`;
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// ---------------------------------------------------------------- text forms
 
-// Guarded places, as whole parts of a path. Either slash, any capitals.
-const NOT_NAME_BEFORE = '(?<![A-Za-z0-9_.-])';
-const NOT_NAME_AFTER = '(?![A-Za-z0-9_.-])';
-const SLASH = '[\\\\/]';
-const folder = (path) => path.split('/').map(escapeRe).join(SLASH);
-const PLACES = [
-  ['docs/research', `${NOT_NAME_BEFORE}${folder('docs/research')}${NOT_NAME_AFTER}`],
-  ['data/accounts', `${NOT_NAME_BEFORE}${folder('data/accounts')}${NOT_NAME_AFTER}`],
-  ['data/timetables', `${NOT_NAME_BEFORE}${folder('data/timetables')}${NOT_NAME_AFTER}`],
-  ['tests/acceptance', `${NOT_NAME_BEFORE}${folder('tests/acceptance')}${NOT_NAME_AFTER}`],
-  ['docs/kiro/hook-log.jsonl', `${NOT_NAME_BEFORE}${folder('docs/kiro/hook-log.jsonl')}${NOT_NAME_AFTER}`],
-  ['.env file', `${NOT_NAME_BEFORE}\\.env`],
-  ['.pem or .key file', `\\.(?:pem|key)${NOT_NAME_AFTER}`],
-].map(([label, src]) => [label, new RegExp(src, 'i')]);
+// Quotation marks of any kind: the ASCII ones, the typographic ones (Unicode
+// initial and final quotes) and the low and high-reversed ones.
+const QUOTE_SRC = '\\p{Pi}\\p{Pf}\'"\\u201A\\u201E\\u201B\\u201F\\uFF02\\uFF07\\u2032\\u2033';
+// Signs after which a path starts and at which it ends. A semicolon, an
+// ampersand and a pipe end a path too, so that nothing hides behind them.
+const DELIM_SRC = `\\s${QUOTE_SRC}<>:,=()\\[\\]{};&|`;
+const DELIM_RE = new RegExp(`[${DELIM_SRC}]+`, 'u');
+const TOKEN_RE = new RegExp(`[^${DELIM_SRC}]+`, 'gu');
+const GIT_WORD_RE = new RegExp(`[\\s${QUOTE_SRC}<>(){};&|]+`, 'u');
+// A word that begins with http:// or https:// is not a path.
+const URL_RE = new RegExp(`(?<![^${DELIM_SRC}])https?:\\/\\/[^\\s${QUOTE_SRC}<>;&|]*`, 'giu');
+// The second reading: backtick, caret, backslash and quotation marks removed.
+const STRIP_RE = new RegExp(`[\`^\\\\${QUOTE_SRC}]`, 'gu');
 
-const WORDS = [
-  'Set-Content', 'Add-Content', 'Out-File', 'New-Item', 'Copy-Item', 'Move-Item',
-  'Remove-Item', 'Rename-Item', 'Clear-Content', 'Set-Item', 'Expand-Archive',
-  'ni', 'sc', 'ac', 'ri', 'mi', 'cpi', 'tee', 'cp', 'mv', 'rm', 'rmdir', 'rd', 'del',
-  'erase', 'copy', 'xcopy', 'robocopy', 'move', 'ren', '-OutFile',
-  'curl', 'wget', 'Start-BitsTransfer',
-];
-const WORD_RES = [
-  // Each word counts also with .exe right after it.
-  ...WORDS.map((w) => [w, new RegExp(standalone(`${escapeRe(w)}(?:\\.exe)?`), 'i')]),
-  ['sed -i', new RegExp(`${standalone('sed')}[\\s\\S]*?${BEFORE}-i`, 'i')],
-  ['tar -C/-x', new RegExp(`${standalone('tar')}[\\s\\S]*?${BEFORE}-[cx]`, 'i')],
-  ['git checkout', new RegExp(`${standalone('git')}[\\s\\S]*?${standalone('checkout')}`, 'i')],
-  ['git restore', new RegExp(`${standalone('git')}[\\s\\S]*?${standalone('restore')}`, 'i')],
-];
+const SINGLE_QUOTES = new Set(["'", '\u2018', '\u2019', '\u201A', '\u201B']);
+const DOUBLE_QUOTES = new Set(['"', '\u201C', '\u201D', '\u201E', '\u201F', '\uFF02']);
 
-// Other ways of writing that are not one of the words above. Refused with a
-// guarded place, in any capitals.
-const WRITE_WAYS = [
-  ['::', /::/i],
-  ['New-Object', new RegExp(standalone('New-Object'), 'i')],
-  ['Tee-Object', new RegExp(standalone('Tee-Object'), 'i')],
-  ['Invoke-Expression', new RegExp(standalone('Invoke-Expression'), 'i')],
-  ['iex', new RegExp(standalone('iex'), 'i')],
-  ['Start-Transcript', new RegExp(standalone('Start-Transcript'), 'i')],
-  ['Compress-Archive', new RegExp(standalone('Compress-Archive'), 'i')],
-  ['Export-*', new RegExp(`${BEFORE}Export-`, 'i')],
-  ['-Redirect*', new RegExp(`${BEFORE}-Redirect`, 'i')],
-  ['a method call', /\.[A-Za-z_]\w*\(/],
-];
-// Refused whatever they name.
-const ALWAYS = [
-  ['git reset --hard', new RegExp(`${standalone('git')}[\\s\\S]*?${standalone('reset')}[\\s\\S]*?${standalone('--hard')}`, 'i')],
-  ['git stash', new RegExp(`${standalone('git')}[\\s\\S]*?${standalone('stash')}`, 'i')],
-  ['git clean', new RegExp(`${standalone('git')}[\\s\\S]*?${standalone('clean')}`, 'i')],
-];
+const blankUrls = (s) => s.replace(URL_RE, (m) => ' '.repeat(m.length));
 
-const NULL_TARGET = new RegExp(`^\\s*(?:\\$null|nul|/dev/null)${AFTER}`, 'i');
+function tokenize(text) {
+  const out = [];
+  for (const m of blankUrls(text).matchAll(TOKEN_RE)) out.push({ t: m[0], at: m.index });
+  return out;
+}
 
-// The first redirection sign (> or >>) that does not go to $null, nul or
-// /dev/null. 2>&1 is not a redirection to a file.
-function findRedirect(text) {
-  const t = text.replace(/\d*>&\d/g, '  ');
-  const re = />>?/g;
-  let m;
-  while ((m = re.exec(t)) !== null) {
-    const rest = t.slice(m.index + m[0].length);
-    if (!NULL_TARGET.test(rest)) return m[0];
+// ------------------------------------------------------------------ scanning
+
+// A redirection whose whole target is $null, nul or /dev/null.
+const NULL_REDIRECT = /^>{1,2}\s*(?:\$null|nul|\/dev\/null)(?![^\s;&|<>])/i;
+
+/**
+ * Splits the command at ; & | and line ends that stand outside quotation
+ * marks. Notes, for each piece, a redirection other than the allowed ones, a
+ * bracket outside quotation marks and a backtick or caret outside quotation
+ * marks. 2>&1 is not a redirection to a file and does not split.
+ */
+function scan(text) {
+  const fresh = () => ({ text: '', redirect: false, bracket: false, tickCaret: false });
+  const pieces = [];
+  let cur = fresh();
+  let state = null;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (state === 'single') {
+      cur.text += ch;
+      if (SINGLE_QUOTES.has(ch)) state = null;
+      continue;
+    }
+    if (state === 'double') {
+      cur.text += ch;
+      if (ch === '`' && i + 1 < text.length) {
+        cur.text += text[++i];
+      } else if (DOUBLE_QUOTES.has(ch)) {
+        state = null;
+      }
+      continue;
+    }
+    if (SINGLE_QUOTES.has(ch)) { state = 'single'; cur.text += ch; continue; }
+    if (DOUBLE_QUOTES.has(ch)) { state = 'double'; cur.text += ch; continue; }
+    if (text.startsWith('2>&1', i)) { cur.text += '    '; i += 3; continue; }
+    if (ch === ';' || ch === '&' || ch === '|' || ch === '\n' || ch === '\r') {
+      pieces.push(cur);
+      cur = fresh();
+      continue;
+    }
+    if (ch === '>' || ch === '<') {
+      const m = ch === '>' ? NULL_REDIRECT.exec(text.slice(i)) : null;
+      if (m) {
+        cur.text += m[0];
+        i += m[0].length - 1;
+      } else {
+        cur.redirect = true;
+        cur.text += ch;
+      }
+      continue;
+    }
+    if ('()[]{}'.includes(ch)) cur.bracket = true;
+    if (ch === '`' || ch === '^') cur.tickCaret = true;
+    cur.text += ch;
+  }
+  pieces.push(cur);
+  return { pieces, unbalanced: state !== null };
+}
+
+// ----------------------------------------------------------------- plain read
+
+const PLAIN_START = new RegExp(
+  '^(?:get-content|gc|cat|type|select-string|sls|get-childitem|gci|ls|dir|test-path'
+  + '|git\\s+status|git\\s+add)(?![^\\s])',
+  'i',
+);
+
+function isPlainRead(text) {
+  if (text.includes('$(')) return false;
+  const { pieces, unbalanced } = scan(text);
+  if (unbalanced) return false;
+  let any = false;
+  for (const p of pieces) {
+    const t = p.text.trim();
+    if (t === '') continue;
+    if (p.redirect || p.bracket || p.tickCaret) return false;
+    if (!PLAIN_START.test(t)) return false;
+    any = true;
+  }
+  return any;
+}
+
+// A plain read of a secret is refused too.
+function secretRead(text) {
+  for (const tok of blankUrls(text).split(DELIM_RE)) {
+    if (tok === '') continue;
+    const name = tok.split(/[\\/]/).pop().replace(/[. ]+$/, '').toLowerCase();
+    if (name.startsWith('.env') || name.endsWith('.pem') || name.endsWith('.key') || name === 'keys.csv') {
+      return 'refused: a plain read of an environment, key or keys.csv file';
+    }
   }
   return null;
 }
+
+// ------------------------------------------------------------------------ git
+
+const GIT_ALLOWED = new Set(['status', 'add', 'ls-files']);
+// Git's own options that take the next word as their value.
+const GIT_OPTION_WITH_VALUE = new Set([
+  '-C', '-c', '--git-dir', '--work-tree', '--namespace', '--super-prefix', '--config-env', '--attr-source',
+]);
+
+function gitRefusal(text) {
+  const words = text.split(GIT_WORD_RE).filter((w) => w !== '');
+  for (let i = 0; i < words.length; i++) {
+    const base = words[i].split(/[\\/]/).pop().toLowerCase();
+    if (base !== 'git' && base !== 'git.exe') continue;
+    let j = i + 1;
+    while (j < words.length && words[j].startsWith('-')) {
+      j += GIT_OPTION_WITH_VALUE.has(words[j]) ? 2 : 1;
+    }
+    if (j >= words.length) continue;
+    const sub = words[j].toLowerCase();
+    if (!GIT_ALLOWED.has(sub)) return 'refused: a git command other than status, add or ls-files';
+  }
+  return null;
+}
+
+// ------------------------------------------------------------- guarded places
+
+const GUARDED_FOLDERS = ['docs/research', 'data/accounts', 'data/timetables', 'tests/acceptance'];
+const GUARDED_FILES = ['docs/kiro/hook-log.jsonl'];
+const BARE_PLACES = new Set(['data', 'docs', 'tests']);
+
+// A path is text that holds a slash or a backslash, or that is data, docs,
+// tests, ., .., or a name that begins with .env or ends in .pem or .key.
+function isPathLike(tok) {
+  if (/[\\/]/.test(tok)) return true;
+  const f = tok.toLowerCase();
+  if (f === '.' || f === '..') return true;
+  const s = f.replace(/[. ]+$/, '');
+  return BARE_PLACES.has(s) || s.startsWith('.env') || s.endsWith('.pem') || s.endsWith('.key');
+}
+
+// The result of guard-paths' normalizePath, judged. Returns a reason or null.
+function judgeNormalized(n) {
+  if (!n.ok) return n.kind === 'syntax' ? `refused: ${n.reason}` : null;
+  const p = n.path;
+  if (p === '') return 'refused: the command names this repository\'s root';
+  if (BARE_PLACES.has(p)) return `refused: the command names ${p}`;
+  for (const folder of GUARDED_FOLDERS) {
+    if (p === folder || p.startsWith(`${folder}/`)) return `refused: the command names ${folder}`;
+  }
+  if (GUARDED_FILES.includes(p)) return `refused: the command names ${p}`;
+  const name = p.split('/').pop();
+  if (name.startsWith('.env') || name.endsWith('.pem') || name.endsWith('.key')) {
+    return 'refused: the command names an environment or key file';
+  }
+  return null;
+}
+
+const CD = new Set(['cd', 'set-location', 'sl', 'pushd', 'push-location']);
+const PUSH = new Set(['pushd', 'push-location']);
+const POP = new Set(['popd', 'pop-location']);
+const LISTERS = new Set(['get-childitem', 'gci', 'ls', 'dir', 'find']);
+
+const isAbsolute = (tok) => /^[\\/]/.test(tok);
+const joinFrom = (cwd, tok) => (isAbsolute(tok) || cwd === '' ? tok : `${cwd}/${tok}`);
+
+// A word starts a command at the start of a piece or after a bracket, a
+// quotation mark or a separator.
+function startsCommand(text, at) {
+  let k = at - 1;
+  while (k >= 0 && /\s/.test(text[k])) k--;
+  return k < 0 || '({&;|"\'\u2018\u2019\u201C\u201D\u00AB\u00BB'.includes(text[k]);
+}
+
+/** Returns a reason when the text names a guarded place, else null. */
+function names(text) {
+  let cwd = '';
+  let prev = '';
+  const stack = [];
+  for (const piece of scan(text).pieces) {
+    const toks = tokenize(piece.text);
+    for (let i = 0; i < toks.length; i++) {
+      const { t, at } = toks[i];
+      const low = t.toLowerCase();
+      const starts = startsCommand(piece.text, at);
+
+      if (starts && CD.has(low)) {
+        let j = i + 1;
+        while (j < toks.length && (/^-[A-Za-z]/.test(toks[j].t) || toks[j].t.toLowerCase() === '/d')) j++;
+        if (j >= toks.length) continue;
+        let target = toks[j].t;
+        if (target === '-') {
+          [cwd, prev] = [prev, cwd];
+          i = j;
+          continue;
+        }
+        // A drive letter ends at a colon, so the folder is the next word.
+        if (/^[A-Za-z]$/.test(target) && j + 1 < toks.length && isAbsolute(toks[j + 1].t)) {
+          j++;
+          target = toks[j].t;
+        }
+        const reason = judgeNormalized(normalizePath(joinFrom(cwd, target)));
+        if (reason) return reason;
+        if (PUSH.has(low)) stack.push(cwd);
+        prev = cwd;
+        cwd = joinFrom(cwd, target);
+        i = j;
+        continue;
+      }
+      if (starts && POP.has(low)) {
+        prev = cwd;
+        cwd = stack.pop() ?? cwd;
+        continue;
+      }
+      if (starts && LISTERS.has(low)) {
+        const hasPath = toks.slice(i + 1).some((x) => isPathLike(x.t) && !/^\/[A-Za-z?]$/.test(x.t));
+        if (!hasPath) {
+          const reason = judgeNormalized(normalizePath(cwd === '' ? '.' : cwd));
+          if (reason) return reason;
+        }
+      }
+      if (isPathLike(t)) {
+        const reason = judgeNormalized(normalizePath(joinFrom(cwd, t)));
+        if (reason) return reason;
+      }
+    }
+  }
+  return null;
+}
+
+// ------------------------------------------------------------------- judging
 
 /** Returns a one-line reason when the command is refused, else null. */
 export function judge(text) {
-  for (const [label, re] of ALWAYS) {
-    if (re.test(text)) return `refused: ${label}`;
-  }
-  const place = PLACES.find(([, re]) => re.test(text));
-  if (!place) return null;
-  const word = WORD_RES.find(([, re]) => re.test(text));
-  if (word) return `refused: "${word[0]}" with ${place[0]}`;
-  const way = WRITE_WAYS.find(([, re]) => re.test(text));
-  if (way) return `refused: "${way[0]}" with ${place[0]}`;
-  const sign = findRedirect(text);
-  if (sign) return `refused: "${sign}" with ${place[0]}`;
-  return null;
+  const second = text.replace(STRIP_RE, '');
+  const git = gitRefusal(text) ?? gitRefusal(second);
+  if (git) return git;
+  if (isPlainRead(text)) return secretRead(text) ?? secretRead(second);
+  return names(text) ?? names(second);
 }
+
+// ------------------------------------------------------------- event and exit
 
 // Shell command text of the event. The known shapes first, then any "command".
 function commandOf(event) {
@@ -122,8 +297,7 @@ function commandOf(event) {
 }
 
 function logRefusal() {
-  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-  const file = process.env.HOOK_LOG || resolve(root, 'docs', 'kiro', 'hook-log.jsonl');
+  const file = process.env.HOOK_LOG || join(REPO_ROOT, 'docs', 'kiro', 'hook-log.jsonl');
   const line = JSON.stringify({
     time: new Date().toISOString(),
     hook: HOOK_NAME,
@@ -134,7 +308,7 @@ function logRefusal() {
     mkdirSync(dirname(file), { recursive: true });
     appendFileSync(file, `${line}\n`);
   } catch {
-    // A failed log must not let the command through.
+    // A failed log write must not let the command through.
   }
 }
 
@@ -152,11 +326,16 @@ function main() {
     text = null;
   }
   if (text === null) refuse('the guard could not read the event');
-  const reason = judge(text);
+  let reason;
+  try {
+    reason = judge(text);
+  } catch {
+    reason = 'refused: the guard could not judge the command';
+  }
   if (reason !== null) refuse(reason);
   process.exit(0);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (import.meta.main) {
   main();
 }
