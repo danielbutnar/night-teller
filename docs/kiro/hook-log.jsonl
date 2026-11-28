@@ -16,3 +16,6 @@
 {"time":"2026-11-28T11:34:17.489Z","hook":"Tests after task","task":"unknown","passed":false,"testsPassed":0,"testsFailed":0}
 {"time":"2026-11-28T12:41:41.192Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-11-28T14:33:21.919Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T15:04:02.173Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T15:12:14.754Z","hook":"Guard research and secrets","path":"docs/research/data-note.md","result":"refused"}
+{"time":"2026-11-28T15:12:34.507Z","hook":"Tests after task","task":"unknown","passed":true,"testsPassed":146,"testsFailed":0}
