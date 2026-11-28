@@ -16,6 +16,7 @@ Where another steering file says otherwise, this file holds.
 ## Scope
 - Change only what the task names. No refactor, rename or reformat elsewhere.
 - Ask before adding a dependency, service or external call not listed in `tech.md`.
+- Move a file with a shell command, and rename a symbol by editing each file with your file tools; never use smart_relocate or semantic_rename, because they change files that their event does not name, where the guards cannot check them.
 - `docs/research/` is read-only. Never edit it by tool or shell. It has no code to copy.
 - `docs/kiro/hook-log.jsonl` records only real events. Never run a hook script against it or write to it. Hook-script tests set `HOOK_LOG` to a temp file.
 - Never fetch a bank's website by script or tool. Never write under `data/accounts/` by tool or shell. Those tables are Daniel's reading. If a fact is missing, say so. Do not fill it from memory or search. Put no fact about one bank in code.

@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Refuse the refactoring tools",
+      "trigger": "PreToolUse",
+      "description": "Refuses smart_relocate and semantic_rename: they change files their event does not name, so the guards cannot check them.",
+      "matcher": "smart_relocate|semantic_rename",
+      "action": {
+        "type": "command",
+        "command": "node scripts/hooks/refuse-refactoring.mjs",
+        "timeout": 10
+      }
+    }
+  ]
+}

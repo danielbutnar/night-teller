@@ -2,7 +2,7 @@
 // Reads the hook event as JSON on stdin and refuses (exit 2) any write tool
 // whose target path is guarded or cannot be checked. Importing this file runs
 // nothing but the definitions.
-import { appendFileSync, mkdirSync, realpathSync } from 'node:fs';
+import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { posix } from 'node:path';
@@ -47,6 +47,12 @@ export function normalizePath(input, root = REPO_ROOT) {
     }
   }
 
+  if (s.startsWith('~')) {
+    return refuseSyntax('a path whose first part begins with ~ may be read as a home folder');
+  }
+  if (/[%$]/.test(s)) {
+    return refuseSyntax('a path holding % or $ may be read as a variable');
+  }
   const parts = s.split('/');
   const cleaned = [];
   for (const part of parts) {
@@ -174,15 +180,6 @@ async function main() {
   process.exit(0);
 }
 
-function startedDirectly() {
-  if (!process.argv[1]) return false;
-  try {
-    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
-  } catch {
-    return false;
-  }
-}
-
-if (startedDirectly()) {
+if (import.meta.main) {
   await main();
 }

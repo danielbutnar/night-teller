@@ -77,6 +77,10 @@ const refusedCases = {
   'pem file': 'certs/site.pem',
   'key file': 'certs/site.key',
   'hook log': 'docs/kiro/hook-log.jsonl',
+  'home folder with ~': '~/code/night-teller/docs/research/DATA-NOTE.md',
+  'first part begins with ~': '~user/x.ts',
+  'percent sign (variable)': 'src/%USERPROFILE%/a.ts',
+  'dollar sign (variable)': 'src/$HOME/a.ts',
 };
 
 for (const [name, p] of Object.entries(refusedCases)) {
@@ -116,6 +120,9 @@ const passCases = {
   'docs/kiro/log.md': 'docs/kiro/log.md',
   'source file from the root': 'scripts/hooks/guard-paths.mjs',
   'source file as a full path': SCRIPT,
+  'empty part (two slashes)': 'src//a.ts',
+  'slash at the end': 'src/a/',
+  'first part begins with two dots': '..foo/x.ts',
 };
 for (const [name, p] of Object.entries(passCases)) {
   test(`passes: ${name}`, () => {

@@ -6,3 +6,7 @@
 {"time":"2026-11-27T12:55:01.041Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-11-27T12:59:08.195Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-11-28T08:12:06.714Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T09:06:43.373Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-11-28T09:19:55.721Z","hook":"Refuse the refactoring tools","tool":"tool","result":"refused"}
+{"time":"2026-11-28T09:20:46.371Z","hook":"Refuse the refactoring tools","tool":"tool","result":"refused"}
+{"time":"2026-11-28T09:22:11.361Z","hook":"Guard research and secrets","path":"docs/research/data-note.md","result":"refused"}
