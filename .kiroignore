@@ -1,0 +1,2 @@
+# The keys of the acceptance check. The agent is not to read this file.
+data/accounts/keys.csv
