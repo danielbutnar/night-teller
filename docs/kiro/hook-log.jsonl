@@ -93,3 +93,4 @@
 {"time":"2026-11-29T09:31:54.787Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-12-02T08:46:24.175Z","hook":"Guard the keys","path":"unread","result":"refused"}
 {"time":"2026-12-02T08:54:11.736Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-02T11:13:54.573Z","hook":"Guard shell writes","tool":"shell","result":"refused"}

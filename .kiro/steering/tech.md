@@ -14,7 +14,7 @@ Source: `docs/research/tech.md`. Its dated notes govern. Reference only. Ask Dan
 ## Data sources
 | Source | Terms, in one line |
 |---|---|
-| `data/accounts/accounts.csv` | Daniel's reading of each bank's page, with link and date. Never fetch or write it. |
+| `data/accounts/accounts.csv` | Daniel's reading of each bank's page, with the page's address (shown as text, never as a link) and date. Never fetch or write it. |
 | `data/accounts/trade-names.csv`, `low-cost-rule.txt` | Daniel's trade-name map and inclusion rule. Never write them. Do not restate the rule. |
 | FDIC `api.fdic.gov/banks/locations`, `/institutions`, `/history` | Federal public data. No key. Repository use likely allowed, not confirmed. |
 | NCUA quarterly branch file | Not now. Only once a credit union is in the table. |
@@ -42,7 +42,7 @@ Source: `docs/research/tech.md`. Its dated notes govern. Reference only. Ask Dan
 - Map and printable sheet: not run. In this repository nothing has run. Say "not run" until seen working here on real data.
 
 ## What the app must keep by itself
-- The trade-name table, and the link to each bank's page beside its figures.
+- The trade-name table, and the address of each bank's page, shown as text and never as a link, beside its figures. Wherever banks are named, the app says once: "This app is not endorsed by, sponsored by or affiliated with any bank it names."
 - The date each source was read, on every answer and printed sheet.
 - For an account whose page was not read: "terms not read; see the bank's page".
 
