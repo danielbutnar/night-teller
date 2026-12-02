@@ -302,7 +302,7 @@ Choices the design leaves open, made here:
     - Claim a pass only after seeing both pass in this session. Report any failing test and its input; do not weaken, skip or edit a test to make it pass. Ask Daniel if a test fails.
     - _Requirements: 10.10, 16.10_
   - [ ] 20.2 Check the locked files with `git status`
-    - Run `git status` only (no `git diff`, `git log` or `git show`). Report whether `tests/acceptance/account-join/`, `scripts/accept.mjs`, `src/accept/key-checker.ts`, `accept-result.json` and `docs/research/` show any change from this spec's work. Change nothing.
+    - Run `git status` only (no `git diff`, `git log` or `git show`). Report whether `tests/acceptance/account-join/`, `scripts/accept.mjs`, `src/accept/key-checker.ts`, `accept-result.json`, `docs/research/` and `tests/acceptance/postcode-answer/` show any change from this spec's work. Change nothing.
     - _Requirements: 16.1, 16.8_
 
 - [ ] 21. Run `npm run accept` and record the result
