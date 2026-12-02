@@ -4,8 +4,8 @@
 // Uses the real joinAccounts; the test only reads its result.
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { computeAnswer } from '../src/answer/answer';
-import { joinAccounts } from '../src/join/join';
+import { computeAnswer } from '../src/answer/answer.js';
+import { joinAccounts } from '../src/join/join.js';
 import {
   POSTCODE,
   SOURCE_DATES,
@@ -14,7 +14,7 @@ import {
   inst,
   row,
   office,
-} from './answer-generators';
+} from './answer-generators.js';
 
 // A row spec: which cert's domain the page lies on (1..4), or none (untied: a made-up domain
 // that no institution holds, or no page address at all).

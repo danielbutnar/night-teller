@@ -2,9 +2,9 @@
 // Validates: Requirements 6.4, 5.5, 6.6
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { computeAnswer } from '../src/answer/answer';
-import { joinAccounts } from '../src/join/join';
-import { inst, row, office, makeGazetteer, POSTCODE, SOURCE_DATES, LEFT_OUT } from './answer-generators';
+import { computeAnswer } from '../src/answer/answer.js';
+import { joinAccounts } from '../src/join/join.js';
+import { inst, row, office, makeGazetteer, POSTCODE, SOURCE_DATES, LEFT_OUT } from './answer-generators.js';
 
 const KEY_LEN = 40;
 const keysArb = fc.array(fc.nat(), { minLength: KEY_LEN, maxLength: KEY_LEN });

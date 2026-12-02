@@ -8,7 +8,7 @@ import * as fc from 'fast-check';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { compute, inst, row, office } from './answer-generators';
+import { compute, inst, row, office } from './answer-generators.js';
 
 const certArb = fc.integer({ min: 1, max: 6 });
 

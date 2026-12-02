@@ -2,7 +2,7 @@
 // Validates: Requirements 1.3, 6.1, 6.2
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { compute, inst, office, row } from './answer-generators';
+import { compute, inst, office, row } from './answer-generators.js';
 
 // Offsets from a small grid, so that different institutions often sit at exactly the same distance
 // (the CERT tie-break is then exercised on purpose). Some offices are also not open full-service.

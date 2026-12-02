@@ -4,8 +4,8 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DATA_FILE, fetchAll, saveCopy } from '../scripts/fetch-offices.mjs';
-import { COUNTED_SERVTYPES, parseOffices } from '../src/offices/read-offices';
-import type { Office } from '../src/offices/read-offices';
+import { COUNTED_SERVTYPES, parseOffices } from '../src/offices/read-offices.js';
+import type { Office } from '../src/offices/read-offices.js';
 
 // Feature: postcode-answer, Round trip: parseOffices reads back the same offices
 // from the file saveCopy writes from a made-up answer.

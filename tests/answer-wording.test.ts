@@ -1,6 +1,6 @@
 // Task 15.1 (spec: postcode-answer). Made-up institutions, rows, offices and gazetteer values only.
 import { describe, expect, it } from 'vitest';
-import { compute, inst, office, row, makeGazetteer } from './answer-generators';
+import { compute, inst, office, row, makeGazetteer } from './answer-generators.js';
 
 const FORBIDDEN = ['free', 'no fee', 'no minimum', 'certified', 'guaranteed', 'every account', 'all banks'];
 

@@ -1,6 +1,6 @@
 import { describe, it } from 'vitest';
 import fc from 'fast-check';
-import { parseGazetteer } from '../src/gazetteer/read-gazetteer';
+import { parseGazetteer } from '../src/gazetteer/read-gazetteer.js';
 
 // Feature: postcode-answer, Property 8 (gazetteer half): A left-out row is counted once, never used.
 // **Validates: Requirements 13.4**

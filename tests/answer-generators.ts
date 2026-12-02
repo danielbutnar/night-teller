@@ -1,12 +1,12 @@
 // Shared builders for the answer's tests (spec: postcode-answer). Not a test file.
 // Everything is made up: no bank name, no real postcode, no real figure.
-import { computeAnswer } from '../src/answer/answer';
-import type { LeftOutCounts, SourceDates } from '../src/answer/answer';
-import { joinAccounts } from '../src/join/join';
-import type { AccountRow } from '../src/accounts/read-accounts-table';
-import type { Institution } from '../src/register/read-register';
-import type { Office } from '../src/offices/read-offices';
-import type { GazetteerReadResult } from '../src/gazetteer/read-gazetteer';
+import { computeAnswer } from '../src/answer/answer.js';
+import type { LeftOutCounts, SourceDates } from '../src/answer/answer.js';
+import { joinAccounts } from '../src/join/join.js';
+import type { AccountRow } from '../src/accounts/read-accounts-table.js';
+import type { Institution } from '../src/register/read-register.js';
+import type { Office } from '../src/offices/read-offices.js';
+import type { GazetteerReadResult } from '../src/gazetteer/read-gazetteer.js';
 
 export const CENTRE = { lat: 36, lon: -115 };
 export const POSTCODE = '00001';

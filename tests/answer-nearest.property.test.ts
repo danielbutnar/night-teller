@@ -2,9 +2,9 @@
 // Validates: Requirements 1.4, 3.5
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { distanceKm } from '../src/distance/great-circle';
-import type { ListedAccount } from '../src/answer/answer';
-import { CENTRE, compute, inst, office, row } from './answer-generators';
+import { distanceKm } from '../src/distance/great-circle.js';
+import type { ListedAccount } from '../src/answer/answer.js';
+import { CENTRE, compute, inst, office, row } from './answer-generators.js';
 
 // Local generator: 1 to 14 institutions, each with 1 to 3 offices at offsets on a 0.1-degree grid
 // (so equal distances happen), some offices not full service, a Reach that often covers more than five.

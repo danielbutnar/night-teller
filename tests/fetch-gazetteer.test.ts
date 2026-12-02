@@ -109,7 +109,7 @@ function fakeCensus(body: Buffer) {
       status: 200,
       statusText: 'OK',
       arrayBuffer: async () => body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength),
-    };
+    } as Response;
   };
   return { fn, asked, maxInFlight: () => maxInFlight };
 }
@@ -208,7 +208,7 @@ describe('fetch-gazetteer: the download', () => {
     const asked: string[] = [];
     const fn = async (url: string) => {
       asked.push(url);
-      return { ok: false, status: 403, statusText: 'Forbidden' };
+      return { ok: false, status: 403, statusText: 'Forbidden' } as Response;
     };
     await expect(main({ sourceUrl: TEST_URL, fetchFn: fn, dir })).rejects.toThrow(/403/);
     expect(asked).toHaveLength(1);
@@ -233,10 +233,10 @@ describe('fetch-gazetteer: the download', () => {
       ok: true,
       status: 200,
       statusText: 'OK',
-      arrayBuffer: async () => {
+      arrayBuffer: async (): Promise<ArrayBuffer> => {
         throw new Error('stream ended early (made up)');
       },
-    });
+    } as Response);
     await expect(main({ sourceUrl: TEST_URL, fetchFn: fn, dir })).rejects.toThrow(/ended early/);
     expect(await readdir(dir)).toEqual([]);
   });
@@ -287,7 +287,7 @@ describe('fetch-gazetteer: no source address', () => {
     const asked: string[] = [];
     const fn = async (url: string) => {
       asked.push(url);
-      return { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(0) };
+      return { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(0) } as Response;
     };
     await expect(main({ sourceUrl: UNSET_URL, fetchFn: fn, dir })).rejects.toThrow(/not set/i);
     expect(asked).toEqual([]);

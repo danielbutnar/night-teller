@@ -7,7 +7,7 @@ import {
   INVALID_POSTCODE_MESSAGE,
   type SourceDates,
   type LeftOutCounts,
-} from '../src/answer/answer';
+} from '../src/answer/answer.js';
 
 const sourceDates: SourceDates = {
   registerReadAt: '2026-01-01T00:00:00Z',

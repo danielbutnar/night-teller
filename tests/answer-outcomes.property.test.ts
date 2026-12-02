@@ -2,7 +2,8 @@
 // Validates: Requirement 7.5 (exhaustiveness).
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { compute, inst, row, office, POSTCODE } from './answer-generators';
+import { compute, inst, row, office, POSTCODE } from './answer-generators.js';
+import type { Answer } from '../src/answer/answer.js';
 
 const ABSENT_POSTCODE = '00002';
 
@@ -49,7 +50,7 @@ describe('Property 10: exactly one of three outcomes for a valid request', () =>
         } else {
           expect(inGazetteer).toBe(false);
           expect('listed' in answer).toBe(false);
-          expect(answer.statement.length).toBeGreaterThan(0);
+          expect((answer as Extract<Answer, { kind: 'postcode-not-in-gazetteer' }>).statement.length).toBeGreaterThan(0);
         }
       }),
       { numRuns: 200 },

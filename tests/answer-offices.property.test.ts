@@ -4,8 +4,8 @@
 // Bank_Distance, no Nearest_Office and no Answer.
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { compute, inst, row, office } from './answer-generators';
-import type { Office } from '../src/offices/read-offices';
+import { compute, inst, row, office } from './answer-generators.js';
+import type { Office } from '../src/offices/read-offices.js';
 
 const CERTS = [1, 2, 3, 4];
 

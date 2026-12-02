@@ -2,9 +2,9 @@
 // Validates: Requirements 6.5
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { computeAnswer } from '../src/answer/answer';
-import { joinAccounts } from '../src/join/join';
-import { CENTRE, LEFT_OUT, POSTCODE, SOURCE_DATES, inst, makeGazetteer, office, row } from './answer-generators';
+import { computeAnswer } from '../src/answer/answer.js';
+import { joinAccounts } from '../src/join/join.js';
+import { CENTRE, LEFT_OUT, POSTCODE, SOURCE_DATES, inst, makeGazetteer, office, row } from './answer-generators.js';
 
 const certArb = fc.integer({ min: 1, max: 7 });
 

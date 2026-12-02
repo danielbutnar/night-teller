@@ -141,7 +141,7 @@ describe('fetch-offices', () => {
   });
 
   it('does not fail when a field is empty in some records only', async () => {
-    const data = rows(3);
+    const data: { data: Record<string, unknown> }[] = rows(3);
     data[1] = { data: { ...data[1].data, ADDRESS: null } };
     const { records } = await fetchAll(fakeService(data).fn);
     expect(records).toHaveLength(3);

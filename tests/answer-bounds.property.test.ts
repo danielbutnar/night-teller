@@ -2,8 +2,8 @@
 // Validates: Requirements 1.1, 1.2, 1.7 (ascending order, 1.3, is checked on the way).
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { compute, inst, row, office } from './answer-generators';
-import type { Office } from '../src/offices/read-offices';
+import { compute, inst, row, office } from './answer-generators.js';
+import type { Office } from '../src/offices/read-offices.js';
 
 const CERTS = Array.from({ length: 12 }, (_, i) => i + 1);
 

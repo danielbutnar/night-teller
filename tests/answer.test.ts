@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { distanceKm } from '../src/distance/great-circle';
-import { computeAnswer } from '../src/answer/answer';
-import { joinAccounts } from '../src/join/join';
+import { distanceKm } from '../src/distance/great-circle.js';
+import { computeAnswer } from '../src/answer/answer.js';
+import { joinAccounts } from '../src/join/join.js';
 import {
   CENTRE,
   POSTCODE,
@@ -13,7 +13,7 @@ import {
   row,
   office,
   compute,
-} from './answer-generators';
+} from './answer-generators.js';
 
 afterEach(() => vi.unstubAllGlobals());
 

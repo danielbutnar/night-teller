@@ -2,8 +2,8 @@
 // Validates: Requirements 1.8
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { inst, row, office, compute } from './answer-generators';
-import type { Answer } from '../src/answer/answer';
+import { inst, row, office, compute } from './answer-generators.js';
+import type { Answer } from '../src/answer/answer.js';
 
 // Up to eight institutions (certs 1..8), so the cap of five is reached often.
 // Rows: zero or more per institution, so an empty table and two rows of one institution both occur.

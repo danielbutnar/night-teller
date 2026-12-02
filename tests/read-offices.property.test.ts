@@ -1,6 +1,6 @@
 import { describe, it } from 'vitest';
 import fc from 'fast-check';
-import { parseOffices } from '../src/offices/read-offices';
+import { parseOffices } from '../src/offices/read-offices.js';
 
 // Feature: postcode-answer, Property 8 (offices half): A left-out office is counted once, never used.
 // **Validates: Requirements 4.10, 10.12**
