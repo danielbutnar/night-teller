@@ -230,7 +230,7 @@ Choices the design leaves open, made here:
     - Test "`computeAnswer` over made-up copies of 40,000 gazetteer rows and 5,000 offices, both built in memory and already read, takes under one second": Requirement 13.8. The test times `computeAnswer` itself.
     - _Requirements: 13.8_
 
-- [ ] 16. Keep bank names out of the new source files
+- [x] 16. Keep bank names out of the new source files
   - Write `tests/source-hygiene-postcode-answer.test.ts`, a new file. It extends the check of `tests/source-hygiene.test.ts` to the new files without editing that file or any account-join test.
   - Test "no string of the name columns of `accounts.csv` or `trade-names.csv` appears in `src/offices/`, `src/gazetteer/`, `src/distance/`, `src/answer/`, `scripts/fetch-offices.mjs`, `scripts/fetch-gazetteer.mjs` or `tests/acceptance/postcode-answer/run.mjs`": Requirements 9.4, 9.5. Use the same minimum cell length and reasoning as the account-join test, stated in the test. Read the two tables and the named files only; never the keys file, never a recursive search over `data/`.
   - Test "no file of `src/` that this spec adds imports a write or network function (writeFile, appendFile, createWriteStream, fetch, http, https, net)": 10.1, 10.9.
