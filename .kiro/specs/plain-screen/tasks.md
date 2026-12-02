@@ -177,7 +177,7 @@ Choices the design leaves open, made here:
     - _Requirements: 9.6, 12.3, 12.4, 12.5, 12.7, 12.9, 13.11, 13.14, 13.15_
 
 - [ ] 8. Build the page state from the loaded files (`src/page/dom.ts`, third part)
-  - [~] 8.1 Write example tests in `tests/page-state.test.ts`
+  - [x] 8.1 Write example tests in `tests/page-state.test.ts`
     - Made-up file texts as strings; no file is read.
     - Test "Req 2.1: `buildPageState` parses the nine texts with the existing readers, calls `joinAccounts`, and `answerFor` calls `computeAnswer` for the typed postcode and the chosen reach": 2.1.
     - Test "Req 10.4: a reader that throws on a made-up file gives a load-error view that carries the reader's own message and lists nothing": 10.1, 10.4, 10.5.
@@ -185,15 +185,15 @@ Choices the design leaves open, made here:
     - Test "Req 1.4: a second `answerFor` with another reach uses the new reach and reads no file again": 1.4, 12.9.
     - Test "Req 2.5, 3.14: the state holds no filter or count limit of its own, and the Left_Out_Count is not passed to the view": 2.5, 3.14.
     - _Requirements: 1.4, 2.1, 2.5, 3.14, 10.1, 10.4, 10.5, 10.7, 10.8, 12.9, 14.8_
-  - [~] 8.2 Implement `PageState`, `buildPageState` and `answerFor` in `src/page/dom.ts`
+  - [x] 8.2 Implement `PageState`, `buildPageState` and `answerFor` in `src/page/dom.ts`
     - Uses `parseAccountsTable`, the trade-names reader, the register, offices and gazetteer readers, `joinAccounts` and `computeAnswer` exactly as they stand. Parsed once, reused by every submit. Catches a reader's throw and turns it into a load-error view. Do not edit any of those files.
     - _Requirements: 1.4, 2.1, 2.5, 10.1, 10.4, 10.5, 10.7, 12.9_
-  - [~] 8.3 Write `tests/page-model.property.test.ts`
+  - [-] 8.3 Write `tests/page-model.property.test.ts`
     - **Requirement 2.6 model property: for any made-up Accounts_Table, Register, Offices_Copy, Gazetteer_Copy, Postcode and Reach, the entries the page shows are, in the same order, those of the Listed_Accounts of `computeAnswer` for the same inputs.** At least 100 cases. The expected entries come from calling `computeAnswer` on the generated inputs, never from the page's own output.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 
 - [ ] 9. Wire the submit (`src/page/dom.ts`, last part)
-  - [~] 9.1 Write example tests in `tests/page-submit.test.ts`
+  - [-] 9.1 Write example tests in `tests/page-submit.test.ts`
     - Uses the made-up document, a made-up `fetch`, a made-up storage object and a made-up `location` and `history` that each fail the test when the typed text appears in a call.
     - Test "Req 1.8: a submit event calls `preventDefault`, shows the Answer for the two boxes' values at that moment, and leaves `location` and `history` untouched": 1.8, 12.6.
     - Test "Req 1.3, 1.4: the Reach_Box starts at 10 in the made-up page and a changed value is used for the next Answer": 1.3, 1.4.

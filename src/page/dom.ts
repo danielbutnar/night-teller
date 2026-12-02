@@ -11,8 +11,91 @@ import {
   type ViewModel,
 } from './view-model.js';
 
-import { FILE_ORDER } from './loading.js';
-import { trimPostcodeText } from './request.js';
+import { FILE_ORDER, firstFailure } from './loading.js';
+import {
+  INVALID_POSTCODE_MESSAGE,
+  INVALID_REACH_MESSAGE,
+  parseReachInput,
+  trimPostcodeText,
+} from './request.js';
+import { readRuleText } from './rule.js';
+import { buildViewModel } from './view-model.js';
+import { computeAnswer, type LeftOutCounts, type SourceDates } from '../answer/answer.js';
+import { parseAccountsTable, type AccountRow } from '../accounts/read-accounts-table.js';
+import { parseTradeNamesTable } from '../accounts/trade-names-table.js';
+import { parseRegister, parseRegisterNote } from '../register/read-register.js';
+import { parseOffices, parseOfficesNote, type Office } from '../offices/read-offices.js';
+import { parseGazetteer, parseGazetteerNote, type GazetteerReadResult } from '../gazetteer/read-gazetteer.js';
+import { joinAccounts, type JoinResult } from '../join/join.js';
+
+// Everything parsed once from the nine files; answerFor reuses it and reads no file.
+export type PageState =
+  | { ok: false; message: string }
+  | {
+      ok: true;
+      rows: AccountRow[];
+      ruleText: string;
+      gazetteer: GazetteerReadResult;
+      joined: Map<number, JoinResult>;
+      offices: Office[];
+      sourceDates: SourceDates;
+      leftOut: LeftOutCounts;
+    };
+
+export function buildPageState(files: Map<string, string | Error>): PageState {
+  const loaded = firstFailure(files);
+  if (!loaded.ok) return { ok: false, message: loaded.message };
+  const text = (i: number): string => loaded.byPath.get(FILE_ORDER[i] as string) as string;
+  try {
+    const table = parseAccountsTable(text(0));
+    const tradeNames = parseTradeNamesTable(text(1));
+    const rule = readRuleText(text(2));
+    if (!rule.ok) return { ok: false, message: rule.message };
+    const register = parseRegister(text(3));
+    const registerNote = parseRegisterNote(text(4));
+    const offices = parseOffices(text(5));
+    const officesNote = parseOfficesNote(text(6));
+    const gazetteer = parseGazetteer(text(7));
+    const gazetteerNote = parseGazetteerNote(text(8));
+    return {
+      ok: true,
+      rows: table.rows,
+      ruleText: rule.ruleText,
+      gazetteer,
+      joined: joinAccounts(table.rows, register, tradeNames),
+      offices: offices.offices,
+      sourceDates: {
+        registerReadAt: registerNote.requestedAt,
+        officesReadAt: officesNote.requestedAt,
+        gazetteerReadAt: gazetteerNote.requestedAt,
+      },
+      leftOut: { offices: offices.leftOut, gazetteerRows: gazetteer.leftOut },
+    };
+  } catch (e) {
+    const own = e instanceof Error ? e.message : String(e);
+    return { ok: false, message: `A saved file could not be read, so the low-cost accounts cannot be listed: ${own}` };
+  }
+}
+
+export function answerFor(state: PageState, postcodeText: string, reachRaw: string): ViewModel {
+  if (!state.ok) return { kind: 'load-error', message: state.message, showDisclaimer: false };
+  try {
+    const outcome = computeAnswer(
+      trimPostcodeText(postcodeText),
+      parseReachInput(reachRaw),
+      state.gazetteer,
+      state.joined,
+      state.offices,
+      state.rows,
+      state.sourceDates,
+      state.leftOut,
+    );
+    return buildViewModel(outcome, state.rows, state.ruleText, INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE);
+  } catch (e) {
+    const own = e instanceof Error ? e.message : String(e);
+    return { kind: 'load-error', message: own, showDisclaimer: false };
+  }
+}
 
 // Addresses are relative to the page. Never built from location.origin.
 export function resolveFileUrl(path: string): string {
