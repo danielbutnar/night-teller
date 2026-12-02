@@ -21,6 +21,7 @@ const GUARDED_FILES = [
   'scripts/accept.mjs',
   'src/accept/key-checker.ts',
   'accept-result.json',
+  'tests/acceptance/postcode-answer/answer.test.ts',
 ];
 const PATH_KEYS = ['path', 'file_path', 'filePath', 'target_file', 'targetFile'];
 
