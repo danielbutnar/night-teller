@@ -29,6 +29,8 @@
 | 2026-12-02 | Kiro IDE | Default | Auto | Task 13 ticked in tasks.md after npm test passed (one line changed); all 14 tasks are done. The skill close-spec created at .kiro/skills/close-spec/ (SKILL.md with the seven steps in order, two scripts, one reference); it stops for the finding decisions and leaves every commit to the owner. | 1.06 | | chat-7.7-task-13-2026-12-02.zip, chat-7.7-close-spec-skill-2026-12-02.zip |
 | 2026-12-02 | Kiro IDE | Agent Hooks panel | | Hook 4 "Criteria after task" switched off with its eye icon after the first spec closed, as step 7.7 says; its file now holds "enabled": false. | 0 | | |
 | 2026-12-02 | by hand | | | Crew: not used, because the bonus prize can be won only from the top fifty, Crew is new and still changing, and its model calls draw on the same credits as the build (the reasons agreed on 18 November). | | | |
+| 2026-12-02 | by hand | | | Credits read from the dashboard after the first spec closed: 256.31 used of the 4000 bonus credits; the reviewer sub-agent with its model line (2.2x) is the largest single cost so far. | | | |
+| 2026-12-02 | Kiro IDE | Agent Hooks panel | | "Tests at stop" was switched off on the branch faults-join only, for the reviewer runs on planted faults (step 8.2), and committed there; on main it stays on, and the panel showed it on after the switch back and a reload. | 0 | | |
 
 | Spec | Kind | Requirements | Criteria | Properties | Tasks | Tasks done | Property tests run | Counterexamples found | Findings of Analyze Requirements | Requirements changed in review | Credits | Commits |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
