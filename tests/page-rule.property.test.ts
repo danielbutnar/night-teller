@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { readRuleText, RULE_FILE_PATH } from '../src/page/rule.ts';
+import { readRuleText, RULE_FILE_PATH } from '../src/page/rule.js';
 
 const NUM_RUNS = 100;
 

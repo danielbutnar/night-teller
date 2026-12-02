@@ -162,7 +162,7 @@ Choices the design leaves open, made here:
     - **Property 16 (rendering half): The Rule_Text and its heading appear once with a list and nowhere else, as text only.** At least 100 cases. Generated Rule_Texts with a Banned_Word, markup, a web address, spaces and a line break inside; generated view models of every kind. Validates 15.1, 15.2, 15.3, 15.4, 11.10.
     - _Requirements: 11.10, 15.1, 15.2, 15.3, 15.4_
 
-- [ ] 7. Load the nine files, read the boxes, remove the disk notice (`src/page/dom.ts`, second part)
+- [x] 7. Load the nine files, read the boxes, remove the disk notice (`src/page/dom.ts`, second part)
   - [x] 7.1 Write example tests in `tests/page-load.test.ts`
     - Uses the made-up document of task 6.1 and a made-up `fetch` that records its calls.
     - Test "Req 13.15: `resolveFileUrl` returns each `FILE_ORDER` path as it is, and neither it nor `resolveModuleUrl` returns an address that begins with a slash, holds `../` or names a scheme or a host": 13.14, 13.15, 13.16.
@@ -172,7 +172,7 @@ Choices the design leaves open, made here:
     - Test "Req 9.6: `readBoxes` trims only the two ends of the postcode text and passes the reach text on raw": 9.6.
     - Test "Req 13.11: `removeDiskNotice` removes the element `disk-notice` on `http:`, leaves it on `file:`, and fetches nothing": 13.11.
     - _Requirements: 9.6, 10.1, 10.4, 10.6, 12.3, 12.4, 12.5, 12.7, 12.9, 13.11, 13.14, 13.15, 13.16, 14.8_
-  - [-] 7.2 Implement `resolveFileUrl`, `resolveModuleUrl`, `loadAllFiles`, `readBoxes` and `removeDiskNotice` in `src/page/dom.ts`
+  - [x] 7.2 Implement `resolveFileUrl`, `resolveModuleUrl`, `loadAllFiles`, `readBoxes` and `removeDiskNotice` in `src/page/dom.ts`
     - Each takes its `fetch`, document or location as a parameter. Addresses are relative, never built from `location.origin`. Nothing varies with the postcode or the reach.
     - _Requirements: 9.6, 12.3, 12.4, 12.5, 12.7, 12.9, 13.11, 13.14, 13.15_
 

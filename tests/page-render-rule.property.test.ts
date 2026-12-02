@@ -42,20 +42,26 @@ describe('Property 16 (rendering half): the Rule_Text and its heading appear onc
     fc.assert(
       fc.property(listedCaseArb, ruleTextArb, ({ rows, answer }, ruleText) => {
         const vm = buildViewModel(answer, rows, ruleText, POSTCODE_MSG, REACH_MSG);
-        expect(vm.kind).toBe('listed');
+        // Plain checks that throw, one tree walk: per-element expect calls were too slow.
+        const must = (ok: boolean, what: string): void => {
+          if (!ok) throw new Error('assertion failed: ' + what);
+        };
+        must(vm.kind === 'listed', 'vm.kind is listed');
         const { root, text } = renderVm(vm);
-        expect(countOccurrences(text, RULE_HEADING)).toBe(1);
-        expect(countOccurrences(text, ruleText)).toBe(1);
-        expect(countOccurrences(text, MARK)).toBe(1);
-        const holders = allElements(root).filter((e) => e.children.some((c) => !(c instanceof FakeElement) && c.textContent === ruleText));
-        expect(holders.length).toBe(1);
+        must(countOccurrences(text, RULE_HEADING) === 1, 'heading once');
+        must(countOccurrences(text, ruleText) === 1, 'Rule_Text once');
+        must(countOccurrences(text, MARK) === 1, 'mark once');
+        const elements = allElements(root);
+        const holders = elements.filter((e) => e.children.some((c) => !(c instanceof FakeElement) && c.textContent === ruleText));
+        must(holders.length === 1, 'exactly one holder');
         // text only: the holder has one text node, no element child, no link, no href
-        expect(holders[0]!.children.length).toBe(1);
-        expect(holders[0]!.children[0] instanceof FakeElement).toBe(false);
-        for (const el of allElements(root)) {
-          expect(['a', 'img', 'iframe', 'link', 'script', 'b']).not.toContain(el.tagName);
-          expect('href' in el).toBe(false);
-          expect(Object.keys(el.attributes)).not.toContain('href');
+        must(holders[0]!.children.length === 1, 'holder has one child');
+        must(!(holders[0]!.children[0] instanceof FakeElement), 'holder child is text');
+        const banned = ['a', 'img', 'iframe', 'link', 'script', 'b'];
+        for (const el of elements) {
+          must(!banned.includes(el.tagName), 'no banned tag ' + el.tagName);
+          must(!('href' in el), 'no href property');
+          must(!Object.keys(el.attributes).includes('href'), 'no href attribute');
         }
       }),
       { numRuns: 200 },

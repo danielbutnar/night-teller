@@ -11,6 +11,48 @@ import {
   type ViewModel,
 } from './view-model.js';
 
+import { FILE_ORDER } from './loading.js';
+import { trimPostcodeText } from './request.js';
+
+// Addresses are relative to the page. Never built from location.origin.
+export function resolveFileUrl(path: string): string {
+  return path;
+}
+
+export function resolveModuleUrl(path: string): string {
+  return path;
+}
+
+// One request per FILE_ORDER path, the same every time. A refusal or a non-ok answer is an Error for that path.
+export async function loadAllFiles(fetchFn: typeof fetch): Promise<Map<string, string | Error>> {
+  const entries = await Promise.all(
+    FILE_ORDER.map(async (path): Promise<[string, string | Error]> => {
+      try {
+        const response = await fetchFn(resolveFileUrl(path));
+        if (!response.ok) return [path, new Error(`Request for ${path} failed with status ${response.status}`)];
+        return [path, await response.text()];
+      } catch (e) {
+        return [path, e instanceof Error ? e : new Error(String(e))];
+      }
+    }),
+  );
+  return new Map(entries);
+}
+
+export function readBoxes(doc: Document): { postcodeText: string; reachRaw: string } {
+  const postcode = doc.getElementById('postcode') as HTMLInputElement | null;
+  const reach = doc.getElementById('reach') as HTMLInputElement | null;
+  return {
+    postcodeText: trimPostcodeText(postcode?.value ?? ''),
+    reachRaw: reach?.value ?? '',
+  };
+}
+
+export function removeDiskNotice(doc: Document, loc: { protocol: string }): void {
+  if (loc.protocol !== 'http:' && loc.protocol !== 'https:') return;
+  doc.getElementById('disk-notice')?.remove();
+}
+
 function make(doc: Document, tag: string, text?: string, className?: string): HTMLElement {
   const el = doc.createElement(tag);
   if (text !== undefined) el.textContent = text;
