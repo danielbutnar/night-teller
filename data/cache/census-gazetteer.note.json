@@ -1,0 +1,7 @@
+{
+  "addressAsked": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip",
+  "zipAddress": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip",
+  "fileInsideZip": "2026_Gaz_zcta_national.txt",
+  "requestedAt": "2026-12-02T15:17:54.483Z",
+  "rowsReceived": 33791
+}

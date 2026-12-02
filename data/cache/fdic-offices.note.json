@@ -1,0 +1,6 @@
+{
+  "addressAsked": "https://api.fdic.gov/banks/locations?filters=STNAME%3A%22Nevada%22&fields=CERT%2CUNINUM%2CLATITUDE%2CLONGITUDE%2CADDRESS%2CCITY%2CZIP%2CSERVTYPE%2CSTNAME&sort_by=UNINUM&sort_order=ASC&limit=10000&offset=0",
+  "requestsMade": 1,
+  "requestedAt": "2026-12-02T15:17:44.321Z",
+  "recordsReceived": 403
+}

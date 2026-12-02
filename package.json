@@ -10,9 +10,11 @@
     "check": "tsc --noEmit",
     "test:examples": "vitest run --exclude \"**/*.property.test.ts\"",
     "test:props": "vitest run --passWithNoTests .property.test.ts",
-    "accept": "node scripts/accept.mjs",
+    "accept": "node scripts/accept.mjs && node tests/acceptance/postcode-answer/run.mjs",
     "hooks:summary": "node scripts/hooks/summary.mjs",
-    "fetch:register": "node scripts/fetch-register.mjs"
+    "fetch:register": "node scripts/fetch-register.mjs",
+    "fetch:offices": "node scripts/fetch-offices.mjs",
+    "fetch:gazetteer": "node scripts/fetch-gazetteer.mjs"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

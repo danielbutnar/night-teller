@@ -15,12 +15,14 @@ const GUARDED_FOLDERS = [
   'data/timetables',
   'data/accounts',
   'tests/acceptance/account-join',
+  'tests/acceptance/postcode-answer',
 ];
 const GUARDED_FILES = [
   'docs/kiro/hook-log.jsonl',
   'scripts/accept.mjs',
   'src/accept/key-checker.ts',
   'accept-result.json',
+  'tests/acceptance/postcode-answer/answer.test.ts',
 ];
 const PATH_KEYS = ['path', 'file_path', 'filePath', 'target_file', 'targetFile'];
 
