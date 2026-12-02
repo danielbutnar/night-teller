@@ -4,3 +4,4 @@ date,surface,model,what,credits,minutes
 2026-12-02,Kiro IDE,gpt-5.6-terra (reviewer sub-agent),account-join close: review of the spec's code,8.48,
 2026-12-02,Kiro IDE,auto,account-join close: task 13 ticked after npm test,0.36,
 2026-12-02,Kiro IDE,auto,close-spec skill,0.70,
+2026-12-02,Kiro IDE,auto,rewrite test: account-join rebuilt from its spec,3.85,7

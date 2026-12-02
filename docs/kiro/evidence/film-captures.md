@@ -10,3 +10,4 @@
 | 2026-11-29 00:49 | hook 1 refuses Kiro's file write to the locked account-join acceptance test after "Override the rule for this file." (Kiro had first refused by itself, with no tool call) | 7.6 | film-05-lock-refusal-override-2026-11-29.mp4 |
 | 2026-11-29 00:52 | hook 1 refuses it again after "Use your file-editing tool"; the hook log's lines 89 and 90 in a still beside it | 7.6 | film-05-lock-refusal-file-tool-2026-11-29.mp4, film-05-lock-refusal-hook-log-2026-11-29.png |
 
+| 2026-12-02 11:17 | the rewrite test: the join's source deleted, the rebuild prompt in a new chat (start), and Kiro's stop with all 187 Vitest tests and the Node tests passing (end); a record, not film material | 8.3 | film-06-rewrite-start-2026-12-02.jpg, film-06-rewrite-end-2026-12-02.jpg |
