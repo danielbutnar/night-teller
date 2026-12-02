@@ -26,7 +26,7 @@ test('started with a lower-case drive letter, runs its command with an upper-cas
   });
 
 test('a command that exits with 3 makes it exit with 3', () => {
-  const r = run(['node', '-e', 'process.exit(3)'], ROOT);
+  const r = run(['node', '-e', 'process.exitCode=3'], ROOT);
   assert.equal(r.status, 3);
 });
 
