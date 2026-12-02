@@ -237,8 +237,8 @@ Choices the design leaves open, made here:
   - Test "no file of `src/` or of `tests/acceptance/postcode-answer/` names the keys file": 10.3, 14.11. Build the pattern from parts so this test file does not name the keys file itself.
   - _Requirements: 9.4, 9.5, 10.1, 10.3, 10.9, 14.11_
 
-- [ ] 17. The Postcode_Report (`tests/acceptance/postcode-answer/run.mjs`)
-  - [ ] 17.1 Write example tests for the log in `tests/postcode-report-log.test.ts`
+- [x] 17. The Postcode_Report (`tests/acceptance/postcode-answer/run.mjs`)
+  - [x] 17.1 Write example tests for the log in `tests/postcode-report-log.test.ts`
     - Made-up log text, and made-up log paths that the test passes in. The real `docs/kiro/log.md` is never read.
     - Test "the last Recorded_Run is found, also when it stands inside a row of a table, and only the numbers after `postcodes=` and `pairs=` are read": Requirements 15.1, 15.12.
     - Test "a count below the last run, with no Change_Line, is printed as a defect": 15.3.
@@ -249,11 +249,11 @@ Choices the design leaves open, made here:
     - Test "a missing or unreadable log: 'baseline could not be read', no defect": 15.10.
     - Test "the printed line for the current run is a valid Recorded_Run that the parser reads back": 15.9.
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.9, 15.10, 15.12, 15.13, 15.14, 15.15_
-  - [ ] 17.2 Implement the log functions in `tests/acceptance/postcode-answer/run.mjs`
+  - [x] 17.2 Implement the log functions in `tests/acceptance/postcode-answer/run.mjs`
     - Exported pure functions: read the last Recorded_Run, compare counts, find Change_Lines, format the Recorded_Run line. The report never writes the log.
     - Writes this file to `tests/acceptance/postcode-answer/`, beside `answer.test.ts`, which is already locked (Daniel's step after task 11). The rest of the folder (`run.mjs` and its tests) is locked after task 18.
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.8, 15.9, 15.10, 15.12, 15.15, 16.2, 16.6_
-  - [ ] 17.3 Write example tests for the counts in `tests/postcode-report-counts.test.ts`
+  - [x] 17.3 Write example tests for the counts in `tests/postcode-report-counts.test.ts`
     - Made-up copies, a made-up Accounts_Table, a made-up Test_Postcodes list passed in as values or temporary paths.
     - Test "the report answers each Test_Postcode with a Reach of 10 and prints both Report_Counts, each equal to a count the test derives from the made-up inputs by a separate calculation, never from the report's own output": Requirements 14.2, 14.3, 14.4, 14.13, 14.14.
     - Test "the output holds the Source_Dates of the run and the number of Test_Postcodes the gazetteer does not list": 14.5, 14.6.
@@ -261,14 +261,14 @@ Choices the design leaves open, made here:
     - Test "the report reads `docs/research/postcodes-nevada.json` and never writes it": 14.9. (Use a made-up copy of the file's shape at a temporary path.)
     - Test "a missing Offices_Copy, Gazetteer_Copy or note: the report names the missing file, prints no Report_Count": 15.11, 10.4, 10.5, 10.6, 10.7.
     - _Requirements: 10.4, 10.5, 10.6, 10.7, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9, 14.10, 14.13, 14.14, 15.11_
-  - [ ] 17.4 Implement the counting and printing in `tests/acceptance/postcode-answer/run.mjs`
+  - [x] 17.4 Implement the counting and printing in `tests/acceptance/postcode-answer/run.mjs`
     - `runReport(options)` takes its file paths as parameters. It reads the files, calls `joinAccounts` and `computeAnswer` with a Reach of 10 for each Test_Postcode, and prints. It never opens the keys file and never writes `accept-result.json` or the log.
     - Load `.ts` sources with the same `ts-specifier-hook.mjs` and dynamic `import()` pattern as `scripts/accept.mjs`; do not change that hook.
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.9, 14.10, 14.11, 15.2, 16.3_
-  - [ ] 17.5 Write property test in `tests/postcode-report.property.test.ts`
+  - [x] 17.5 Write property test in `tests/postcode-report.property.test.ts`
     - **Property 12: The Report_Counts do not depend on the order of the Test_Postcodes.** At least 100 cases. Validates 14.12.
     - _Requirements: 14.12_
-  - [ ] 17.6 Write the exit-code tests in `tests/postcode-report-exit.test.ts`
+  - [x] 17.6 Write the exit-code tests in `tests/postcode-report-exit.test.ts`
     - Run `run.mjs` as a child process against a made-up folder of files in a temporary directory, passed through the environment variable of this test only.
     - Test "the exit code is zero when the report states a defect": Requirements 15.7, 16.10, 16.11.
     - Test "the exit code is zero when a copy is missing": 15.11, 16.11.
@@ -276,7 +276,7 @@ Choices the design leaves open, made here:
     - Test "the report writes no `accept-result.json` and no log": 16.3, 15.8.
     - Test "the exit code of `npm run accept`'s first runner decides: the report's own exit code is never non-zero": 16.5, 16.13.
     - _Requirements: 15.7, 15.8, 15.11, 16.3, 16.5, 16.10, 16.11, 16.12, 16.13_
-  - [ ] 17.7 Add the top-level guard to `run.mjs`
+  - [x] 17.7 Add the top-level guard to `run.mjs`
     - `main` wraps everything in one `try`/`catch` that prints the error's message and always exits with code zero, including for a rejected promise. It runs only when the file is the entry point.
     - _Requirements: 15.7, 16.11, 16.12_
 
