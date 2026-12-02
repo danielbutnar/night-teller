@@ -14,3 +14,4 @@ date,surface,model,what,credits,minutes
 2026-12-02,Kiro IDE,auto,postcode-answer task 17 (17.1 to 17.3; stopped by the message on the Test_Postcodes file's shape),11.34,14
 2026-12-02,Kiro IDE,auto,postcode-answer task 17 (the shape fixed; 17.4 to 17.7),15.76,29
 2026-12-02,Kiro IDE,auto,postcode-answer task 18: accept chains the report,3.90,11
+2026-12-02,Kiro IDE,auto,postcode-answer type errors in test files fixed,3.70,13
