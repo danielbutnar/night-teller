@@ -205,7 +205,9 @@ export async function runReport(options) {
     } else if (answer.kind === 'postcode-not-in-gazetteer') {
       notListed += 1;
     } else if (answer.kind !== 'none-nearby') {
-      throw new Error(`Postcode_Report: ${code} was rejected: ${answer.kind}`);
+      const sentence =
+        answer.kind === 'invalid-reach' ? src.answer.INVALID_REACH_MESSAGE : src.answer.INVALID_POSTCODE_MESSAGE;
+      throw new Error(`Postcode_Report: ${code} was rejected: ${sentence}`);
     }
   }
   const counts = { postcodes, pairs };

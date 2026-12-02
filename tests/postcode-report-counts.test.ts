@@ -332,6 +332,13 @@ describe('the Test_Postcodes file (Requirement 14.9)', () => {
   });
 });
 
+describe('a rejected Test_Postcode', () => {
+  it('a postcode of four digits: the report rejects with the sentence for the caller to say, not the kind', async () => {
+    const options = makeOptions({}, ['0001']);
+    await expect(run.runReport(options)).rejects.toThrow('was rejected: a five-digit postcode is needed');
+  });
+});
+
 describe('a missing copy or note (Requirements 15.11, 10.4, 10.5, 10.6, 10.7)', () => {
   const cases: Array<{ name: string; key: keyof Options; file: string; req: string }> = [
     { name: 'Offices_Copy', key: 'officesPath', file: 'data/cache/fdic-offices.json', req: '10.4' },
