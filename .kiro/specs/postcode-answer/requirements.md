@@ -285,8 +285,9 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 4. IF the Gazetteer_Copy holds a row with a Postcode that is not five digits, THEN THE reader of the Gazetteer_Copy SHALL leave the row out and SHALL count it in its result, which the Answer includes in the Left_Out_Count.
 5. IF the Gazetteer_Copy lists one Postcode on two or more rows, THEN THE reader of the Gazetteer_Copy SHALL fail and SHALL name the Postcode.
 6. FOR ALL made-up answers of the register, THE reader of the Offices_Copy SHALL read back the same Offices from the file that the Fetch_Offices saves from that answer, with a made-up fetch function and with no writer added for the test (round-trip property).
-7. THE test suite SHALL test criteria 2 and 4 to 5 on made-up files, and these tests SHALL run in `npm test`.
+7. THE test suite SHALL test criteria 2, 4, 5 and 9 on made-up files, and these tests SHALL run in `npm test`.
 8. WHEN the Gazetteer_Copy holds 40,000 rows and the Offices_Copy holds 5,000 Offices, both already read, THE System SHALL compute an Answer in less than one second, and the test suite SHALL test this on made-up copies of that size.
+9. IF the Offices_Copy holds an Office_Number that stands on two or more records, THEN THE reader of the Offices_Copy SHALL fail and SHALL name the Office_Number.
 
 ### Requirement 14: Report the postcode counts in the acceptance run
 
@@ -352,7 +353,7 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 7. THE npm script `accept` in `package.json` SHALL run the Postcode_Report after the existing runner, joined by `&&`.
 8. THE System SHALL leave `scripts/accept.mjs` unchanged.
 9. IF a check of `account-join` fails, THEN `npm run accept` SHALL fail.
-10. THE test suite SHALL test criteria 3, 5, 11 and 12 on the report's runner with made-up inputs, including an input that makes the report fail unexpectedly and an input that makes the report state a defect, and criterion 7 on the text of a made-up `package.json`, and these tests SHALL run in `npm test`.
+10. THE test suite SHALL test criteria 3, 5, 11 and 12 on the report's runner with made-up inputs, including an input that makes the report fail unexpectedly and an input that makes the report state a defect, and criterion 7 on the text of the repository's own `package.json`, and these tests SHALL run in `npm test`.
 11. THE Postcode_Report SHALL exit with code zero in every case, including when the Postcode_Report states a defect and including when its own script fails (Requirement 15, criterion 7, states the same for any counts).
 12. IF an unexpected error occurs inside the Postcode_Report, including a rejected asynchronous operation, THEN THE Postcode_Report SHALL catch the error, SHALL print the error's message, and SHALL exit with code zero.
 13. WHEN the existing runner of the npm script `accept` has finished, THE exit code of `npm run accept` SHALL be the exit code of the existing runner, because the Postcode_Report exits with code zero (criterion 7 joins them by `&&`; criterion 9 still makes `npm run accept` fail when a check of `account-join` fails).

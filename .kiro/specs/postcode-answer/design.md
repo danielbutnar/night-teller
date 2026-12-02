@@ -70,7 +70,18 @@ So the national file is compressed (a zip, which Requirement 12.15 answers: Dani
 - Whether the file has a header row, and its column names (the page says nothing about columns): the column for a 5-digit postcode area code and the columns for its latitude/longitude centroid. `COLUMN_NAME_TBD_ZCTA`, `COLUMN_NAME_TBD_LAT` and `COLUMN_NAME_TBD_LON` stay. The research's `docs/research/postcodes-nevada.json` names these `INTPTLAT`/`INTPTLONG` for the **2010** gazetteer, a different edition from the 2026 file, so those names are not assumed.
 - The page the Census page links for the latest files, and the file under `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/`.
 
-Daniel is asked to allow each remaining address separately, because `data-sources.md` requires the agent to ask before opening each one. The agent records what was read and when in `docs/kiro/data-terms.md` (the existing convention for a source's terms and read date), once Daniel allows the tasks phase to proceed.
+Daniel is asked to allow each remaining address separately, because `data-sources.md` requires the agent to ask before opening each one. This design writes nothing into `docs/kiro/data-terms.md`, which is Daniel's. The table below holds, beside each address, the date the agent read it and the names taken from it.
+
+#### Pages read, with the date read
+
+| Address (shown as text) | Date read | Names and facts taken from it |
+|---|---|---|
+| `https://api.fdic.gov/banks/docs/` | 2 December 2026 | No key required; output JSON or CSV, chosen by the Accept header; filter syntax is the Elastic Search query string syntax with AND/OR; the page's examples use the field names `NAME`, `STALP`, `STNAME`, `BKCLASS` |
+| `https://api.fdic.gov/banks/docs/location_properties.yaml` | 2 December 2026 | `CERT`, `LATITUDE`, `LONGITUDE`, `ADDRESS`, `CITY`, `ZIP`, `STALP`, `STNAME`, `SERVTYPE` and its codes, `SERVTYPE_DESC`, `UNINUM`, `OFFNUM`, `FI_UNINUM` |
+| `https://api.fdic.gov/banks/docs/swagger.yaml` | 2 December 2026 | Section `/locations`: `limit`, `offset`, `meta.total`, `data`, `filters`, `fields`, `sort_by`, `sort_order`, `api_key`; status codes 200 and 400; the filter examples with `STNAME`, `SERVTYPE`, `OFFNUM` |
+| `https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html` | 2 December 2026 | The 2026 edition offers a ZIP Code tabulation area file; national files are compressed; files are pipe-delimited; no column names on the page |
+
+The file under `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/` has not been read.
 
 ## Architecture
 
@@ -150,7 +161,7 @@ export interface Office {
 
 export interface OfficesReadResult {
   offices: Office[];
-  leftOut: number;   // records missing position, CERT, or Office_Number; each counted once (Requirement 4.10)
+  leftOut: number;   // records missing position, CERT, Office_Number or the open/full-service field; each counted once (Requirements 4.10, 10.8, 10.12)
 }
 
 export interface OfficesNote {
@@ -161,13 +172,15 @@ export interface OfficesNote {
 export function parseOffices(json: string): OfficesReadResult;
 // Throws, naming OFFICES_FILE, when json isn't valid JSON or isn't an array of
 // objects carrying the fields above. A record missing the open/full-service field
-// is not a parse failure; Requirement 4 governs which records count toward a
-// Bank_Distance, so that filtering happens in src/answer/, not here (parallel to
-// how read-register.ts drops CITY/STALP at its own boundary rather than leaving
-// it for the Join to ignore).
+// is not a parse failure: it is left out and counted once in leftOut (Requirements
+// 10.8, 10.12). A record whose open/full-service field holds another code is kept
+// with openFullService false; Requirement 4 keeps it out of every Bank_Distance in
+// src/answer/.
 // Throws, naming OFFICES_FILE, when a field this reader asks for is empty/null
 // in every record of the whole file (Requirement 13.2), mirroring
 // read-register.ts / fetch-register.mjs's assertNoEmptyField.
+// Throws, naming OFFICES_FILE and the Office_Number, when one Office_Number
+// stands on two or more records (Requirement 13.9).
 
 export function parseOfficesNote(json: string): OfficesNote;
 // Throws, naming OFFICES_NOTE_FILE, on the same failures as parseRegisterNote.
@@ -175,7 +188,9 @@ export function parseOfficesNote(json: string): OfficesNote;
 
 **Proposal for the Office_Number comparison (Daniel to confirm):** `CERT` and both Office_Number candidates are typed string in `location_properties.yaml`, but the tie-break of Requirement 6.6 compares numbers. The reader converts the chosen field to a whole number; a value that is not a whole number is treated as a missing Office_Number, so the record is left out and counted once, per Requirement 4.7. The same proposal applies to `CERT`.
 
-A record lacking a position, a CERT, or an Office_Number is left out of `offices` and counted once in `leftOut`, whatever the number of those three fields it lacks (Requirement 4.10). A record lacking only the open/full-service marking is kept with `openFullService: false` if the field is present but doesn't match the open/full-service code, since Requirement 4 only asks that such an office never count toward a `Bank_Distance` — a record with no CITY/STALP fields analogue is not the same failure mode as a genuinely missing required field, so it is not left out by `parseOffices` itself; the Open_Full_Service_Office test in Requirement 4.9/4.10 only requires the three listed fields to drive `leftOut`.
+A record lacking a position, a CERT, or an Office_Number is left out of `offices` and counted once in `leftOut`, whatever the number of those three fields it lacks (Requirement 4.10). A record without the open/full-service field lacks a field that its use needs, so by Requirement 10.8 (and 10.12) it is left out and counted once in the Left_Out_Count, like a record without a position; a record whose field holds another code is kept with `openFullService: false` and never counts (Requirement 4).
+
+If the Offices_Copy holds one Office_Number on two or more records, `parseOffices` throws, names `OFFICES_FILE` and names the Office_Number, as the gazetteer reader does for a postcode listed twice (Requirement 13.9). The check runs over every record that carries an Office_Number, after the whole-number conversion above. It holds as worded for either choice of field only if the chosen field is unique across the whole Offices_Copy (see Open points, point 2).
 
 ### `read-gazetteer.ts`
 
@@ -242,14 +257,15 @@ export type Answer =
     }
   | {
       kind: 'none-nearby';
-      statement: string;                 // proposed wording, see below
+      statement: string;                 // approved wording, see below
       sourceDates: SourceDates;
       leftOut: LeftOutCounts;
     }
   | {
       kind: 'postcode-not-in-gazetteer';
-      statement: string;                 // proposed wording, see below
-      gazetteerReadAt: string;
+      statement: string;                 // approved wording, see below; includes the Gazetteer_Copy's date (Requirement 8.6)
+      sourceDates: SourceDates;          // all Source_Dates, as in every Answer (Requirements 8.1 to 8.3, 8.7)
+      leftOut: LeftOutCounts;
     };
 
 export interface ListedAccount {
@@ -295,8 +311,8 @@ export function computeAnswer(
 
 `computeAnswer` is pure: every input is an already-parsed value, never a file path. Internally:
 
-1. Reject when `postcodeText` fails `validatePostcodeText` or `reach` fails `validateReach` (the postcode check runs first, since Requirement 2.5 and 1.6 are both IF-THEN criteria on the request and the design picks a fixed order so the two checks are deterministic together — see Open points).
-2. Look up the Centre in `gazetteer.centres` by the exact five-character text. Missing → `postcode-not-in-gazetteer`, carrying `gazetteerReadAt` (Requirement 8.6).
+1. Reject when `postcodeText` fails `validatePostcodeText` or `reach` fails `validateReach`. The postcode text is checked first, then the Reach (order approved by Daniel; Requirements 2.5 and 1.6 state no precedence, so the fixed order makes the two checks deterministic together).
+2. Look up the Centre in `gazetteer.centres` by the exact five-character text. Missing → `postcode-not-in-gazetteer`, carrying the statement (which includes the Gazetteer_Copy's date, Requirement 8.6), all the `sourceDates` and the `leftOut` counts (Requirements 8.7 and the Left_Out_Count of the glossary).
 3. Group `offices` by `cert`. For each Institution with at least one `openFullService` office, compute its `Nearest_Office`: the office with the smallest `distanceKm(centre, office)`, ties broken by the smaller `officeNumber` (Requirement 6.6).
 4. Build the Candidate_Account for each Institution that has a Tied_Row: among the rows the Join tied to that Institution, the one with the lowest `row` number (Requirement 5.4, 5.5). An Institution with offices but no Tied_Row contributes no Listed_Account (Requirement 5 — the accounts table, not the register, decides what can be listed).
 5. Keep only Candidate_Accounts whose Institution has a `Bank_Distance` (a Nearest_Office exists) within `reach` (Distance ≤ reach, unrounded — Requirement 3.5).
@@ -342,7 +358,7 @@ Neither script is imported by, or runs inside, `npm test` or `npm run accept` (R
 
 ### `tests/acceptance/postcode-answer/run.mjs`
 
-Responsibilities: read the Accounts_Table, the Trade_Names_Table, the Register and its note, the Offices_Copy and its note, the Gazetteer_Copy and its note, and `docs/research/postcodes-nevada.json`; call `joinAccounts` then, per Test_Postcode, `computeAnswer` with a Reach of 10; accumulate the two Report_Counts; read `docs/kiro/log.md` for the last Recorded_Run; print everything Requirement 14 and 15 ask for; always `process.exit(0)` (Requirement 15.7, 16.11), catching every error, including a rejected promise, inside one top-level `try`/`catch` that prints the error's message and still exits 0 (Requirement 16.12). It never opens `data/accounts/keys.csv` (Requirement 5.8/11.3/13 of this spec's own Requirement 9.11-style rule — concretely Requirement 9.11 and 11.11 — and the explicit Requirement 11, "SHALL NOT read the Keys_File"), and never writes `docs/kiro/log.md` or `accept-result.json`.
+Responsibilities: read the Accounts_Table, the Trade_Names_Table, the Register and its note, the Offices_Copy and its note, the Gazetteer_Copy and its note, and `docs/research/postcodes-nevada.json`; call `joinAccounts` then, per Test_Postcode, `computeAnswer` with a Reach of 10; accumulate the two Report_Counts; read `docs/kiro/log.md` for the last Recorded_Run; print everything Requirement 14 and 15 ask for; always `process.exit(0)` (Requirement 15.7, 16.11), catching every error, including a rejected promise, inside one top-level `try`/`catch` that prints the error's message and still exits 0 (Requirement 16.12). It never opens `data/accounts/keys.csv` (Requirements 10.3 and 14.11), and never writes `docs/kiro/log.md` or `accept-result.json`.
 
 ```json
 // package.json, the only line this spec changes there:
@@ -377,12 +393,12 @@ The Gazetteer_Copy is the 2026 edition of the ZCTA file (based on 2020 Census bl
 
 **`SourceDates`** carries exactly the four dates Requirement 8 names: the Register's `requestedAt`, the Offices_Copy's note date, the Gazetteer_Copy's note date, and (per listed account) the row's own `date_read` — never a date the System computes or types (Requirement 8.5).
 
-**Proposed wording** (marked proposed; Daniel may change it; it avoids the words Requirement 9.1 forbids):
+**Wording approved by Daniel** (it avoids the words Requirement 9.1 forbids):
 
 - Invalid reach: `'the Reach must be a number greater than zero'` (fixed verbatim by Requirement 1.6).
-- Invalid postcode: *proposed* — `"a five-digit postcode is needed"` (Requirement 2.5 only fixes the gist, not the exact sentence).
-- None nearby: *proposed* — `"no account of the table has a branch within {reach} km of {postcode}, and this app holds the branches in Nevada only"` (Requirement 7.1, 7.2; avoids "every"/"all banks" per 7.4).
-- Not in gazetteer: *proposed* — `"{postcode} is not in the Census gazetteer this app holds (read {gazetteerReadAt})"` (Requirement 2.2, 8.6).
+- Invalid postcode: `"a five-digit postcode is needed"` (Requirement 2.5).
+- None nearby: `"no account of the table is at a bank with an open full-service branch within {reach} km of {postcode}, and this app holds the branches in Nevada only"` (Requirements 7.1, 7.2). It holds none of "free", "no fee", "no minimum", "certified", "guaranteed", "every account", "all banks" (9.1, 7.4). It says no account of the table is within the Reach (7.1) and that the app holds the branches in Nevada only (7.2). No conflict with a requirement was found.
+- Not in gazetteer: `"{postcode} is not in the Census gazetteer this app holds (read {gazetteerReadAt})"` (Requirements 2.2, 8.6).
 
 ## Correctness Properties
 
@@ -404,7 +420,7 @@ Properties for the rules that must never break come first, per `spec-conventions
 
 ### Property 3: Listed order follows Bank_Distance, then CERT (kept order)
 
-*For any* Answer with two or more Listed_Accounts, the list is sorted by ascending Bank_Distance, and when two entries have the same Bank_Distance, the one with the smaller CERT comes first.
+*For any* Answer with two or more Listed_Accounts, the list is sorted by ascending Bank_Distance, and when two entries have the same Bank_Distance, the one with the smaller CERT comes first. This property checks only the order of what is listed; five far accounts in order would pass it. Property 13 closes that.
 
 **Validates: Requirements 1.3, 6.1, 6.2**
 
@@ -462,6 +478,12 @@ Properties for the rules that must never break come first, per `spec-conventions
 
 **Validates: Requirements 14.12**
 
+### Property 13: The list is the nearest within the Reach (output inside bounds / completeness)
+
+*For any* accounts table, register, offices, gazetteer, Postcode and Reach, every Listed_Account has a Bank_Distance within the Reach, and every Candidate_Account within the Reach that is not listed ranks after every listed one (by Bank_Distance, then CERT). Property 3 checks only the order of what is listed, so a list of five far accounts in order would pass it while a nearer one is left out; this property closes that.
+
+**Validates: Requirements 1.4, 3.5**
+
 ## Error Handling
 
 | Condition | Handling | Requirement |
@@ -469,15 +491,16 @@ Properties for the rules that must never break come first, per `spec-conventions
 | Reach not finite, zero, or negative | `computeAnswer` returns `{ kind: 'invalid-reach' }`; caller reports `'the Reach must be a number greater than zero'` | 1.6 |
 | Postcode text not exactly five digits | `computeAnswer` returns `{ kind: 'invalid-postcode' }` | 2.5, 2.8 |
 | Postcode not in Gazetteer_Copy | `Answer.kind === 'postcode-not-in-gazetteer'`, no account listed | 2.2 |
-| Offices_Copy / its note missing or unreadable | Runner (report or future screen) fails the run, names `data/cache/fdic-offices.json` / `.note.json` | 10.4, 10.5 |
-| Gazetteer_Copy / its note missing or unreadable | Runner fails the run, names `data/cache/census-gazetteer.txt` / `.note.json` | 10.6, 10.7 |
-| Office lacking position, CERT, or Office_Number | Left out of every Bank_Distance, counted once in `leftOut.offices` | 4.5–4.7, 4.10 |
+| Offices_Copy / its note missing or unreadable | The reader throws and names `data/cache/fdic-offices.json` / `.note.json`. The Postcode_Report catches it, prints which file is missing, prints no Report_Count and exits 0 (see the Postcode_Report row below) | 10.4, 10.5, 15.11 |
+| Gazetteer_Copy / its note missing or unreadable | The reader throws and names `data/cache/census-gazetteer.txt` / `.note.json`. The Postcode_Report catches it, prints which file is missing, prints no Report_Count and exits 0 | 10.6, 10.7, 15.11 |
+| Office lacking position, CERT, Office_Number or the open/full-service field | Left out of every Bank_Distance, counted once in `leftOut.offices` | 4.5–4.7, 4.10, 10.8, 10.12 |
+| One Office_Number on two or more records of the Offices_Copy | Reader throws, names the Office_Number | 13.9 |
 | Gazetteer row with a non-5-digit postcode | Left out, counted once in `leftOut.gazetteerRows` | 13.4 |
 | Gazetteer lists one postcode twice | Reader throws, names the postcode | 13.5 |
 | No Candidate_Account within Reach, Postcode found | `Answer.kind === 'none-nearby'` | 7.1 |
 | Fetch script refused or errored mid-download | Script stops, prints why, saves nothing, exits non-zero | 11.8, 11.11, 12.6, 12.9 |
 | A field the fetch script asks for is empty in every record/row | Script fails, names the field | 11.10, 12.8 |
-| Postcode_Report: Offices/Gazetteer copy or a note missing | Prints which file is missing, prints no Report_Count, exits 0 | 15.11 |
+| Postcode_Report: a reader throws because an Offices/Gazetteer copy or a note is missing | The report catches the throw, prints which file is missing, prints no Report_Count, exits 0 | 10.4–10.7, 15.11 |
 | Postcode_Report: Log_File missing/unreadable | Prints "baseline could not be read", no defect, exits 0 | 15.10 |
 | Postcode_Report: any other unexpected error, including a rejected promise | Caught at the top level, message printed, exits 0 | 16.12 |
 | A Report_Count falls versus the last Recorded_Run, no Change_Line | Printed as a defect (never fails the exit code) | 15.3 |
@@ -486,13 +509,13 @@ Properties for the rules that must never break come first, per `spec-conventions
 ## Testing Strategy
 
 **Unit/example tests** (`tests/*.test.ts`):
-- `read-offices.ts`: well-formed records, a record missing position/CERT/Office_Number (each alone and combined — `leftOut` still counts once), a field empty across every record (throws, names it), invalid JSON (throws, names the file).
+- `read-offices.ts`: well-formed records, a record missing position/CERT/Office_Number/open-full-service field (each alone and combined — `leftOut` still counts once), a record whose open/full-service field holds another code (kept, never counts), a field empty across every record (throws, names it), one Office_Number on two records (throws, names the number; Requirement 13.9), invalid JSON (throws, names the file).
 - `read-gazetteer.ts`: well-formed rows, a non-5-digit postcode row (left out, counted), a duplicate postcode (throws, names it), a column empty across every row (throws, names it).
-- `great-circle.ts`: a small table of known coordinate pairs and their real-world distances (e.g. two coordinates a known number of km apart), checked against the law-of-cosines test helper described below — not asserted against the function's own output.
+- `great-circle.ts`: the expected distances come only from the second formula (the spherical law of cosines, written apart in the test helper), within a tolerance of one metre (0.001 km). No distance is typed into a test from memory, and none is taken from the function's own output. The coordinate pairs the test uses are at least one kilometre apart, where the law of cosines is accurate to far better than one metre in double precision.
 - `answer.ts`: one example per `computeAnswer` branch — invalid reach, invalid postcode, postcode not in gazetteer, none-nearby (no Candidate_Account in reach), a straightforward listed answer, more than five qualifying Institutions (only five listed), two Institutions equidistant (CERT tie-break), an Office with no full-service mark (never counted), a row whose Institution has no office at all.
 - `fetch-offices.mjs` / `fetch-gazetteer.mjs`: pagination/whole-file download with a made-up fetch function, a mid-download refusal (nothing saved), a field/column empty everywhere (fails, names it), output paths taken as parameters and never written under `data/cache/` by a test — parallel to `tests/fetch-register.test.ts`.
 - `run.mjs` (the Postcode_Report): missing Offices/Gazetteer copy, missing/unreadable Log_File, a Recorded_Run embedded inside a markdown table row, a Change_Line naming only one of two falling counts (excuses both per Requirement 15.15), an internal rejection that the top-level catch still turns into exit code 0.
-- `package.json` text check: the `accept` script string is exactly `node scripts/accept.mjs && node tests/acceptance/postcode-answer/run.mjs` (Requirement 16.7, 16.10).
+- `package.json` text check (this test reads the repository's own `package.json`, not a made-up one): the `accept` script string is exactly `node scripts/accept.mjs && node tests/acceptance/postcode-answer/run.mjs` (Requirement 16.7, 16.10).
 - Name test (reusing the pattern of `tests/source-hygiene.test.ts`, extended to also scan the new files): no cell of `accounts.csv`/`trade-names.csv` appears in the new `src/`/`scripts/` files either (Requirement 9.5).
 
 **Property tests** (`tests/*.property.test.ts`, fast-check, ≥100 iterations each, ≥1,000 for Properties 1–4 per the design's "rules that must never break first" ordering and `testing.md`'s rule for properties listed first):
@@ -500,8 +523,13 @@ Properties for the rules that must never break come first, per `spec-conventions
 Each test is tagged `Feature: postcode-answer, Property N: <title>` and the requirements it validates, per `testing.md`.
 
 - Property 1 (monotonic reach) and Property 2 (cap/distinct) and Property 3 (order) and Property 4 (confluence): generated accounts tables, registers, offices and gazetteers, drawing institution names/web addresses the same way `account-join`'s properties do — but generated data here, since this spec's offices/gazetteer have no real saved copy until Daniel runs the fetch scripts; the integration test below covers the real data once it exists.
-- Property 5 (idempotence), Property 6 (distance symmetry/zero), Property 7 (open-full-service filter), Property 8 (left-out counting), Property 10 (exhaustiveness), Property 11 (no keys dependency), Property 12 (postcode-order independence of the report's counts): generated inputs, ≥100 iterations.
+- Property 5 (idempotence), Property 6 (distance symmetry/zero), Property 7 (open-full-service filter), Property 8 (left-out counting), Property 10 (exhaustiveness), Property 11 (no keys dependency), Property 12 (postcode-order independence of the report's counts), Property 13 (the list is the nearest within the Reach: every listed account is within the Reach and every unlisted in-reach Candidate_Account ranks after every listed one; a property test, since Property 3 alone cannot catch a nearer account left out): generated inputs, ≥100 iterations.
 - Property 9 (every Listed_Account is a uniquely-chosen Tied_Row): generated accounts tables and registers, reusing the Join directly (not re-implementing it), ≥100 iterations.
+
+**Two further example tests** (not properties):
+
+- Speed (Requirement 13.8): the test builds in memory, not on disk, made-up copies of 40,000 gazetteer rows and 5,000 Offices, reads them, then measures the elapsed time of `computeAnswer` itself and asserts it is under one second.
+- Wording (Requirement 9.7, which tests criteria 1 and 6): for each kind of Answer (a list, none nearby, a postcode not in the gazetteer), the sentences that the System itself writes hold none of "free", "no fee", "no minimum", "certified", "guaranteed", "every account", "all banks". A made-up account name that contains one of these words is carried unchanged in a listed Answer.
 
 **Integration test** (run once, not as a property, parallel to `account-join`'s Requirement 6.5 integration test): once Daniel has committed the real `fdic-offices.json`/`.note.json` and `census-gazetteer.txt`/`.note.json`, a single test computes `computeAnswer` for a handful of real Nevada postcodes against the real saved copies and the real accounts table, and asserts only that it completes and returns one of the three Answer kinds for each — no count from this test is asserted against a number written anywhere, per `testing.md`'s rule against asserting on output copied from the code.
 
@@ -517,13 +545,10 @@ These are left open on purpose; the requirements are silent on each, and this de
 2. **The FDIC locations service: choices for Daniel, and one missing fact.** Field names are read from `https://api.fdic.gov/banks/docs/location_properties.yaml`; paging, status codes and filter examples from `https://api.fdic.gov/banks/docs/swagger.yaml`, section `/locations`.
    - State filter field: `STNAME` is proposed, because the locations filter examples in `swagger.yaml` use `STNAME` with the state's name as value, and `STALP` does not appear in them. `STALP` is "the state abbreviation of the location of the institution's main office" (`location_properties.yaml`); `STNAME` is "State in which the branch is physically located". Daniel to confirm. The page conflicts with itself on case (values "must be entered in UPPERCASE", examples in mixed case) and does not state the value for Nevada, so Daniel runs the first download and the reader check (every row returned has the Nevada state value) decides.
    - Which `SERVTYPE` codes count as full service: 11 to 16 are labelled "Full Service" but include home banking (13, 15), mobile (14) and seasonal (16) offices. To be chosen by Daniel.
-   - Office_Number field: `UNINUM` or `OFFNUM`, both typed string. `OFFNUM` appears in a filter example in `swagger.yaml` (office number between 0 and 10), which supports it; `UNINUM` appears in the `fields` example. To be chosen by Daniel, together with the whole-number comparison proposed under `read-offices.ts`.
+   - Office_Number field: `UNINUM` or `OFFNUM`, both typed string. `OFFNUM` appears in a filter example in `swagger.yaml` (office number between 0 and 10), which supports it; `UNINUM` appears in the `fields` example. To be chosen by Daniel, together with the whole-number comparison proposed under `read-offices.ts`. **Flag for the choice:** Requirement 13.9 makes an Office_Number that stands on two records of the Offices_Copy a fault. It holds as worded for either field only if the chosen field is unique across the whole Offices_Copy. `OFFNUM` ("an institution's branch office number") may repeat across institutions, in which case the fault would fire wrongly; `UNINUM` is described as a unique identifier number. The criterion's wording is not changed.
    - The "open" mark: no field or code in `location_properties.yaml` or in `swagger.yaml`, section `/locations`. Requirement 4.1's "open" mark cannot yet be implemented from the pages read, and `OPEN_MARK_TBD` stays. Another page, or Daniel's own reading, would be needed.
    - Status codes other than 200 and 400 are not documented for `/locations`. The script's stop on any status other than 200 is a design rule, not a fact read.
 3. **The Census gazetteer's file address, file name, header presence and column names** for the 2026 edition: placeholders only (`ADDRESS_TBD_FROM_CENSUS_PAGE`, `COLUMN_NAME_TBD_*`), pending Daniel's permission to read the pages named above. The delimiter is a pipe, as the Census page states for the files (the column header line is unread). The research's `postcodes-nevada.json` used `INTPTLAT`/`INTPTLONG` from the **2010** gazetteer, a different edition from the 2026 file; those names are not assumed to match.
 3a. **Gazetteer edition and the Postcode_Report's counts.** Centres come from the Gazetteer_Copy only (Requirement 2.3), so the Report_Counts may differ from the research's, which used the 2010 gazetteer.
-4. **Whether a duplicate Office_Number within one Institution (two offices sharing the same Office_Number, not the same position) is an error, a left-out record, or an allowed tie-break collision.** Requirement 6.6 only says the Nearest_Office tie-break uses the smaller Office_Number; it does not say what happens when two offices of the same Institution share both the same smallest Distance and the same Office_Number. This design leaves that case undefined (either office may be picked; nothing downstream distinguishes them, since `nearestOffice` is just shown, not used as a key) until Daniel decides whether it should instead be treated as a data fault.
-5. **The exact wording of the none-nearby, invalid-postcode, and not-in-gazetteer statements** beyond the one sentence Requirement 1.6 fixes verbatim. The wordings above are proposed and may be changed at the tasks/implementation step without a design change, provided they keep avoiding the words Requirement 9.1 forbids.
-6. **The order of the two request-validation checks** (invalid Reach vs. invalid postcode text) when both are invalid at once. The requirements state each as an independent IF-THEN with no stated precedence; this design picks "postcode text checked first" only so the behavior is deterministic, not because a requirement demands that order.
-7. **Whether `run.mjs` loads `ts-specifier-hook.mjs` via a bare import or via the dynamic-import pattern** `scripts/accept.mjs` uses — functionally equivalent since the two runners are separate Node processes under the `&&` chain; left as a task-time implementation choice.
-8. **The precise output format of the Answer when a later screen/CLI renders it** (plain text, JSON, etc.) is out of scope for this spec, which only defines the `Answer` data shape; Requirement 16's own report prints only counts and dates, not a rendered Answer.
+4. **Whether `run.mjs` loads `ts-specifier-hook.mjs` via a bare import or via the dynamic-import pattern** `scripts/accept.mjs` uses — functionally equivalent since the two runners are separate Node processes under the `&&` chain; left as a task-time implementation choice.
+5. **The precise output format of the Answer when a later screen/CLI renders it** (plain text, JSON, etc.) is out of scope for this spec, which only defines the `Answer` data shape; Requirement 16's own report prints only counts and dates, not a rendered Answer.
