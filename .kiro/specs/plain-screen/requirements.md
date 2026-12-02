@@ -2,17 +2,17 @@
 
 ## Introduction
 
-This spec covers one plain web page. The page has a box for a postcode, a box for the reach in kilometres, and below them the Answer of the spec `postcode-answer` as a list. For each Listed_Account the page shows the bank, the account, the branch address, the Bank_Distance, what the bank's own website says as the Accounts_Table gives it, the address of the account's page as text, and the date that page was read. The page adds no rule of its own about which accounts are listed: that is the rule of `postcode-answer`, and the page uses `computeAnswer` of `src/answer/answer.ts` as it stands.
+This spec covers one plain web page. The page has a box for a postcode, a box for the reach in kilometres, and below them the Answer of the spec `postcode-answer` as a list. For each Listed_Account the page shows the bank, the account, the branch address, the Bank_Distance, what the bank's own website says as the Accounts_Table gives it, the address of the account's page as text, and the date that page was read. The page adds no rule of its own about which accounts are listed: that is the rule of `postcode-answer`, and the page uses `computeAnswer` of `src/answer/answer.ts` as it stands. The page calls every account that it lists a low-cost account, and says once, with the list, what "low-cost" means here, in the words of Daniel's Rule_File (decided in this spec's chat).
 
 The accounts are the rows of `data/accounts/accounts.csv`. The certified accounts list is not used. The dated notes at the top of `docs/research/acceptance.md` and `docs/research/tech.md` govern. Their requirement sentences 1, 2, 3 and 5 are read here for the rows of the accounts table: 1 and 2 stand in the Answer of `postcode-answer` and the page only shows them; 3 is Requirement 8; 5 is Requirement 4 of this spec.
 
 **Out of scope, left to later specs:** publishing the page (GitHub Pages), the bus trip, closed branches struck out, the account-terms spec (which adds the column `page_says_meets_standards`), the designed screen (design, map, printable sheet), and the refresh of the saved copies. The page has no design, no map and no interface framework.
 
-**The page covers the demo path only in part.** `.kiro/steering/demo-path.md` step 2 (type 89169, the accounts in reach, nearest first) and part of step 6 (what the bank's own page says, the address of the page as text, the date read) are covered. The page shows no count of accounts reachable by bus and no sentence on what "low-cost" means, because the trip and Daniel's rule are outside this spec.
+**The page covers the demo path only in part.** `.kiro/steering/demo-path.md` step 2 (type 89169, the accounts in reach, nearest first) and part of step 6 (what the bank's own page says, the address of the page as text, the date read, and what "low-cost" means here, in the words of Daniel's Rule_File, decided in this spec's chat) are covered. The page shows no count of accounts reachable by bus, because the trip is outside this spec.
 
-**What the page reads.** The page reads only saved files from its own origin: the Register and its note, the Offices_Copy and its note, the Gazetteer_Copy and its note under `data/cache/`, and the Accounts_Table and the Trade_Names_Table under `data/accounts/`. It uses the existing code of `src/` (the readers, the Join and `computeAnswer`).
+**What the page reads.** The page reads only saved files from its own origin: the Register and its note, the Offices_Copy and its note, the Gazetteer_Copy and its note under `data/cache/`, and the Accounts_Table, the Trade_Names_Table and the Rule_File under `data/accounts/`. It uses the existing code of `src/` (the readers, the Join and `computeAnswer`).
 
-**How the code reaches the browser (decided in this spec's chat).** The code of `src/` is compiled with the TypeScript compiler already in `package.json` (`tsc`, version 7.0.2) to plain JavaScript modules in a folder that git ignores. A small script that uses only Node's built-in `http` module serves the page, `data/cache/` and the two permitted files of `data/accounts/` on localhost, for use before the publishing spec. No package is added. A bundler, or any package not listed in `.kiro/steering/tech.md`, is not allowed without asking Daniel; if the design finds that one is needed, the design step stops and asks. Opening `index.html` from disk is not supported.
+**How the code reaches the browser (decided in this spec's chat).** The code of `src/` is compiled with the TypeScript compiler already in `package.json` (`tsc`, version 7.0.2) to plain JavaScript modules in a folder that git ignores. A small script that uses only Node's built-in `http` module serves the page, `data/cache/` and the three permitted files of `data/accounts/` on localhost, for use before the publishing spec. No package is added. A bundler, or any package not listed in `.kiro/steering/tech.md`, is not allowed without asking Daniel; if the design finds that one is needed, the design step stops and asks. Opening `index.html` from disk is not supported.
 
 **Status: not run.** Nothing of this page has run in this repository. The page counts as working only after it has been checked by hand in a browser on real data, for the postcodes 89169 and 89115 with the reach 10, and the check has been recorded (Requirement 14). Until then every text about the page says "not run".
 
@@ -32,7 +32,11 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 - **Reach_Box**: the number input of the Page in which the user chooses the Reach in kilometres.
 - **Disclaimer**: the sentence `This app is not endorsed by, sponsored by or affiliated with any bank it names.`
 - **Who_Heading**: the words `Who may open it, as the bank's page says`.
-- **Banned_Words**: the words and phrases "free", "no fee", "no minimum", "certified", "guaranteed", "every account", "all banks", "door to door".
+- **Banned_Words**: the words and phrases "free", "no fee", "no minimum", "certified", "guaranteed", "every account", "all banks", "door to door". The Shown_Cells and the Rule_Text are not scanned for them, because they are the words of the bank and of Daniel.
+- **Rule_File**: `data/accounts/low-cost-rule.txt`, Daniel's rule for what counts as low-cost. Its words are not restated in this spec or in any file of `src/` or `tests/`.
+- **Rule_Text**: the text of the Rule_File, without the line break that ends the file, if there is one.
+- **Rule_Heading**: the words `What "low-cost" means here`.
+- **Low_Cost_Name**: the words "low-cost account" for one Listed_Account, and "low-cost accounts" for more than one.
 - **Dev_Server**: the script of this spec that serves the Page on localhost with Node's built-in `http` module, started by `npm run dev`.
 - **Build**: the command `npm run build`, which compiles `src/` with `tsc` to plain JavaScript modules in the Build_Folder.
 - **Build_Folder**: the folder `dist/`, which holds the compiled modules and is kept out of git.
@@ -141,7 +145,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 3. THE Page SHALL hold no logo and no image of any bank.
 4. THE Page SHALL show the Shown_Cell `page_address` as text even when the cell holds a text that has the form of a web address, and SHALL NOT turn any part of any Shown_Cell into a link.
 5. THE Page SHALL insert each Shown_Cell into the Page as text and never as markup, so that a cell that holds markup, such as an angle bracket or an ampersand, appears on the Page as the characters it holds.
-6. THE Page SHALL label the Shown_Cell `page_address` as the address of the account's page.
+6. THE Page SHALL label the Shown_Cell `page_address` as the address of the low-cost account's page.
 7. THE test suite SHALL test criteria 1 to 5 on the output of the Page for a made-up Accounts_Table whose cells hold a web address, a text with angle brackets and an ampersand, and a text that looks like a script element, and SHALL search the output for anchor elements, `href` attributes and addresses outside the Page's own origin.
 8. THE test of criterion 7 SHALL run in `npm test` in every run and under no precondition, and THE made-up Accounts_Table of criterion 7, with its three kinds of cell (a web address, angle brackets with an ampersand, and a text that looks like a script element), SHALL be a built-in part of that test's setup.
 
@@ -206,6 +210,8 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 4. WHEN the Answer_Computation fails with the message of `postcode-answer` Requirement 10 for a copy or a note, THE Page SHALL show that message as the Answer_Computation gives it.
 5. IF the Accounts_Table or the Trade_Names_Table cannot be read, THEN THE Page SHALL name the file and list no account.
 6. THE test suite SHALL test criteria 1 to 5 with a made-up file loader that fails for each saved file in turn, with a made-up loader that answers with content that is not valid JSON, and with a made-up loader whose answer is a refusal.
+7. IF the Page cannot read the Rule_File, because the file is missing, the server refuses the request, or the content is unreadable, or IF the Rule_File holds no text, THEN THE Page SHALL show the path of the Rule_File and say that it is missing, unreadable or holds no text, and SHALL list no account; THE Page SHALL ask for the Rule_File right after the Trade_Names_Table, as the third of nine saved files (accounts.csv, trade-names.csv, low-cost-rule.txt, then the register, its note, the offices, their note, the gazetteer, its note), so that criterion 3 names the Rule_File only when neither of the two files before it fails (decided in this spec's chat).
+8. THE test suite SHALL test criterion 7 with a made-up loader for which the Rule_File is missing, a made-up loader for which the Rule_File holds no character, a made-up loader for which the Rule_File holds only whitespace, and a made-up loader for which the Rule_File and an earlier file both fail, and SHALL find in each case the path of the failing file, no listed account and no statement that no account is nearby.
 
 ### Requirement 11: Keep every sentence of the page inside the claims the product allows
 
@@ -224,6 +230,9 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 7. THE System SHALL NOT hold in its source files the name of any bank, and SHALL NOT hold any fact about any one bank.
 8. THE name test of `account-join`, Requirement 7, SHALL cover the source files of this spec.
 9. THE test suite SHALL test criteria 1 and 3 to 5 on the sentences, labels and headings that the System itself writes for every kind of Answer and for every message of Requirements 9 and 10, and SHALL test criterion 2 with a made-up account name and a made-up fee cell that hold words of the Banned_Words and that appear unchanged.
+10. THE Rule_Text SHALL be Daniel's own words, shown unchanged as a Shown_Cell is the bank's, and THE test of criteria 1 and 9 SHALL NOT scan the Rule_Text for the Banned_Words (decided in this spec's chat).
+11. WHEN a sentence, label or heading that the System itself writes names the accounts that the Page lists, THE Page SHALL use the Low_Cost_Name, and SHALL NOT use the word "account" or "accounts" without "low-cost" before it; this covers the labels of the Shown_Cells `account_name` and `page_address`; the statements that `postcode-answer` writes stay as that spec gives them, and the Shown_Cells and the Rule_Text are not sentences that the System writes (decided in this spec's chat).
+12. THE test suite SHALL test criterion 11 on every sentence, label and heading that the System itself writes for every kind of Answer and for every message of Requirements 9 and 10, and SHALL fail on each occurrence of the word "account" with no "low-cost" before it, and SHALL test criterion 10 with a made-up Rule_Text that holds a word of the Banned_Words and that appears unchanged.
 
 ### Requirement 12: Keep nothing of what the user types, and call only its own origin
 
@@ -236,12 +245,12 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 1. THE Page SHALL NOT store the text of the Postcode_Box or the value of the Reach_Box in cookies, in local storage, in session storage, in a database of the browser, or in any file.
 2. THE Page SHALL NOT send the text of the Postcode_Box or the value of the Reach_Box to any address, including its own origin, in a request path, a query, a header or a body.
 3. THE Page SHALL make no network request except requests for its own modules and for the saved files named in the Introduction, each from its own origin.
-4. THE Page SHALL NOT request the Keys_File, and SHALL NOT request any file of `data/accounts/` other than `accounts.csv` and `trade-names.csv`.
+4. THE Page SHALL NOT request the Keys_File, and SHALL NOT request any file of `data/accounts/` other than `accounts.csv`, `trade-names.csv` and `low-cost-rule.txt`.
 5. THE Page SHALL NOT request any file of `data/timetables/` or `data/derived/`.
 6. THE Page SHALL NOT write to the address bar the text of the Postcode_Box or the value of the Reach_Box.
 7. THE Page SHALL send, for each saved file, a request that is the same for every Postcode and every Reach.
 8. THE test suite SHALL test criteria 1 to 7 by running the Page's modules with a made-up file loader and a made-up storage object and a made-up location object that each fail the test when the typed text appears in a call, and with the list of requests that the made-up loader records.
-9. WHEN the Page loads, THE Page SHALL send the request for `accounts.csv` and the request for `trade-names.csv`, whether or not the Postcode_Box holds a valid Postcode, an invalid text or nothing, and whether or not the Reach_Box holds a valid value, an invalid value or nothing, and each of these requests SHALL be identical on every occasion on which the Page sends it.
+9. WHEN the Page loads, THE Page SHALL send the request for `accounts.csv`, the request for `trade-names.csv` and the request for `low-cost-rule.txt`, whether or not the Postcode_Box holds a valid Postcode, an invalid text or nothing, and whether or not the Reach_Box holds a valid value, an invalid value or nothing, and each of these requests SHALL be identical on every occasion on which the Page sends it.
 
 ### Requirement 13: Build and serve the page with Node and tsc only
 
@@ -253,9 +262,9 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 
 1. WHEN `npm run build` runs, THE Build SHALL compile the code of `src/` that the Page needs, with the `tsc` of `package.json`, to plain JavaScript modules in the Build_Folder.
 2. THE Build_Folder SHALL be named in `.gitignore`, so that git ignores it.
-3. WHEN `npm run dev` runs, THE Dev_Server SHALL serve the Page, the Build_Folder, the files of `data/cache/` and, of `data/accounts/`, only the files `accounts.csv` and `trade-names.csv`, on localhost.
+3. WHEN `npm run dev` runs, THE Dev_Server SHALL serve the Page, the Build_Folder, the files of `data/cache/` and, of `data/accounts/`, only the files `accounts.csv`, `trade-names.csv` and `low-cost-rule.txt`, on localhost.
 4. THE Dev_Server SHALL use only Node's built-in `http` module, with no package.
-5. IF a request asks for the Keys_File, or for any other file of `data/accounts/`, or for any file outside the Page, the Build_Folder, `data/cache/` and those two files, including by a path with `..`, an encoded path, a backslash or a different letter case, THEN THE Dev_Server SHALL answer that the file is not found and SHALL NOT read the file.
+5. IF a request asks for the Keys_File, or for any other file of `data/accounts/`, or for any file outside the Page, the Build_Folder, `data/cache/` and those three files, including by a path with `..`, an encoded path, a backslash or a different letter case, THEN THE Dev_Server SHALL answer that the file is not found and SHALL NOT read the file.
 6. THE Dev_Server SHALL listen on the loopback address only.
 7. THE System SHALL add no package to `package.json`, and SHALL ask Daniel before using a bundler or any package not listed in `.kiro/steering/tech.md`.
 8. THE System SHALL add the scripts `build` and `dev` to `package.json` under those names, and SHALL leave the existing scripts unchanged.
@@ -268,6 +277,8 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 15. THE Page SHALL ask for every module and every saved file by an address relative to the Page, so that the Page also works under a path such as /night-teller/.
 16. THE test suite SHALL test criteria 14 and 15 by checking that no address that the Page or its modules ask for begins with a slash or names a scheme or a host.
 17. THE requirement of criterion 16 SHALL be only that the test suite contains and performs the described check; whether no address begins with a slash or names a scheme or a host is governed by criteria 14 and 15, and not by criterion 16.
+
+18. THE test suite SHALL test, on the Dev_Server of criterion 12 with a made-up root folder that holds a made-up `low-cost-rule.txt` and a made-up `keys.csv`, that the Dev_Server serves the made-up `low-cost-rule.txt` and still answers that the made-up `keys.csv` is not found, and SHALL NOT read the real Rule_File or the real Keys_File.
 
 ### Requirement 14: Say "not run" until the page has been checked by hand on real data
 
@@ -287,3 +298,20 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 8. THE name of each test of this spec SHALL carry the number of the Requirement and of the criterion that the test checks.
 9. THE Walk SHALL be made first, on the Page that the Dev_Server serves, and THE Hand_Check SHALL be made after it.
 10. THE System SHALL set no time limit for the first Answer in this spec, and no test of this spec SHALL check a time; `.kiro/steering/demo-path.md` sets the limit once the first screen exists.
+
+### Requirement 15: Say once what "low-cost" means here, in Daniel's own words
+
+**User Story:** As a caseworker, I want the page to say once what "low-cost" means here, so that I know on what rule the accounts are listed.
+
+**Source:** decided in this spec's chat (Daniel's decision: the page calls every account it lists a low-cost account and says once what "low-cost" means here, from his rule). `.kiro/steering/demo-path.md`, step 6 and "Words". `.kiro/steering/tech.md`, "Data sources" (the rule is Daniel's; do not restate it).
+
+#### Acceptance Criteria
+
+1. WHEN the Page lists one or more Listed_Accounts, THE Page SHALL show the Rule_Text exactly once, with the list, under the Rule_Heading.
+2. THE Page SHALL show the Rule_Text as the Rule_File holds it, character for character, without the line break at its end, and SHALL NOT retype, shorten, reword, reformat or translate it.
+3. THE Page SHALL NOT show the Rule_Heading or the Rule_Text with a statement or with a message, that is, with an Answer that says that no account is nearby, with an Answer that says that the Postcode is not in the gazetteer, with the message of an invalid Postcode or an invalid Reach, or with the message of a saved file that cannot be read.
+4. THE Page SHALL insert the Rule_Text into the Page as text and never as markup, and SHALL NOT turn any part of it into a link.
+5. THE System SHALL NOT hold the words of the Rule_Text in any file of `src/`, `index.html`, `scripts/` or any test; the System reads them from the Rule_File on every load.
+6. THE test suite SHALL test criteria 1 to 4 with a made-up Rule_Text, found in the Page's output exactly once with a list and not at all with a statement or with a message, and with a made-up Rule_Text that holds markup and a web address, which appears as text and holds no link.
+7. THE test suite SHALL test criterion 2 with a made-up Rule_File text that ends in a line break and holds spaces, doubled spaces, a line break inside, and upper and lower case, and SHALL find the text without the final line break unchanged in the output.
+8. THE test suite SHALL test criterion 5 by checking that no file of `src/` and no file of `tests/` holds a line of the real Rule_File, comparing without printing it, and SHALL NOT write the Rule_Text into any test output; the test reads the real Rule_File through no reader other than the one of `src/` that the Page uses.
