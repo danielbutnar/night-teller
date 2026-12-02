@@ -41,4 +41,4 @@ Each licence is the `license` field of the package's own `package.json` in `node
 
 `@playwright/mcp` is in `.kiro/settings/mcp.json` but marked `"disabled": true`, so nothing starts it. It is not listed. Packages that these packages depend on are not listed.
 
-The research notes are in `docs/research/`. Kiro wrote all the code.
+Built outside Kiro: the research, done with Claude (Anthropic); its notes are in `docs/research/`. Kiro wrote all the code.
