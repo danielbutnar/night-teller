@@ -157,14 +157,14 @@ Choices the design leaves open, made here:
 
 **Daniel's step: the agent does not run this.** Accept `tests/acceptance/postcode-answer/answer.test.ts` and lock that one file, in your own commit that says why. Do not lock the folder: task 17 writes `run.mjs` there. Tasks 12 and later start only after this step.
 
-- [ ] 12. Validate the request (`src/answer/answer.ts`, first part)
-  - [ ] 12.1 Write example tests in `tests/answer-validate.test.ts`
+- [x] 12. Validate the request (`src/answer/answer.ts`, first part)
+  - [x] 12.1 Write example tests in `tests/answer-validate.test.ts`
     - Test "`validateReach` is true only for a finite number greater than zero; NaN, Infinity, 0 and negative numbers are rejected": Requirements 1.5, 1.6.
     - Test "`validatePostcodeText` is true only for exactly five characters, each 0 to 9, with no trimming or normalisation (a leading space, a trailing newline, a nine-digit text and letters are rejected)": 2.5, 2.8.
     - Test "`computeAnswer` returns `invalid-postcode` before `invalid-reach` when both are wrong": design step 1.
     - Test "a rejected request names the exact sentences 'the Reach must be a number greater than zero' and 'a five-digit postcode is needed'": 1.6, 2.5.
     - _Requirements: 1.5, 1.6, 2.5, 2.8_
-  - [ ] 12.2 Implement `validateReach`, `validatePostcodeText`, `RejectedRequest` and the rejection step of `computeAnswer`
+  - [x] 12.2 Implement `validateReach`, `validatePostcodeText`, `RejectedRequest` and the rejection step of `computeAnswer`
     - Create `src/answer/answer.ts` with the types `Centre`, `Answer`, `ListedAccount`, `SourceDates`, `LeftOutCounts` as the design gives them.
     - _Requirements: 1.5, 1.6, 2.5, 2.8_
 

@@ -141,3 +141,7 @@
 {"time":"2026-12-02T15:36:35.316Z","hook":"Tests after task","task":"11.1","passed":true,"testsPassed":691,"testsFailed":0}
 {"time":"2026-12-02T15:54:28.117Z","hook":"Guard research and secrets","path":"tests/acceptance/postcode-answer/answer.test.ts","result":"refused"}
 {"time":"2026-12-02T15:55:35.930Z","hook":"Guard research and secrets","path":"tests/acceptance/postcode-answer/answer.test.ts","result":"refused"}
+{"time":"2026-12-02T16:01:28.137Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-02T16:03:36.935Z","hook":"Tests after task","task":"12.1","passed":false,"testsPassed":284,"testsFailed":0}
+{"time":"2026-12-02T16:03:52.761Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-02T16:10:58.101Z","hook":"Tests after task","task":"12.2","passed":true,"testsPassed":697,"testsFailed":0}

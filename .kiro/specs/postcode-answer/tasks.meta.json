@@ -342,6 +342,16 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222133856
+      },
+      {
+        "executionId": "993edc5c-45fd-4e50-be90-52b6c846439e",
+        "chatSessionId": "sess_c012e48a-b6b6-43c3-9d38-86d2d0bdac71",
+        "timestamp": 1796227275067
+      },
+      {
+        "executionId": "993edc5c-45fd-4e50-be90-52b6c846439e",
+        "chatSessionId": "sess_c012e48a-b6b6-43c3-9d38-86d2d0bdac71",
+        "timestamp": 1796227376012
       }
     ],
     "12.2 Implement `validateReach`, `validatePostcodeText`, `RejectedRequest` and the rejection step of `computeAnswer`": [
@@ -349,6 +359,16 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222134319
+      },
+      {
+        "executionId": "993edc5c-45fd-4e50-be90-52b6c846439e",
+        "chatSessionId": "sess_c012e48a-b6b6-43c3-9d38-86d2d0bdac71",
+        "timestamp": 1796227376930
+      },
+      {
+        "executionId": "993edc5c-45fd-4e50-be90-52b6c846439e",
+        "chatSessionId": "sess_c012e48a-b6b6-43c3-9d38-86d2d0bdac71",
+        "timestamp": 1796227727804
       }
     ],
     "13.1 Write example tests in `tests/answer.test.ts`, and the shared generators in `tests/answer-generators.ts`": [
@@ -587,6 +607,13 @@
         "executionId": "1e78624c-6d77-4acd-8b83-5bdc8704e43a",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796225657232
+      }
+    ],
+    "12. Validate the request (`src/answer/answer.ts`, first part)": [
+      {
+        "executionId": "993edc5c-45fd-4e50-be90-52b6c846439e",
+        "chatSessionId": "sess_c012e48a-b6b6-43c3-9d38-86d2d0bdac71",
+        "timestamp": 1796227728364
       }
     ]
   }
