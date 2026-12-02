@@ -70,7 +70,7 @@ Choices the design leaves open, made here:
     - **Property 9: Only the two ends of the postcode text are ever trimmed.** At least 100 cases. Validates 9.6.
     - _Requirements: 9.6_
 
-- [ ] 4. Choose which saved file to name (`src/page/loading.ts`)
+- [x] 4. Choose which saved file to name (`src/page/loading.ts`)
   - [x] 4.1 Write example tests in `tests/page-loading.test.ts`
     - Test "Req 10.7: `FILE_ORDER` holds nine paths and the Rule_File is the third, right after the trade-names table": 10.7.
     - Test "Req 10.1: all nine files present give `ok: true` with every text": 10.1.
@@ -83,7 +83,7 @@ Choices the design leaves open, made here:
   - [x] 4.2 Implement `FILE_ORDER` and `firstFailure`
     - Pure. Uses `readRuleText` for the Rule_File's text. Messages say a file is missing or unreadable (for the Rule_File: missing, unreadable or holds no text) and use "low-cost accounts" wherever they name the accounts the Page lists.
     - _Requirements: 10.1, 10.2, 10.3, 10.5, 10.7, 11.11_
-  - [-] 4.3 Write property test in `tests/page-loading.property.test.ts`
+  - [x] 4.3 Write property test in `tests/page-loading.property.test.ts`
     - **Property 10: The first file to fail, in the fixed loading order, is the one named.** At least 100 cases. Generated subsets of the nine paths with generated reasons; for the Rule_File also empty and whitespace-only text. Validates 10.1, 10.2, 10.3, 10.5, 10.7.
     - _Requirements: 10.1, 10.2, 10.3, 10.5, 10.7_
 
@@ -109,31 +109,31 @@ Choices the design leaves open, made here:
     - Test "Req 11.11, 11.12: every sentence, label and heading the System writes that names the accounts says 'low-cost account' or 'low-cost accounts'; the test fails on each 'account' with no 'low-cost ' before it; the Shown_Cells, the Rule_Text, the two `INVALID_*` messages and file paths are not scanned; the two `postcode-answer` statements (none nearby, and postcode not in the gazetteer) are scanned too": 11.11, 11.12.
     - Test "Req 3.8: a made-up fee `$5` and deposit `$25` are shown as typed and nothing is added, compared or classified": 3.8.
     - _Requirements: 2.7, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, 3.14, 3.15, 4.1, 4.2, 4.3, 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 7.1, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 9.1, 9.2, 9.3, 9.4, 9.5, 9.7, 9.8, 11.1, 11.2, 11.3, 11.4, 11.5, 11.9, 11.10, 11.11, 11.12, 15.1, 15.2, 15.3, 14.8_
-  - [-] 5.2 Implement `shownCell`, `buildViewModel`, the constants and the types of `view-model.ts`
+  - [x] 5.2 Implement `shownCell`, `buildViewModel`, the constants and the types of `view-model.ts`
     - Pure and DOM-free. Looks up each Listed_Account's row by its row number; throws naming the row number when it is missing. Takes the two invalid-request messages as parameters from the caller. Rounds only for display with `toFixed(1)` from the unrounded distance. Holds no bank name and no fact about a bank. Does not edit `src/answer/answer.ts`.
     - Demo path: step 2 and part of step 6. After this task the page cannot yet be opened: it has no glue until task 9. Say "not run".
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.14, 4.1, 4.2, 4.3, 4.4, 4.6, 5.1, 5.2, 5.4, 6.6, 7.1, 8.1, 8.2, 8.3, 8.4, 8.5, 9.1, 9.2, 9.3, 9.4, 9.5, 9.7, 9.8, 11.7, 11.11, 15.1, 15.3_
-  - [~] 5.3 Write `tests/page-view-model-order.property.test.ts`
+  - [x] 5.3 Write `tests/page-view-model-order.property.test.ts`
     - **Property 1: The page shows exactly the Answer's listed accounts, in its order.** At least 1,000 cases. Validates 2.1 to 2.6, 5.2.
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 5.2_
-  - [~] 5.4 Write `tests/page-view-model-cells.property.test.ts`
+  - [x] 5.4 Write `tests/page-view-model-cells.property.test.ts`
     - **Property 2: Every Shown_Cell is copied character for character, or replaced exactly when empty.** At least 1,000 cases. Validates 3.7, 4.1, 4.2, 4.3, 4.6, 5.4.
     - _Requirements: 3.7, 4.1, 4.2, 4.3, 4.6, 5.4_
-  - [~] 5.5 Write `tests/page-view-model-excluded.property.test.ts`
+  - [x] 5.5 Write `tests/page-view-model-excluded.property.test.ts`
     - **Property 3: Excluded data never reaches the view model.** At least 1,000 cases. The searched values carry a marker that no fixed string of the view model holds. Validates 3.10, 3.11, 3.14.
     - _Requirements: 3.10, 3.11, 3.14_
-  - [~] 5.6 Write `tests/page-view-model-distance.property.test.ts`
+  - [x] 5.6 Write `tests/page-view-model-distance.property.test.ts`
     - **Property 4: The Bank_Distance shown is the Answer's own distance, rounded only for display.** At least 100 cases. Validates 3.3, 3.9.
     - _Requirements: 3.3, 3.9_
-  - [~] 5.7 Write `tests/page-view-model-outcomes.property.test.ts`
+  - [x] 5.7 Write `tests/page-view-model-outcomes.property.test.ts`
     - **Property 8: Exactly one of four outcomes is shown, each with its one fixed or reused message.** At least 100 cases. Validates 9.1 to 9.5.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
-  - [~] 5.8 Write `tests/page-view-model-banned.property.test.ts`
+  - [-] 5.8 Write `tests/page-view-model-banned.property.test.ts`
     - **Property 11: No Banned_Word and no forbidden claim in any System-written string.** At least 100 cases. Cells and Rule_Texts that hold a Banned_Word still appear unchanged and are not scanned. Validates 5.3, 9.7, 11.1, 11.2, 11.10.
     - _Requirements: 5.3, 9.7, 11.1, 11.2, 11.10_
 
 - [ ] 6. Render the view model (`src/page/dom.ts`, first part)
-  - [~] 6.1 Write `tests/page-fake-dom.ts` and the example tests in `tests/page-render.test.ts`
+  - [-] 6.1 Write `tests/page-fake-dom.ts` and the example tests in `tests/page-render.test.ts`
     - `page-fake-dom.ts` is the test-local made-up document of the design. It is not a `*.test.ts` file.
     - Test "Req 6.1, 6.4: a `page_address` cell shaped like a web address is plain text in an element that is not a link and holds none": 6.1, 6.4.
     - Test "Req 6.2, 6.3: the rendered page holds no anchor, no `href`, no image, no frame and no address outside the Page's own origin": 6.2, 6.3, 6.7.
