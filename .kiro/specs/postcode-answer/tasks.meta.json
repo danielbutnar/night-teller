@@ -237,6 +237,26 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222131222
+      },
+      {
+        "executionId": "253a18e1-0100-474d-a668-ed34f32689bc",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796224746148
+      },
+      {
+        "executionId": "253a18e1-0100-474d-a668-ed34f32689bc",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796224809986
+      },
+      {
+        "executionId": "1e78624c-6d77-4acd-8b83-5bdc8704e43a",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796224834180
+      },
+      {
+        "executionId": "1e78624c-6d77-4acd-8b83-5bdc8704e43a",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796224992331
       }
     ],
     "10.1 Write example tests in `tests/read-gazetteer.test.ts`": [
@@ -244,6 +264,16 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222131827
+      },
+      {
+        "executionId": "1e78624c-6d77-4acd-8b83-5bdc8704e43a",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796224822642
+      },
+      {
+        "executionId": "1e78624c-6d77-4acd-8b83-5bdc8704e43a",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796224832452
       }
     ],
     "10.2 Implement `parseGazetteer(text)`, `parseGazetteerNote(json)` and the types `GazetteerReadResult`, `GazetteerNote`": [

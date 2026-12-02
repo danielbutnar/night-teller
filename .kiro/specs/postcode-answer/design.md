@@ -15,7 +15,7 @@ Everything new is reference data and glue; no bank's name or fact appears in sou
 
 ### Facts to read before the code is written
 
-**The FDIC locations service's field names, paging, status codes and state filter have been read, and Daniel has decided the open points about them (decisions A to F below). The file address and the column names of the Census gazetteer file have not been read, and are not assumed anywhere below.** Every signature and parser below uses a clearly marked placeholder (`COLUMN_NAME_TBD_*`, `ADDRESS_TBD_FROM_CENSUS_PAGE`) for what is still unknown. The address is taken from the file's link on the Census page after Daniel allows opening that page again. The column names are taken from the header line of the saved file after Daniel's first download, never from memory (see "Order of work").
+**The FDIC locations service's field names, paging, status codes and state filter have been read, and Daniel has decided the open points about them (decisions A to F below). The file address and the column names of the Census gazetteer file are now known.** The address is set in `scripts/fetch-gazetteer.mjs` (task 7). The column names (`GEOID`, `INTPTLAT`, `INTPTLONG`) were taken from the header line of the saved file, never from memory (see "Order of work").
 
 #### Offices: facts READ
 
@@ -72,12 +72,11 @@ Source of every fact in this list: the page `https://www.census.gov/geographies/
 
 So the national file is compressed (a zip) and the delimiter is a pipe, as the page states for the files; the column header line is unread. Decision F: the zip is read with Node's own `zlib` module and no package (Requirements 12.15, 12.16).
 
-#### Gazetteer: facts NOT YET READ
+#### Gazetteer: facts now known
 
-- The file's address and its name. `ADDRESS_TBD_FROM_CENSUS_PAGE` stays as a marked placeholder. It is taken from the file's link on the Census gazetteer page after Daniel allows the agent to open that page again.
-- Whether the file has a header row, and its column names (the page says nothing about columns): the column for a 5-digit postcode area code and the columns for its latitude/longitude centroid. `COLUMN_NAME_TBD_ZCTA`, `COLUMN_NAME_TBD_LAT` and `COLUMN_NAME_TBD_LON` stay. The research's `docs/research/postcodes-nevada.json` names these `INTPTLAT`/`INTPTLONG` for the **2010** gazetteer, a different edition from the 2026 file, so those names are not assumed.
-- The page the Census page links for the latest files, and the file under `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/`.
-- The column names are taken from the header line of the saved file after Daniel's first download, never from memory.
+- The file's address is `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip`, set in `scripts/fetch-gazetteer.mjs` by task 7.
+- The saved file has a header row, and it is pipe-delimited. The header line is `GEOID|GEOIDFQ|ALAND|AWATER|ALAND_SQMI|AWATER_SQMI|INTPTLAT|INTPTLONG`. The postcode column is `GEOID`, and the latitude and longitude of the centroid are `INTPTLAT` and `INTPTLONG`.
+- The column names were taken from the header line of the saved file, never from memory.
 
 Daniel is asked to allow each remaining address separately, because `data-sources.md` requires the agent to ask before opening each one. This design writes nothing into `docs/kiro/data-terms.md`, which is Daniel's. The table below holds, beside each address, the date the agent read it and the names taken from it.
 
@@ -217,9 +216,8 @@ If the Offices_Copy holds one Office_Number on two or more records, `parseOffice
 ### `read-gazetteer.ts`
 
 ```ts
-// The delimiter is a pipe, as the Census page states for its files (the column header line is
-// unread). Column names below are placeholders until Daniel's first download has been run and
-// the names are taken from the header line of the saved file (see "Order of work").
+// The delimiter is a pipe, as the Census page states for its files. The file has a header row,
+// and the column names below were taken from the header line of the saved file (see "Order of work").
 // This reader is written after that download (Requirement 13.10).
 export const GAZETTEER_FILE = 'data/cache/census-gazetteer.txt';
 export const GAZETTEER_NOTE_FILE = 'data/cache/census-gazetteer.note.json';
@@ -236,7 +234,7 @@ export interface GazetteerNote {
 
 export function parseGazetteer(text: string): GazetteerReadResult;
 // Throws, naming GAZETTEER_FILE, when a column this reader asks for
-// (COLUMN_NAME_TBD_ZCTA, COLUMN_NAME_TBD_LAT, COLUMN_NAME_TBD_LON) is empty in
+// (GEOID, INTPTLAT, INTPTLONG: the names as the saved file's header line spells them) is empty in
 // every row (Requirement 13.2/12.8), or when the file has no header matching
 // the expected column names.
 // Throws, naming GAZETTEER_FILE, when the same 5-digit postcode appears on two
@@ -366,7 +364,7 @@ export async function saveCopy(dir, result, now): Promise<Note>;  // Requirement
 
 ```ts
 // scripts/fetch-gazetteer.mjs — Requirement 12
-export const SOURCE_URL = 'https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip';  // marked placeholder: the address of the ZIP Code Tabulation Areas zip, taken from its link on the Census page after Daniel allows opening that page again (Requirement 12.14)
+export const SOURCE_URL = 'https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip';  // the address of the ZIP Code Tabulation Areas zip, now known and set by task 7 (Requirement 12.14)
 export function unzipSingleFile(zipBytes): { name: string; bytes: Uint8Array };
 // Decision F: reads the zip with Node's own zlib (inflateRaw for deflate; stored is copied), no package
 // (Requirement 12.15). Fails plainly, saying which, and saves nothing, when the zip holds more than one
@@ -408,10 +406,10 @@ Source of the office names: `https://api.fdic.gov/banks/docs/location_properties
 | `SERVTYPE` (read; 11 and 12 count) | `Open_Full_Service_Office` filter (Requirement 4); every office returned is treated as open (assumption, decision A) |
 | `STNAME` (read; the locations filter examples of `swagger.yaml` use it) | the Nevada-only request `fetch-offices.mjs` makes (Requirement 11.2), and the reader check that every row returned has the Nevada state value; not carried into `Office` |
 
-| Gazetteer column (real name TBD; the file is pipe-delimited, per the Census page) | Used for |
+| Gazetteer column (read from the saved file's header line; the file is pipe-delimited) | Used for |
 |---|---|
-| postcode area code | `Postcode`, compared as 5-digit text (Requirement 2.6) |
-| latitude, longitude centroid | `Centre` |
+| `GEOID` | `Postcode`, compared as 5-digit text (Requirement 2.6) |
+| `INTPTLAT`, `INTPTLONG` | `Centre` |
 
 The Gazetteer_Copy is the 2026 edition of the ZCTA file (based on 2020 Census blocks, per the Census page) if that is the file Daniel downloads. The research's `docs/research/postcodes-nevada.json` came from the 2010 gazetteer, so centres, and therefore the Postcode_Report's counts, may differ from the research's.
 
@@ -572,7 +570,7 @@ These are left open on purpose; the requirements are silent on each, and this de
 Decisions A to F are applied above and are no longer open.
 
 1. **Status codes other than 200 and 400 are not documented for `/locations`** (`https://api.fdic.gov/banks/docs/swagger.yaml`, section `/locations`). The script's stop on any status other than 200 is a design rule, not a fact read.
-2. **The Census gazetteer's file address, file name, header presence and column names** for the 2026 edition: placeholders only (`ADDRESS_TBD_FROM_CENSUS_PAGE`, `COLUMN_NAME_TBD_*`). The address is taken from the file's link on the Census page after Daniel allows opening that page again; the column names are taken from the header line of the saved file after Daniel's first download (see "Order of work"). The delimiter is a pipe, as the Census page states for the files (the column header line is unread). The research's `postcodes-nevada.json` used `INTPTLAT`/`INTPTLONG` from the **2010** gazetteer, a different edition from the 2026 file; those names are not assumed to match.
+2. **The Census gazetteer's file address, file name, header presence and column names** for the 2026 edition are now known and no longer open. The address is `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip`, set in `scripts/fetch-gazetteer.mjs` by task 7. The saved file has a header row, is pipe-delimited, and names the columns `GEOID`, `INTPTLAT` and `INTPTLONG`, taken from its header line.
 3. **Gazetteer edition and the Postcode_Report's counts.** Centres come from the Gazetteer_Copy only (Requirement 2.3), so the Report_Counts may differ from the research's, which used the 2010 gazetteer.
 4. **Whether `run.mjs` loads `ts-specifier-hook.mjs` via a bare import or via the dynamic-import pattern** `scripts/accept.mjs` uses — functionally equivalent since the two runners are separate Node processes under the `&&` chain; left as a task-time implementation choice.
 5. **The precise output format of the Answer when a later screen/CLI renders it** (plain text, JSON, etc.) is out of scope for this spec, which only defines the `Answer` data shape; Requirement 16's own report prints only counts and dates, not a rendered Answer.
