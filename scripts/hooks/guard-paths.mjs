@@ -15,6 +15,7 @@ const GUARDED_FOLDERS = [
   'data/timetables',
   'data/accounts',
   'tests/acceptance/account-join',
+  'tests/acceptance/postcode-answer',
 ];
 const GUARDED_FILES = [
   'docs/kiro/hook-log.jsonl',
