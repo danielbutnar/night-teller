@@ -1,6 +1,7 @@
 ---
 name: reviewer
 description: Reviews finished code against its spec and the project's steering. Use after a spec's tasks are done, or when asked to review a file. Read-only for source; writes its review to docs/kiro/reviews/.
+model: gpt-5.6-terra
 tools: ["read", "write"]
 includeMcpJson: false
 includePowers: false

@@ -210,7 +210,7 @@ Task 10.2 needs one choice the design leaves open: how the runner hands rows and
   - Ask Daniel if any test fails. Report the failing input; do not edit a test to make it pass.
   - _Requirements: 9.11, 10.8_
 
-- [-] 13. Run `npm run accept` and record the result
+- [x] 13. Run `npm run accept` and record the result
   - Run `npm run accept`.
   - If it prints `keys file missing`, report that and change nothing. Do not create, copy or fake a keys file. Do not read it. Daniel adds it.
   - If it runs, report only what `accept-result.json` holds: pass or fail, the four counts, the unchecked row numbers, and each failing row as named there. Do not open `keys.csv` to explain a failure.
