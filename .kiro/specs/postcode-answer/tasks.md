@@ -305,7 +305,7 @@ Choices the design leaves open, made here:
     - Run `git status` only (no `git diff`, `git log` or `git show`). Report whether `tests/acceptance/account-join/`, `scripts/accept.mjs`, `src/accept/key-checker.ts`, `accept-result.json`, `docs/research/` and `tests/acceptance/postcode-answer/` show any change from this spec's work. Change nothing.
     - _Requirements: 16.1, 16.8_
 
-- [ ] 21. Run `npm run accept` and record the result
+- [x] 21. Run `npm run accept` and record the result
   - Run `npm run accept`.
   - If it prints `keys file missing`, report that and change nothing. Do not create, copy or fake a keys file. Do not read it.
   - If it runs, report only what it prints: the account-join result as `accept-result.json` holds it, and the Postcode_Report's two Report_Counts, the Source_Dates, the number of Test_Postcodes not in the gazetteer, and any defect line. Do not open `keys.csv` to explain anything. Do not copy a research figure beside the counts.
