@@ -381,6 +381,11 @@
         "executionId": "1fe1f0aa-04af-442f-8cdf-7e2021ab1105",
         "chatSessionId": "sess_e9497857-c90b-4001-b4cd-89cbb49de0ca",
         "timestamp": 1796227939439
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796228735711
       }
     ],
     "13.2 Implement `computeAnswer(postcodeText, reach, gazetteer, joinResults, offices, rows, sourceDates, leftOut)`": [
@@ -388,6 +393,11 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222135331
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796228739043
       }
     ],
     "14.1 Write `tests/answer-reach.property.test.ts`": [
@@ -395,6 +405,16 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222135845
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796228803673
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229021506
       }
     ],
     "14.2 Write `tests/answer-bounds.property.test.ts`": [
@@ -402,6 +422,16 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222136365
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796228804561
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229022272
       }
     ],
     "14.3 Write `tests/answer-order.property.test.ts`": [
@@ -409,6 +439,16 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222136893
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796228805403
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229022883
       }
     ],
     "14.4 Write `tests/answer-confluence.property.test.ts`": [
@@ -416,6 +456,16 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222137444
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796228806060
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229023656
       }
     ],
     "14.5 Write `tests/answer-idempotent.property.test.ts`": [
@@ -423,6 +473,16 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222137988
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796228806907
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229024715
       }
     ],
     "14.6 Write `tests/answer-offices.property.test.ts`": [
@@ -430,6 +490,16 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222138606
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229025552
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229327227
       }
     ],
     "14.7 Write `tests/answer-tied-rows.property.test.ts`": [
@@ -437,6 +507,16 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222139160
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229026707
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229328277
       }
     ],
     "14.8 Write `tests/answer-outcomes.property.test.ts`": [
@@ -444,6 +524,16 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222139801
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229027352
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229328944
       }
     ],
     "14.9 Write `tests/answer-no-keys.property.test.ts`": [
@@ -451,6 +541,16 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222140765
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229028557
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229329605
       }
     ],
     "14.10 Write `tests/answer-nearest.property.test.ts`": [
@@ -458,6 +558,26 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222141539
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229029521
+      },
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229330421
+      },
+      {
+        "executionId": "831ef5d4-f42f-4eba-b86b-5de68be7abb2",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229603103
+      },
+      {
+        "executionId": "831ef5d4-f42f-4eba-b86b-5de68be7abb2",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229755248
       }
     ],
     "15.1 Write `tests/answer-wording.test.ts`": [
@@ -631,6 +751,13 @@
         "executionId": "1fe1f0aa-04af-442f-8cdf-7e2021ab1105",
         "chatSessionId": "sess_e9497857-c90b-4001-b4cd-89cbb49de0ca",
         "timestamp": 1796228435774
+      }
+    ],
+    "14. Property tests of `computeAnswer`": [
+      {
+        "executionId": "a125826a-a154-4214-8a9b-61437a4fc5e3",
+        "chatSessionId": "sess_4746a24c-ea93-4fb6-8c56-93e4c39a990b",
+        "timestamp": 1796229331009
       }
     ]
   }

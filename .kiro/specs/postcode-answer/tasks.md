@@ -169,7 +169,7 @@ Choices the design leaves open, made here:
     - _Requirements: 1.5, 1.6, 2.5, 2.8_
 
 - [x] 13. Compute the answer (`src/answer/answer.ts`, rest)
-  - [-] 13.1 Write example tests in `tests/answer.test.ts`, and the shared generators in `tests/answer-generators.ts`
+  - [x] 13.1 Write example tests in `tests/answer.test.ts`, and the shared generators in `tests/answer-generators.ts`
     - Made-up institutions, rows, offices and gazetteer values only.
     - Test "a postcode not in the gazetteer: `postcode-not-in-gazetteer`, statement with the gazetteer date, all three source dates and the left-out counts": Requirements 2.2, 2.3, 2.4, 8.6, 8.7.
     - Test "the centre comes from the gazetteer only; a neighbouring postcode is never used": 2.3, 2.4.
@@ -185,39 +185,39 @@ Choices the design leaves open, made here:
     - Test "the Distance is shown as the Bank_Distance in kilometres, with no 'walking' or 'door to door' text": 9.2.
     - Test "no file is written and no network function is called while the answer is computed": 10.1, 10.9, 10.11.
     - _Requirements: 1.4, 2.2, 2.3, 2.4, 3.5, 4.1, 4.2, 4.9, 5.1, 5.2, 5.4, 5.5, 5.7, 5.8, 6.2, 6.6, 6.7, 7.1, 7.6, 8.4, 8.6, 8.7, 9.2, 9.3, 10.1, 10.9, 10.11_
-  - [ ] 13.2 Implement `computeAnswer(postcodeText, reach, gazetteer, joinResults, offices, rows, sourceDates, leftOut)`
+  - [x] 13.2 Implement `computeAnswer(postcodeText, reach, gazetteer, joinResults, offices, rows, sourceDates, leftOut)`
     - Pure: every input is an already-read value, no file path, no keys parameter. Steps as the design lists them. No bank fact in the code. Wording as the design approves it.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 3.1, 3.5, 4.1, 4.2, 4.4, 5.1, 5.2, 5.3, 5.4, 5.5, 5.7, 6.1, 6.2, 6.3, 6.6, 7.1, 7.2, 7.3, 7.4, 7.6, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 9.1, 9.2, 9.3, 9.4, 9.6, 10.1, 10.2, 10.3, 10.9_
 
-- [ ] 14. Property tests of `computeAnswer`
-  - [ ] 14.1 Write `tests/answer-reach.property.test.ts`
+- [x] 14. Property tests of `computeAnswer`
+  - [x] 14.1 Write `tests/answer-reach.property.test.ts`
     - **Property 1: Widening the reach never removes an account.** At least 1,000 cases. Validates 1.8.
     - _Requirements: 1.8_
-  - [ ] 14.2 Write `tests/answer-bounds.property.test.ts`
+  - [x] 14.2 Write `tests/answer-bounds.property.test.ts`
     - **Property 2: The cap of five and the distinct-institution rule always hold.** At least 1,000 cases. Validates 1.1, 1.2, 1.7.
     - _Requirements: 1.1, 1.2, 1.7_
-  - [ ] 14.3 Write `tests/answer-order.property.test.ts`
+  - [x] 14.3 Write `tests/answer-order.property.test.ts`
     - **Property 3: Listed order follows Bank_Distance, then CERT.** At least 1,000 cases. Validates 1.3, 6.1, 6.2.
     - _Requirements: 1.3, 6.1, 6.2_
-  - [ ] 14.4 Write `tests/answer-confluence.property.test.ts`
+  - [x] 14.4 Write `tests/answer-confluence.property.test.ts`
     - **Property 4: The order of the rows, the register's institutions and the offices never changes the answer.** At least 1,000 cases. Validates 5.5, 6.4, 6.6.
     - _Requirements: 5.5, 6.4, 6.6_
-  - [ ] 14.5 Write `tests/answer-idempotent.property.test.ts`
+  - [x] 14.5 Write `tests/answer-idempotent.property.test.ts`
     - **Property 5: Computing the answer twice from the same inputs gives the same answer.** At least 100 cases. Validates 6.5.
     - _Requirements: 6.5_
-  - [ ] 14.6 Write `tests/answer-offices.property.test.ts`
+  - [x] 14.6 Write `tests/answer-offices.property.test.ts`
     - **Property 7: Only open full-service offices count.** At least 100 cases. Adding or removing offices that are not open full service changes no Bank_Distance, Nearest_Office or answer. Validates 4.1, 4.2, 4.8.
     - _Requirements: 4.1, 4.2, 4.8_
-  - [ ] 14.7 Write `tests/answer-tied-rows.property.test.ts`
+  - [x] 14.7 Write `tests/answer-tied-rows.property.test.ts`
     - **Property 9: Every Listed_Account is a Tied_Row of the table, and the lowest-numbered one of its institution.** At least 100 cases. Uses the real `joinAccounts` on generated data; it does not re-implement the Join. Validates 5.1, 5.2, 5.3, 5.4, 5.6.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.6_
-  - [ ] 14.8 Write `tests/answer-outcomes.property.test.ts`
+  - [x] 14.8 Write `tests/answer-outcomes.property.test.ts`
     - **Property 10: The answer is exactly one of a list, none nearby, or not in the gazetteer.** At least 100 cases. Validates 7.5.
     - _Requirements: 7.5_
-  - [ ] 14.9 Write `tests/answer-no-keys.property.test.ts`
+  - [x] 14.9 Write `tests/answer-no-keys.property.test.ts`
     - **Property 11: The answer does not depend on any keys file.** At least 100 cases. Runs the computation in three scenarios (a made-up keys file in a temporary folder, none, wrong keys) and asserts only that the three answers equal each other. The signature of `computeAnswer` has no keys-shaped parameter. Opens no real keys file. Validates 10.3.
     - _Requirements: 10.3_
-  - [ ] 14.10 Write `tests/answer-nearest.property.test.ts`
+  - [x] 14.10 Write `tests/answer-nearest.property.test.ts`
     - **Property 13: The list is the nearest within the Reach.** At least 100 cases. Every Listed_Account is within the Reach, and every unlisted in-reach Candidate_Account ranks after every listed one. Validates 1.4, 3.5.
     - _Requirements: 1.4, 3.5_
 
