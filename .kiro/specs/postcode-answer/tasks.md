@@ -297,11 +297,11 @@ Choices the design leaves open, made here:
   - Test "`computeAnswer` over the real saved copies and the real tables completes and returns one of the three answer kinds for a handful of Nevada postcodes": design "Integration test", Requirement 7.5. The postcodes are read at run time from `docs/research/postcodes-nevada.json` (read only, never written). The test asserts no count against a number written anywhere, writes no file and opens no network connection or keys file.
   - _Requirements: 7.5, 10.1, 10.2, 10.3_
 
-- [ ] 20. Checkpoint - Ensure all tests pass
-  - [ ] 20.1 Run `npm run check` and `npm test`
+- [x] 20. Checkpoint - Ensure all tests pass
+  - [x] 20.1 Run `npm run check` and `npm test`
     - Claim a pass only after seeing both pass in this session. Report any failing test and its input; do not weaken, skip or edit a test to make it pass. Ask Daniel if a test fails.
     - _Requirements: 10.10, 16.10_
-  - [ ] 20.2 Check the locked files with `git status`
+  - [x] 20.2 Check the locked files with `git status`
     - Run `git status` only (no `git diff`, `git log` or `git show`). Report whether `tests/acceptance/account-join/`, `scripts/accept.mjs`, `src/accept/key-checker.ts`, `accept-result.json`, `docs/research/` and `tests/acceptance/postcode-answer/` show any change from this spec's work. Change nothing.
     - _Requirements: 16.1, 16.8_
 
