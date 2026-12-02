@@ -227,3 +227,4 @@
 {"time":"2026-12-02T19:28:59.194Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-12-02T19:32:03.759Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-12-02T19:36:24.170Z","hook":"Tests after task","task":"21","passed":true,"testsPassed":762,"testsFailed":0}
+{"time":"2026-12-02T19:51:29.904Z","hook":"Guard the keys","path":"unread","result":"refused"}
