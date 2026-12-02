@@ -26,5 +26,9 @@ The tool joins four sources together:
 - **ZIP code gazetteer:** Geographic reference data for US ZIP codes.
 - **City bus timetable:** Local bus schedule data for one city.
 
+## Tests
+
+The tests run with `npm test`, and the acceptance tests run with `npm run accept`.
+
 
 Research and preparation before the build were done with Claude (Anthropic); the research notes are in `docs/research/`. Kiro wrote all the code.
