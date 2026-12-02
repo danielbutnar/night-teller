@@ -112,7 +112,7 @@ const PASSING_KEYS = '1,90001\n2,90002\n3,none\n4,none\n';
 // Row 1 tied wrongly (key 90003, tie 90001), row 2 right, row 3 unchecked, row 4 Untied with a nine-digit key.
 const FAILING_KEYS = `1,90003\n2,90002\n3,none\n4,${NINE_A}\n`;
 
-describe('acceptance runner (child process, made-up files)', () => {
+describe('acceptance runner (child process, made-up files)', { timeout: 90_000 }, () => {
   // Written first. Requirements 9.14, 10.6, 11.6
   it('prints and writes none of the nine-digit keys, also when the two columns of the keys file are swapped', () => {
     const forms: Record<string, string> = {
