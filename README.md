@@ -26,6 +26,10 @@ The tool joins four sources together:
 - **ZIP code gazetteer:** Geographic reference data for US ZIP codes.
 - **City bus timetable:** Local bus schedule data for one city.
 
+## Tests
+
+The tests run with `npm test`, and the acceptance tests run with `npm run accept`.
+
 ## Sources and credits
 
 - Postcode areas: U.S. Census Bureau, U.S. Gazetteer Files; for Nevada also the Census Bureau's 2010 relationship file of postcode areas to counties.
