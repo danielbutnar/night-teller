@@ -10,7 +10,7 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 
 **The answer reads only saved copies.** The answer and its tests read only these files: the Register and its note (`data/cache/fdic-institutions.json` and `data/cache/fdic-institutions.note.json`), the Offices_Copy and its note, the Gazetteer_Copy and its note, all under `data/cache/`, and the Accounts_Table and the Trade_Names_Table through the existing code of the join in `src/`. Only the two fetch scripts of this spec ask the network, and only Daniel runs them.
 
-**Field names are not stated here.** The register's field for an office's institution number, an office's position, an office's address and the mark of an open full-service office, and the Census file's column names, are taken from the documentation of each source at the design step. Daniel has allowed these pages to be opened at the design step, these addresses only: `https://api.fdic.gov/banks/docs/` with the field definitions that it links on `api.fdic.gov`, and the Census pages that Requirement 12 names. The agent asks Daniel before opening each one. Requirements 11 and 12 say "the field the register documents for" and name no field and no code.
+**Field names of the offices are stated in Requirements 11.3 and 13.1, as `location_properties.yaml` names them; the Census file's column names are not stated here.** The Census file's column names are taken from the header line of the saved file after Daniel's first download. Daniel has allowed these pages to be opened at the design step, these addresses only: `https://api.fdic.gov/banks/docs/` with the field definitions that it links on `api.fdic.gov`, and the Census pages that Requirement 12 names. The agent asks Daniel before opening each one. Requirement 12 names no column and no code.
 
 **Test set, measure and pass line of the postcode report.** The test set is the thirty Nevada test postcodes of `docs/research/postcodes-nevada.json`, with a reach of 10 kilometres. The measure is two counts computed by the System: the postcodes with at least one account in reach, and the pairs of postcode and account. There is no pass line. The report is printed and never gates the run (Requirements 14 and 15).
 
@@ -26,13 +26,13 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 - **Tied_Row**: a row of the Accounts_Table that the Join has tied to one Institution.
 - **Office**: one record of the Offices_Copy.
 - **Offices_Copy**: the saved copy of the offices of banks in Nevada, `data/cache/fdic-offices.json`, with its note `data/cache/fdic-offices.note.json` beside it.
-- **Open_Full_Service_Office**: an Office that the register marks, by the field it documents for that purpose, as open and as a full-service office.
-- **Gazetteer_Copy**: the saved copy of the Census's national file of postcode areas, as the Census gives it, `data/cache/census-gazetteer.txt`, with its note `data/cache/census-gazetteer.note.json` beside it.
+- **Open_Full_Service_Office**: an Office that the register's locations service returned and whose SERVTYPE is 11 (Full Service - Brick and Mortar) or 12 (Full Service - Retail). ASSUMPTION: the System treats every Office that the locations service returns as open; no field that `location_properties.yaml` or `swagger.yaml` documents marks an office as open or closed.
+- **Gazetteer_Copy**: the saved copy of the Census's national file of postcode areas, as the one text file of the Census's zip gives it, `data/cache/census-gazetteer.txt`, with its note `data/cache/census-gazetteer.note.json` beside it.
 - **Postcode**: a five-digit postcode area as the Gazetteer_Copy lists it.
 - **Centre**: the position the Gazetteer_Copy gives for a Postcode.
 - **Reach**: the distance in kilometres that the user chooses. A Reach is a finite number greater than zero.
 - **Distance**: the straight-line distance on the earth's surface between a Postcode's Centre and an Office's position, in kilometres, with no factor applied.
-- **Office_Number**: the office's own number in the register, in the field that the register documents for it. The design step takes the field name from the documentation.
+- **Office_Number**: the office's own number in the register: the field UNINUM, as `location_properties.yaml` names it, read as a whole number.
 - **Nearest_Office**: for one Institution and one Postcode, the Open_Full_Service_Office of that Institution with the smallest Distance among the Open_Full_Service_Offices of that Institution. WHERE two or more such Offices are at the same Distance, the Nearest_Office is the one with the smaller Office_Number.
 - **Bank_Distance**: for one Institution and one Postcode, the Distance of the Nearest_Office of that Institution.
 - **Candidate_Account**: the Tied_Row with the lowest value in the column `row` among the Tied_Rows tied to one Institution.
@@ -110,16 +110,17 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 
 #### Acceptance Criteria
 
-1. THE System SHALL count an Office toward a Bank_Distance only WHEN the Office is an Open_Full_Service_Office.
+1. THE System SHALL count an Office toward a Bank_Distance only WHEN the Office is an Open_Full_Service_Office, that is, WHEN the register's locations service returned the Office, which the System treats as open (an assumption, not a field read), and the Office's SERVTYPE is 11 or 12.
 2. WHEN an Office is not an Open_Full_Service_Office, THE System SHALL NOT count the Office toward any Bank_Distance, and SHALL NOT list any account because of the Office.
-3. THE System SHALL take the mark of an open full-service office from the field that the register documents for that purpose.
+3. THE System SHALL take the service type of an Office from the field SERVTYPE, which `location_properties.yaml` documents, and SHALL count the codes 11 and 12 only.
 4. THE System SHALL attach an Office to an Institution by the CERT that the Offices_Copy holds for the Office, and by no name.
 5. IF an Office carries no position, THEN THE System SHALL leave the Office out of every Bank_Distance and SHALL count the Office in the Left_Out_Count of the Answer.
-6. IF an Office carries no CERT, THEN THE System SHALL leave the Office out of every Bank_Distance and SHALL count the Office in the Left_Out_Count of the Answer.
-7. IF an Office carries no Office_Number, THEN THE System SHALL leave the Office out of every Bank_Distance and SHALL count the Office in the Left_Out_Count of the Answer.
+6. IF an Office carries no CERT, or a CERT that is not a whole number, THEN THE System SHALL leave the Office out of every Bank_Distance and SHALL count the Office in the Left_Out_Count of the Answer.
+7. IF an Office carries no Office_Number, or an Office_Number that is not a whole number, THEN THE System SHALL leave the Office out of every Bank_Distance and SHALL count the Office in the Left_Out_Count of the Answer.
 8. FOR ALL Offices that are not Open_Full_Service_Offices, THE System SHALL give the same Answer with the Office in the Offices_Copy as without it (invariant property).
-9. THE test suite SHALL test criteria 1 to 7 and 10 on a made-up Offices_Copy, and these tests SHALL run in `npm test` without a network call.
-10. IF an Office lacks more than one of the position, the CERT and the Office_Number, THEN THE System SHALL count the Office once in the Left_Out_Count of the Answer, whatever the number of those fields that the Office lacks.
+9. THE test suite SHALL test criteria 1 to 7, 10 and 11 on a made-up Offices_Copy, and these tests SHALL run in `npm test` without a network call.
+10. IF an Office lacks more than one of the position, the CERT, the Office_Number and the SERVTYPE value, THEN THE System SHALL count the Office once in the Left_Out_Count of the Answer, whatever the number of those fields that the Office lacks.
+11. IF an Office carries no SERVTYPE value, THEN THE System SHALL leave the Office out of every Bank_Distance and SHALL count the Office in the Left_Out_Count of the Answer; an Office whose SERVTYPE holds a code other than 11 or 12 SHALL be kept and SHALL NOT count toward any Bank_Distance (criterion 2).
 
 ### Requirement 5: List only accounts of the table that the join tied
 
@@ -195,7 +196,7 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 
 1. THE System SHALL NOT use the words "free", "no fee", "no minimum", "certified", "guaranteed", "every account" or "all banks" in any sentence that the System itself writes for an Answer.
 2. THE System SHALL include in the Answer the Distance of a Listed_Account as the Bank_Distance that it computed, in kilometres, and SHALL NOT describe the Distance as a walking or travel distance, or as door to door.
-3. THE System SHALL include in the Answer for a Listed_Account no branch fact other than the address and position of its Nearest_Office as the Offices_Copy holds them, and the Bank_Distance.
+3. THE System SHALL include in the Answer for a Listed_Account no branch fact other than the address (ADDRESS, CITY and ZIP) and position of its Nearest_Office as the Offices_Copy holds them, and the Bank_Distance.
 4. THE System SHALL NOT hold in its source files the name of any bank, and SHALL NOT hold any fact about any one bank.
 5. THE name test of `account-join`, Requirement 7, SHALL cover the source files of this spec.
 6. THE System SHALL carry the cells that it copies from the Accounts_Table, such as `bank_name_on_page` and `account_name`, as the bank's own words and not as text that the System produces, and SHALL NOT change, filter or refuse any such cell because of criterion 1.
@@ -232,7 +233,7 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 
 1. THE Fetch_Offices SHALL be run by the command `npm run fetch:offices`.
 2. THE Fetch_Offices SHALL ask the register's service for the offices of banks in Nevada only.
-3. THE Fetch_Offices SHALL ask for these fields only: the institution's CERT, the office's own number, the office's position, the office's address, and the field that the register documents as marking an open full-service office.
+3. THE Fetch_Offices SHALL ask for these fields only, as `location_properties.yaml` names them: CERT, UNINUM, LATITUDE, LONGITUDE, ADDRESS, CITY, ZIP, SERVTYPE, and STNAME, which the state filter and the check of the state use.
 4. THE Fetch_Offices SHALL take every field name and every code from the register's documentation, and SHALL NOT take a name or a code from memory.
 5. THE Fetch_Offices SHALL use no key.
 6. THE Fetch_Offices SHALL have no more than one request in flight at a time.
@@ -256,20 +257,21 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 #### Acceptance Criteria
 
 1. THE Fetch_Gazetteer SHALL be run by the command `npm run fetch:gazetteer`.
-2. THE Fetch_Gazetteer SHALL save the Census's national file of postcode areas as the Census gives it, with no column added, removed or reordered.
+2. THE Fetch_Gazetteer SHALL download the Census's zip of the national file of postcode areas, SHALL take out the one text file of the zip unchanged, with no column added, removed or reordered, and SHALL save that text file.
 3. THE Fetch_Gazetteer SHALL take the address of the file from the Census's own pages, and SHALL NOT take an address from memory.
 4. THE Fetch_Gazetteer SHALL use no key.
 5. THE Fetch_Gazetteer SHALL have no more than one request in flight at a time.
 6. IF the Census refuses a request or answers with an error, THEN THE Fetch_Gazetteer SHALL stop, SHALL say that it stopped and why, and SHALL ask nothing else.
-7. WHEN the Fetch_Gazetteer has received the whole file, THE Fetch_Gazetteer SHALL save it to `data/cache/census-gazetteer.txt` and SHALL write beside it the note `data/cache/census-gazetteer.note.json`, which holds the address asked, the date and time of the request, and the number of rows received.
+7. WHEN the Fetch_Gazetteer has received the whole file, THE Fetch_Gazetteer SHALL save it to `data/cache/census-gazetteer.txt` and SHALL write beside it the note `data/cache/census-gazetteer.note.json`, which holds the address asked, the zip's address, the name of the file inside the zip, the date and time of the request, and the number of rows received.
 8. IF a column that the System reads is empty in every row of the file, THEN THE reader of the Gazetteer_Copy SHALL fail and SHALL name the column.
 9. THE Fetch_Gazetteer SHALL NOT save a file when the download has stopped or failed before the whole file was received.
 10. THE Fetch_Gazetteer SHALL NOT be run by the agent, by a hook, by `npm test`, or by `npm run accept`.
-11. THE test suite SHALL test criteria 2 and 5 to 9 on a made-up answer, with a made-up fetch function, and these tests SHALL run in `npm test` without a network call.
+11. THE test suite SHALL test criteria 2, 5 to 9, 15 and 16 on made-up zips that the tests build in memory, with a made-up fetch function, and these tests SHALL run in `npm test` without a network call and SHALL write no file under `data/cache/`.
 12. THE Fetch_Gazetteer SHALL take the path of the file that it saves and the path of its note as parameters that a test passes in, with the paths of criterion 7 as the paths when none is passed, and every test of the Fetch_Gazetteer SHALL save to a temporary path that the test passes in and SHALL NOT save under `data/cache/`.
 13. THE first download SHALL be run by Daniel, and the saved copy and its note SHALL be committed by Daniel.
-14. THE Fetch_Gazetteer SHALL NOT be written until Daniel has allowed the agent, at the design step and for these addresses only, to open `https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html`, the pages it links on `census.gov` and the file it names under `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/`, and no other address SHALL be opened for it, and the agent SHALL ask Daniel before opening each one.
-15. IF the Census gives the national file of postcode areas only inside a zip, THEN THE Fetch_Gazetteer SHALL NOT be written before Daniel has been told so, and no package SHALL be added or installed without Daniel's yes.
+14. THE address of the ZIP Code Tabulation Areas file SHALL be taken from its link on `https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html`, and the Fetch_Gazetteer SHALL NOT be written until Daniel has allowed the agent to open that page again and the agent has asked him before opening it; no other address than that page, the pages it links on `census.gov` and the file it names under `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/` SHALL be opened for it.
+15. THE Fetch_Gazetteer SHALL read the zip with Node's own `zlib` module and no package, and no package SHALL be added or installed for it.
+16. IF the zip holds more than one file, or a file with a compression method other than deflate or stored, or an encrypted file, or a ZIP64 record, THEN THE Fetch_Gazetteer SHALL fail, SHALL say which of these it found, and SHALL save no file.
 
 ### Requirement 13: Read the offices and the gazetteer
 
@@ -279,7 +281,7 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 
 #### Acceptance Criteria
 
-1. THE reader of the Offices_Copy SHALL read the CERT, the Office_Number, the position, the address and the open full-service mark of each Office, by the field names that the Offices_Copy holds.
+1. THE reader of the Offices_Copy SHALL read the CERT, the Office_Number (UNINUM), the position (LATITUDE and LONGITUDE), the address (ADDRESS, CITY and ZIP together) and the SERVTYPE of each Office, by the field names that the Offices_Copy holds, as `location_properties.yaml` names them.
 2. IF a field that the reader of the Offices_Copy asks for is empty or null in every record, THEN THE reader SHALL fail and SHALL name the field.
 3. THE reader of the Gazetteer_Copy SHALL read the Postcode and the Centre of each row by the column names that the Gazetteer_Copy holds.
 4. IF the Gazetteer_Copy holds a row with a Postcode that is not five digits, THEN THE reader of the Gazetteer_Copy SHALL leave the row out and SHALL count it in its result, which the Answer includes in the Left_Out_Count.
@@ -288,6 +290,7 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 7. THE test suite SHALL test criteria 2, 4, 5 and 9 on made-up files, and these tests SHALL run in `npm test`.
 8. WHEN the Gazetteer_Copy holds 40,000 rows and the Offices_Copy holds 5,000 Offices, both already read, THE System SHALL compute an Answer in less than one second, and the test suite SHALL test this on made-up copies of that size.
 9. IF the Offices_Copy holds an Office_Number that stands on two or more records, THEN THE reader of the Offices_Copy SHALL fail and SHALL name the Office_Number.
+10. THE reader of the Gazetteer_Copy SHALL NOT be written before Daniel has run the first download of the Fetch_Gazetteer and the column names have been taken from the header line of the saved file, and no column name SHALL be taken from memory.
 
 ### Requirement 14: Report the postcode counts in the acceptance run
 

@@ -15,7 +15,7 @@ Everything new is reference data and glue; no bank's name or fact appears in sou
 
 ### Facts to read before the code is written
 
-**The FDIC locations service's field names, paging, status codes and state filter have now been read. The open/closed mark of an office, and the file address, name, header and column names of the Census gazetteer file, have not been read, and are not assumed anywhere below.** Every signature and parser below uses a clearly marked placeholder (`OPEN_MARK_TBD`, `COLUMN_NAME_TBD_*`, `ADDRESS_TBD_FROM_CENSUS_PAGE`) for what is still unknown, until Daniel allows the agent to read specific pages and these are replaced with the real names, at the start of the tasks phase, before any such code is written.
+**The FDIC locations service's field names, paging, status codes and state filter have been read, and Daniel has decided the open points about them (decisions A to F below). The file address and the column names of the Census gazetteer file have not been read, and are not assumed anywhere below.** Every signature and parser below uses a clearly marked placeholder (`COLUMN_NAME_TBD_*`, `ADDRESS_TBD_FROM_CENSUS_PAGE`) for what is still unknown. The address is taken from the file's link on the Census page after Daniel allows opening that page again. The column names are taken from the header line of the saved file after Daniel's first download, never from memory (see "Order of work").
 
 #### Offices: facts READ
 
@@ -26,18 +26,20 @@ Source of every name in this list: the page `https://api.fdic.gov/banks/docs/loc
 | `CERT` | string | "FDIC Certificate #": unique number assigned by the FDIC to identify institutions | The institution's register number |
 | `LATITUDE` | number | "The latitude of the physical address." | The office's position |
 | `LONGITUDE` | number | "The longitude of the physical address." | The office's position |
-| `ADDRESS` | string | "Street Address": the street address in which an institution or branch office is physically located | The address shown beside a Nearest_Office |
-| `CITY` | string | (named in the file; not used by this design) | none |
-| `ZIP` | string | first three, four or five digits of the postal code (not used by this design) | none |
-| `STALP` | string | "The state abbreviation of the location of the institution's main office"; its source mapping for branches is `LOCN_ST_ABBV_NME` | Not the proposed state filter (`STALP` is absent from the locations filter examples of `swagger.yaml`; see Open points) |
-| `STNAME` | string | "State in which the branch is physically located" | The state filter field, proposed (see Open points) |
-| `SERVTYPE` | number | "Service Type Code" (codes below) | Full-service test (which codes count is open) |
+| `ADDRESS` | string | "Street Address": the street address in which an institution or branch office is physically located | Part of the address shown beside a Nearest_Office (decision E) |
+| `CITY` | string | (named in the file) | Part of the address shown beside a Nearest_Office (decision E) |
+| `ZIP` | string | first three, four or five digits of the postal code | Part of the address shown beside a Nearest_Office (decision E) |
+| `STALP` | string | "The state abbreviation of the location of the institution's main office"; its source mapping for branches is `LOCN_ST_ABBV_NME` | not used (decision D) |
+| `STNAME` | string | "State in which the branch is physically located" | The state filter field (decision D) |
+| `SERVTYPE` | number | "Service Type Code" (codes below) | Full-service test: only 11 and 12 count (decision B) |
 | `SERVTYPE_DESC` | string | the text of the `SERVTYPE` code | not used by this design |
-| `UNINUM` | string | "FDIC's unique identifier number for holding companies, banks, branches and nondeposit subsidiaries"; for a branch it maps to `ORG_UNIQ_NUM` | Candidate for `Office_Number` (choice open) |
-| `OFFNUM` | string | "An institution's branch office number used internally by FDIC"; maps to `INST_BR_OFC_NUM` | Candidate for `Office_Number` (choice open) |
+| `UNINUM` | string | "FDIC's unique identifier number for holding companies, banks, branches and nondeposit subsidiaries"; for a branch it maps to `ORG_UNIQ_NUM` | The `Office_Number` (decision C) |
+| `OFFNUM` | string | "An institution's branch office number used internally by FDIC"; maps to `INST_BR_OFC_NUM` | not used (decision C) |
 | `FI_UNINUM` | string | maps a branch back to its parent institution | not used by this design |
 
-`SERVTYPE` codes, as the page lists them: 11 Full Service - Brick and Mortar; 12 Full Service - Retail; 13 Full Service - Home Banking; 14 Full Service Mobile Office; 15 Full Service Home/Phone Banking; 16 Full Service Seasonal Office; 21 Limited Service - Administrative; 22 Limited Service - Military Facility; 23 Limited Service - Drive Thru/Detached Facility; 24 Limited Service - Loan Production; 25 Limited Service - Consumer Credit; 26 Limited Service - Contractual; 27 Limited Service - Messenger; 28 Limited Service - Retail; 29 Limited Service - Mobile/Seasonal; 30 Limited Service - Trust; 99 Limited Service - Other Office/Branch. The page's own enum for `SERVTYPE` lists 11, 12, 13, 14, 15, 16, 21 to 30; 99 appears in the description but not in the enum. The page labels codes 11 to 16 "Full Service".
+`SERVTYPE` codes, with the titles as `location_properties.yaml` writes them: 11 - Full Service - Brick and Mortar; 12 - Full Service - Retail; 13 - Full Service - Home Banking; 14 - Full Service Mobile Office; 15 - Full Service Home/Phone Banking; 16 - Full Service Seasonal Office; 21 - Limited Service - Administrative; 22 - Limited Service - Military Facility; 23 - Limited Service - Drive Thru/Detached Facility; 24 - Limited Service - Loan Production; 25 - Limited Service - Consumer Credit; 26 - Limited Service - Contractual; 27 - Limited Service - Messenger; 28 - Limited Service - Retail; 29 - Limited Service - Mobile/Seasonal; 30 - Limited Service - Trust; 99 - Limited Service - Other Office/Branch. The page's own enum for `SERVTYPE` lists 11, 12, 13, 14, 15, 16, 21 to 30; 99 appears in the description but not in the enum. The page labels codes 11 to 16 "Full Service".
+
+**Decision B: which codes count.** The System counts an office only when its `SERVTYPE` is 11 (Full Service - Brick and Mortar) or 12 (Full Service - Retail). Those two stand at a fixed address and are open all year. 13 (Full Service - Home Banking) and 15 (Full Service Home/Phone Banking) are home or phone banking, 14 (Full Service Mobile Office) is a mobile office, and 16 (Full Service Seasonal Office) is seasonal, so none of them is a place a person can count on reaching. The code constant is `COUNTED_SERVTYPES = [11, 12]`.
 
 Other facts from `https://api.fdic.gov/banks/docs/` (page read): no key is required; output is JSON or CSV, chosen by the Accept header; the filter syntax is the Elastic Search query string syntax with AND/OR (the page's examples use `NAME`, `STALP`, `STNAME`, `BKCLASS` as field names of the institution examples).
 
@@ -47,12 +49,18 @@ Source of every fact in this list: the page `https://api.fdic.gov/banks/docs/swa
 
 - **(b) Paging.** Query parameter `limit`: integer, minimum 0, maximum 10000, default 10 ("The number of records to return. Default is 10 and maximum is 10,000."). Query parameter `offset`: integer, minimum 0, default 0 ("The offset of page to return."). The response has `meta`, with `total` (integer, "Total query result count"), and `data` (an array of location). Other parameters on the page: `filters` ("The filter for the location search. All values must be entered in UPPERCASE."), `fields` ("Comma delimited list of fields to return. All values must be entered in UPPERCASE."; its example is `NAME,UNINUM,SERVTYPE,RUNDATE,CITY,STNAME,ZIP,COUNTY`), `sort_by` (default `NAME`), `sort_order` (`ASC` or `DESC`, default `ASC`), and `api_key` (optional; `https://api.fdic.gov/banks/docs/` says no key is required, and the app uses none). The file-format, download and file-name parameters are not needed.
 - **(c) Status codes.** For `/locations` the file lists `200` (Successful Operation) and `400` (bad input parameter) only. Nothing is documented for 429 or 5xx. *Design rule, not a fact read:* the script stops on any status other than 200 and says which.
-- **(d) State filter.** The filter examples the file gives for locations are `STNAME:"West Virginia"`, `STNAME:("West Virginia","Delaware")`, `STNAME:Oregon AND SERVTYPE:11` (two fields combined with `AND`), `RUNDATE:[...]` and `OFFNUM:[0 TO 10]`. So the documented state field for locations is `STNAME`, with the state's name as its value; `STALP` does not appear in the locations examples. **Conflict inside the page:** the `filters` text says values must be UPPERCASE, while the examples are in mixed case. The page does not state the value for Nevada, only the pattern. `STNAME` is proposed for the state filter, for Daniel to confirm (see Open points). The first download is run by Daniel, and a reader check follows: every row returned must carry the Nevada state value.
-- `OFFNUM` appears in a filter example ("the office number is between 0 and 10"), which supports `OFFNUM` as the Office_Number candidate. `UNINUM` appears in the `fields` example. Both remain candidates for Daniel to choose.
+- **(d) State filter (decision D).** The filter examples the file gives for locations are `STNAME:"West Virginia"`, `STNAME:("West Virginia","Delaware")`, `STNAME:Oregon AND SERVTYPE:11` (two fields combined with `AND`), `RUNDATE:[...]` and `OFFNUM:[0 TO 10]`. The state filter is `STNAME`, with the value written as those examples write a state's name, so for Nevada `STNAME:"Nevada"`. **Conflict inside the page:** the `filters` text says values must be UPPERCASE, while the examples are in mixed case. The page does not state the value for Nevada, only the pattern. The first download, which Daniel runs, checks the value: `assertStateValue` fails, naming the first row, when a row returned does not carry the Nevada state value.
+- `OFFNUM` appears in a filter example ("the office number is between 0 and 10") and `UNINUM` in the `fields` example. Decision C takes `UNINUM` as the Office_Number: `location_properties.yaml` describes it as "FDIC's unique identifier number for holding companies, banks, branches and nondeposit subsidiaries", while it describes `OFFNUM` as "An institution's branch office number used internally by FDIC", a number of an institution's own branches. The design infers that it may repeat across institutions (not stated by the file), and so does not use it.
 
-#### Offices: facts STILL MISSING
+#### Offices: ASSUMPTION about open offices (decision A)
 
-- (a) Any field or code that marks an office as open or closed. Neither `https://api.fdic.gov/banks/docs/swagger.yaml` (section `/locations`) nor `https://api.fdic.gov/banks/docs/location_properties.yaml` has such a field. (The saved register query elsewhere in the repository filtered on `ACTIVE`, but that is the institutions service and is not assumed for locations.) **Requirement 4.1's "open" mark cannot yet be implemented from the pages read.** `OPEN_MARK_TBD` stays.
+**ASSUMPTION, not a read fact: every office that the locations service returns is open.**
+
+- Read: neither `https://api.fdic.gov/banks/docs/swagger.yaml` (section `/locations`) nor `https://api.fdic.gov/banks/docs/location_properties.yaml` has a field that marks an office as open or closed.
+- Read: in `location_properties.yaml`, the field definitions map the office fields to a source whose `x-source-mapping` file name is `VINST_BR_CUR_SDC`, in the file's own text.
+- The file does not itself say that this source holds only open offices. So the assumption is the System's, and Requirement 4.1 states it.
+- Closings come from the `/history` service, in the closed-branches spec, which is a later spec. This spec reads no closing date.
+- There is no open mark in the `Office` type, in `FIELDS` or anywhere else in this design.
 
 #### Gazetteer: facts READ
 
@@ -62,13 +70,14 @@ Source of every fact in this list: the page `https://www.census.gov/geographies/
 - Its notes say: "All national files are in a compressed format." "Files are pipe-delimited text with one record per file, unless noted." "Population and housing unit counts are not included in these files."
 - Its ZIP Code Tabulation Areas section says the file contains ZIP Code tabulation areas based on 2020 Census blocks.
 
-So the national file is compressed (a zip, which Requirement 12.15 answers: Daniel must be told, and no package is installed without his yes) and the delimiter is a pipe, as the page states for the files; the column header line is unread. The Census pages were stopped here, awaiting Daniel's reply.
+So the national file is compressed (a zip) and the delimiter is a pipe, as the page states for the files; the column header line is unread. Decision F: the zip is read with Node's own `zlib` module and no package (Requirements 12.15, 12.16).
 
 #### Gazetteer: facts NOT YET READ
 
-- The file's address and its name. `ADDRESS_TBD_FROM_CENSUS_PAGE` stays.
+- The file's address and its name. `ADDRESS_TBD_FROM_CENSUS_PAGE` stays as a marked placeholder. It is taken from the file's link on the Census gazetteer page after Daniel allows the agent to open that page again.
 - Whether the file has a header row, and its column names (the page says nothing about columns): the column for a 5-digit postcode area code and the columns for its latitude/longitude centroid. `COLUMN_NAME_TBD_ZCTA`, `COLUMN_NAME_TBD_LAT` and `COLUMN_NAME_TBD_LON` stay. The research's `docs/research/postcodes-nevada.json` names these `INTPTLAT`/`INTPTLONG` for the **2010** gazetteer, a different edition from the 2026 file, so those names are not assumed.
 - The page the Census page links for the latest files, and the file under `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/`.
+- The column names are taken from the header line of the saved file after Daniel's first download, never from memory.
 
 Daniel is asked to allow each remaining address separately, because `data-sources.md` requires the agent to ask before opening each one. This design writes nothing into `docs/kiro/data-terms.md`, which is Daniel's. The table below holds, beside each address, the date the agent read it and the names taken from it.
 
@@ -82,6 +91,17 @@ Daniel is asked to allow each remaining address separately, because `data-source
 | `https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html` | 2 December 2026 | The 2026 edition offers a ZIP Code tabulation area file; national files are compressed; files are pipe-delimited; no column names on the page |
 
 The file under `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/` has not been read.
+
+### Order of work
+
+The tasks are ordered so (Requirement 13.10):
+
+1. The Fetch_Gazetteer first, with tests that build their zips in memory (no network, no file under `data/cache/`). Before it is written, Daniel allows the agent to open the Census gazetteer page again, and the address of the ZIP Code Tabulation Areas file is taken from its link there (Requirement 12.14).
+2. Daniel's first download (`npm run fetch:gazetteer`), and his commit of the saved copy and its note.
+3. The column names, taken from the header line of the saved file.
+4. Then the reader of the gazetteer and everything that depends on it: the Answer's gazetteer lookup and the Postcode_Report.
+
+The offices field names are already read, so the offices reader and the Fetch_Offices may be written before the offices download, and in any order against steps 1 to 3.
 
 ## Architecture
 
@@ -149,19 +169,21 @@ tests/
 export const OFFICES_FILE = 'data/cache/fdic-offices.json';
 export const OFFICES_NOTE_FILE = 'data/cache/fdic-offices.note.json';
 
+export const COUNTED_SERVTYPES = [11, 12];  // decision B
+
 export interface Office {
-  cert: number;                 // CERT (read; typed string in location_properties.yaml; proposal: compared as a whole number)
-  officeNumber: number;         // UNINUM or OFFNUM (both read, both typed string; choice open, see Open points)
+  cert: number;                 // CERT (read; typed string in location_properties.yaml; read as a whole number, decision C)
+  officeNumber: number;         // UNINUM (read; typed string; read as a whole number, decision C)
   lat: number;                  // LATITUDE (read)
   lon: number;                  // LONGITUDE (read)
-  address: string;              // ADDRESS (read)
-  openFullService: boolean;     // derived from SERVTYPE (read; which of codes 11 to 16 count is open)
-                                // and OPEN_MARK_TBD (not in location_properties.yaml; needs a page not yet allowed)
+  address: string;              // ADDRESS, CITY and ZIP together (read; decision E), e.g. as { street, city, zip }
+  openFullService: boolean;     // true when SERVTYPE is in COUNTED_SERVTYPES. Every office returned by the service
+                                // is treated as open (ASSUMPTION of decision A); no field is read for it.
 }
 
 export interface OfficesReadResult {
   offices: Office[];
-  leftOut: number;   // records missing position, CERT, Office_Number or the open/full-service field; each counted once (Requirements 4.10, 10.8, 10.12)
+  leftOut: number;   // records missing position, CERT, Office_Number or SERVTYPE, or with a CERT or Office_Number that is not a whole number; each counted once (Requirements 4.10, 4.11, 10.8, 10.12)
 }
 
 export interface OfficesNote {
@@ -171,9 +193,9 @@ export interface OfficesNote {
 
 export function parseOffices(json: string): OfficesReadResult;
 // Throws, naming OFFICES_FILE, when json isn't valid JSON or isn't an array of
-// objects carrying the fields above. A record missing the open/full-service field
+// objects carrying the fields above. A record missing SERVTYPE
 // is not a parse failure: it is left out and counted once in leftOut (Requirements
-// 10.8, 10.12). A record whose open/full-service field holds another code is kept
+// 4.11, 10.8, 10.12). A record whose SERVTYPE holds a code other than 11 or 12 is kept
 // with openFullService false; Requirement 4 keeps it out of every Bank_Distance in
 // src/answer/.
 // Throws, naming OFFICES_FILE, when a field this reader asks for is empty/null
@@ -186,18 +208,19 @@ export function parseOfficesNote(json: string): OfficesNote;
 // Throws, naming OFFICES_NOTE_FILE, on the same failures as parseRegisterNote.
 ```
 
-**Proposal for the Office_Number comparison (Daniel to confirm):** `CERT` and both Office_Number candidates are typed string in `location_properties.yaml`, but the tie-break of Requirement 6.6 compares numbers. The reader converts the chosen field to a whole number; a value that is not a whole number is treated as a missing Office_Number, so the record is left out and counted once, per Requirement 4.7. The same proposal applies to `CERT`.
+**Decision C, the whole-number comparison:** `CERT` and `UNINUM` are typed string in `location_properties.yaml`, but the tie-break of Requirement 6.6 compares numbers. The reader reads each as a whole number; a value that is not a whole number is treated as missing, so the record is left out and counted once (Requirements 4.6, 4.7, 10.8).
 
-A record lacking a position, a CERT, or an Office_Number is left out of `offices` and counted once in `leftOut`, whatever the number of those three fields it lacks (Requirement 4.10). A record without the open/full-service field lacks a field that its use needs, so by Requirement 10.8 (and 10.12) it is left out and counted once in the Left_Out_Count, like a record without a position; a record whose field holds another code is kept with `openFullService: false` and never counts (Requirement 4).
+A record lacking a position, a CERT, an Office_Number or a SERVTYPE value is left out of `offices` and counted once in `leftOut`, whatever the number of those fields it lacks (Requirement 4.10). A record without a SERVTYPE value lacks a field that its use needs, so by Requirement 10.8 (and 10.12) it is left out and counted once in the Left_Out_Count, like a record without a position; a record whose SERVTYPE holds a code other than 11 or 12 is kept with `openFullService: false` and never counts (Requirement 4).
 
-If the Offices_Copy holds one Office_Number on two or more records, `parseOffices` throws, names `OFFICES_FILE` and names the Office_Number, as the gazetteer reader does for a postcode listed twice (Requirement 13.9). The check runs over every record that carries an Office_Number, after the whole-number conversion above. It holds as worded for either choice of field only if the chosen field is unique across the whole Offices_Copy (see Open points, point 2).
+If the Offices_Copy holds one Office_Number on two or more records, `parseOffices` throws, names `OFFICES_FILE` and names the Office_Number, as the gazetteer reader does for a postcode listed twice (Requirement 13.9). The check runs over every record that carries an Office_Number, after the whole-number conversion above. `UNINUM` is described by the file as "FDIC's unique identifier number for holding companies, banks, branches and nondeposit subsidiaries", so a repeat is a fault.
 
 ### `read-gazetteer.ts`
 
 ```ts
 // The delimiter is a pipe, as the Census page states for its files (the column header line is
-// unread). Column names below are placeholders until Daniel allows the Census
-// pages to be read (see "Facts to read before the code is written").
+// unread). Column names below are placeholders until Daniel's first download has been run and
+// the names are taken from the header line of the saved file (see "Order of work").
+// This reader is written after that download (Requirement 13.10).
 export const GAZETTEER_FILE = 'data/cache/census-gazetteer.txt';
 export const GAZETTEER_NOTE_FILE = 'data/cache/census-gazetteer.note.json';
 
@@ -272,7 +295,7 @@ export interface ListedAccount {
   row: number;
   cert: number;
   bankDistanceKm: number;
-  nearestOffice: { officeNumber: number; address: string; lat: number; lon: number };
+  nearestOffice: { officeNumber: number; address: string; city: string; zip: string; lat: number; lon: number };
   bankNameOnPage: string;
   accountName: string;
   pageAddress: string;
@@ -327,9 +350,9 @@ Both follow `scripts/fetch-register.mjs`'s shape exactly: a pure `buildUrl`/`fet
 ```ts
 // scripts/fetch-offices.mjs — Requirement 11
 export const BASE_URL = 'https://api.fdic.gov/banks/locations';  // confirmed at the docs step
-export const FIELDS = ['CERT', 'LATITUDE', 'LONGITUDE', 'ADDRESS', 'SERVTYPE', 'STNAME', /* Office_Number: 'UNINUM' or 'OFFNUM', to be chosen by Daniel */ /* OPEN_MARK_TBD */];  // names read from location_properties.yaml; STNAME is proposed for the state filter and is also requested so the reader check can see it
+export const FIELDS = ['CERT', 'UNINUM', 'LATITUDE', 'LONGITUDE', 'ADDRESS', 'CITY', 'ZIP', 'SERVTYPE', 'STNAME'];  // names read from location_properties.yaml; STNAME is the state filter field and is also requested so the reader check can see it
 export const PAGE_LIMIT = 10000;                         // the maximum of `limit`, from swagger.yaml, section /locations
-export function buildUrl(offset, limit): string;         // `fields` (UPPERCASE, comma delimited), `limit`, `offset`, and `filters` = STNAME:<Nevada value> (Requirement 11.2); all from swagger.yaml, section /locations. The Nevada value's exact case is not on the page (see Open points); `sort_by` is set to a fixed field so paging is stable. No `api_key`.
+export function buildUrl(offset, limit): string;         // `fields` (UPPERCASE, comma delimited), `limit`, `offset`, and `filters` = STNAME:"Nevada" (Requirement 11.2; decision D); all from swagger.yaml, section /locations. The Nevada value's exact case is not on the page; Daniel's first download checks it through assertStateValue; `sort_by` is set to a fixed field so paging is stable. No `api_key`.
 export function parseAnswer(answer): { total: number; records: object[] };  // total = meta.total, records = data
 export function assertNoEmptyField(records): void;       // Requirement 11.10
 export function assertStateValue(records): void;         // reader check: every row returned carries the Nevada state value; fails, naming the first row that does not
@@ -343,10 +366,15 @@ export async function saveCopy(dir, result, now): Promise<Note>;  // Requirement
 
 ```ts
 // scripts/fetch-gazetteer.mjs — Requirement 12
-export const SOURCE_URL = 'ADDRESS_TBD_FROM_CENSUS_PAGE';  // confirmed at the docs step; Requirement 12.15 is open
-export function parseAnswer(text): { rows: string[]; total: number };  // the national file is compressed (the Census page says so); a zip-aware variant, or Daniel unpacking it himself, awaits his decision (Requirement 12.15; see Open points)
-export async function fetchAll(fetchFn): Promise<{ text, total, urls }>;
-export async function saveCopy(dir, result, now): Promise<Note>;  // Requirement 12.7, 12.9
+export const SOURCE_URL = 'ADDRESS_TBD_FROM_CENSUS_PAGE';  // marked placeholder: the address of the ZIP Code Tabulation Areas zip, taken from its link on the Census page after Daniel allows opening that page again (Requirement 12.14)
+export function unzipSingleFile(zipBytes): { name: string; bytes: Uint8Array };
+// Decision F: reads the zip with Node's own zlib (inflateRaw for deflate; stored is copied), no package
+// (Requirement 12.15). Fails plainly, saying which, and saves nothing, when the zip holds more than one
+// file, uses a method other than deflate (8) or stored (0), has an encrypted file, or holds a ZIP64
+// record (Requirement 12.16).
+export function parseAnswer(text): { rows: string[]; total: number };  // the text file taken out of the zip, unchanged
+export async function fetchAll(fetchFn): Promise<{ text, name, total, urls }>;  // downloads the zip, one request in flight
+export async function saveCopy(dir, result, now): Promise<Note>;  // Requirement 12.7, 12.9; the note holds the address asked, the zip's address, the name of the file inside, the date and time, and the number of rows
 // main(): resolves output paths from parameters (Requirement 12.12), else the real paths.
 ```
 
@@ -373,12 +401,12 @@ Source of the office names: `https://api.fdic.gov/banks/docs/location_properties
 
 | Office field | Used for |
 |---|---|
-| `CERT` (read) | grouping offices by Institution (`cert`), matched to `Institution.cert` from the Register |
-| `UNINUM` or `OFFNUM` (both read; choice open) | `Office_Number`, the Nearest_Office tie-break (Requirement 6.6) |
+| `CERT` (read) | grouping offices by Institution (`cert`), matched to `Institution.cert` from the Register; read as a whole number |
+| `UNINUM` (read) | `Office_Number`, the Nearest_Office tie-break (Requirement 6.6); read as a whole number |
 | `LATITUDE`, `LONGITUDE` (read) | Distance |
-| `ADDRESS` (read) | shown beside a Listed_Account's Nearest_Office (Requirement 9.3) |
-| `SERVTYPE` (read; which codes count is open) plus the open mark (`OPEN_MARK_TBD`, not read) | `Open_Full_Service_Office` filter (Requirement 4) |
-| `STNAME` (proposed; the locations filter examples of `swagger.yaml` use it; Daniel to confirm) | the Nevada-only request `fetch-offices.mjs` makes (Requirement 11.2), and the reader check that every row returned has the Nevada state value; not carried into `Office` |
+| `ADDRESS`, `CITY`, `ZIP` (read) | together, the address shown beside a Listed_Account's Nearest_Office (Requirement 9.3) |
+| `SERVTYPE` (read; 11 and 12 count) | `Open_Full_Service_Office` filter (Requirement 4); every office returned is treated as open (assumption, decision A) |
+| `STNAME` (read; the locations filter examples of `swagger.yaml` use it) | the Nevada-only request `fetch-offices.mjs` makes (Requirement 11.2), and the reader check that every row returned has the Nevada state value; not carried into `Office` |
 
 | Gazetteer column (real name TBD; the file is pipe-delimited, per the Census page) | Used for |
 |---|---|
@@ -493,7 +521,7 @@ Properties for the rules that must never break come first, per `spec-conventions
 | Postcode not in Gazetteer_Copy | `Answer.kind === 'postcode-not-in-gazetteer'`, no account listed | 2.2 |
 | Offices_Copy / its note missing or unreadable | The reader throws and names `data/cache/fdic-offices.json` / `.note.json`. The Postcode_Report catches it, prints which file is missing, prints no Report_Count and exits 0 (see the Postcode_Report row below) | 10.4, 10.5, 15.11 |
 | Gazetteer_Copy / its note missing or unreadable | The reader throws and names `data/cache/census-gazetteer.txt` / `.note.json`. The Postcode_Report catches it, prints which file is missing, prints no Report_Count and exits 0 | 10.6, 10.7, 15.11 |
-| Office lacking position, CERT, Office_Number or the open/full-service field | Left out of every Bank_Distance, counted once in `leftOut.offices` | 4.5–4.7, 4.10, 10.8, 10.12 |
+| Office lacking position, CERT, Office_Number or SERVTYPE, or with a CERT or Office_Number that is not a whole number | Left out of every Bank_Distance, counted once in `leftOut.offices` | 4.5–4.7, 4.10, 4.11, 10.8, 10.12 |
 | One Office_Number on two or more records of the Offices_Copy | Reader throws, names the Office_Number | 13.9 |
 | Gazetteer row with a non-5-digit postcode | Left out, counted once in `leftOut.gazetteerRows` | 13.4 |
 | Gazetteer lists one postcode twice | Reader throws, names the postcode | 13.5 |
@@ -509,11 +537,11 @@ Properties for the rules that must never break come first, per `spec-conventions
 ## Testing Strategy
 
 **Unit/example tests** (`tests/*.test.ts`):
-- `read-offices.ts`: well-formed records, a record missing position/CERT/Office_Number/open-full-service field (each alone and combined — `leftOut` still counts once), a record whose open/full-service field holds another code (kept, never counts), a field empty across every record (throws, names it), one Office_Number on two records (throws, names the number; Requirement 13.9), invalid JSON (throws, names the file).
+- `read-offices.ts`: well-formed records, a record missing position/CERT/Office_Number/SERVTYPE or with a CERT or UNINUM that is not a whole number (each alone and combined — `leftOut` still counts once), a record whose SERVTYPE holds a code other than 11 or 12, such as 13, 14, 16 or 21 (kept, never counts), a field empty across every record (throws, names it), one Office_Number on two records (throws, names the number; Requirement 13.9), invalid JSON (throws, names the file).
 - `read-gazetteer.ts`: well-formed rows, a non-5-digit postcode row (left out, counted), a duplicate postcode (throws, names it), a column empty across every row (throws, names it).
 - `great-circle.ts`: the expected distances come only from the second formula (the spherical law of cosines, written apart in the test helper), within a tolerance of one metre (0.001 km). No distance is typed into a test from memory, and none is taken from the function's own output. The coordinate pairs the test uses are at least one kilometre apart, where the law of cosines is accurate to far better than one metre in double precision.
-- `answer.ts`: one example per `computeAnswer` branch — invalid reach, invalid postcode, postcode not in gazetteer, none-nearby (no Candidate_Account in reach), a straightforward listed answer, more than five qualifying Institutions (only five listed), two Institutions equidistant (CERT tie-break), an Office with no full-service mark (never counted), a row whose Institution has no office at all.
-- `fetch-offices.mjs` / `fetch-gazetteer.mjs`: pagination/whole-file download with a made-up fetch function, a mid-download refusal (nothing saved), a field/column empty everywhere (fails, names it), output paths taken as parameters and never written under `data/cache/` by a test — parallel to `tests/fetch-register.test.ts`.
+- `answer.ts`: one example per `computeAnswer` branch — invalid reach, invalid postcode, postcode not in gazetteer, none-nearby (no Candidate_Account in reach), a straightforward listed answer, more than five qualifying Institutions (only five listed), two Institutions equidistant (CERT tie-break), an Office whose SERVTYPE is not 11 or 12 (never counted), a row whose Institution has no office at all.
+- `fetch-offices.mjs` / `fetch-gazetteer.mjs`: pagination/whole-file download with a made-up fetch function, a mid-download refusal (nothing saved), a field/column empty everywhere (fails, names it), for the gazetteer script a zip built in memory (one text file taken out unchanged, for deflate and for stored; more than one file, another method, an encrypted file and a ZIP64 record each fail and save nothing), output paths taken as parameters and never written under `data/cache/` by a test — parallel to `tests/fetch-register.test.ts`.
 - `run.mjs` (the Postcode_Report): missing Offices/Gazetteer copy, missing/unreadable Log_File, a Recorded_Run embedded inside a markdown table row, a Change_Line naming only one of two falling counts (excuses both per Requirement 15.15), an internal rejection that the top-level catch still turns into exit code 0.
 - `package.json` text check (this test reads the repository's own `package.json`, not a made-up one): the `accept` script string is exactly `node scripts/accept.mjs && node tests/acceptance/postcode-answer/run.mjs` (Requirement 16.7, 16.10).
 - Name test (reusing the pattern of `tests/source-hygiene.test.ts`, extended to also scan the new files): no cell of `accounts.csv`/`trade-names.csv` appears in the new `src/`/`scripts/` files either (Requirement 9.5).
@@ -541,14 +569,10 @@ Each test is tagged `Feature: postcode-answer, Property N: <title>` and the requ
 
 These are left open on purpose; the requirements are silent on each, and this design does not decide them silently:
 
-1. **The national gazetteer file is compressed** (the page `https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html` states so). Daniel's decision on reading it is needed before `fetch-gazetteer.mjs` is written (Requirement 12.15): add a package to unpack it (yes or no, per `tech.md`), or Daniel unpacks it himself and the script reads the unpacked text.
-2. **The FDIC locations service: choices for Daniel, and one missing fact.** Field names are read from `https://api.fdic.gov/banks/docs/location_properties.yaml`; paging, status codes and filter examples from `https://api.fdic.gov/banks/docs/swagger.yaml`, section `/locations`.
-   - State filter field: `STNAME` is proposed, because the locations filter examples in `swagger.yaml` use `STNAME` with the state's name as value, and `STALP` does not appear in them. `STALP` is "the state abbreviation of the location of the institution's main office" (`location_properties.yaml`); `STNAME` is "State in which the branch is physically located". Daniel to confirm. The page conflicts with itself on case (values "must be entered in UPPERCASE", examples in mixed case) and does not state the value for Nevada, so Daniel runs the first download and the reader check (every row returned has the Nevada state value) decides.
-   - Which `SERVTYPE` codes count as full service: 11 to 16 are labelled "Full Service" but include home banking (13, 15), mobile (14) and seasonal (16) offices. To be chosen by Daniel.
-   - Office_Number field: `UNINUM` or `OFFNUM`, both typed string. `OFFNUM` appears in a filter example in `swagger.yaml` (office number between 0 and 10), which supports it; `UNINUM` appears in the `fields` example. To be chosen by Daniel, together with the whole-number comparison proposed under `read-offices.ts`. **Flag for the choice:** Requirement 13.9 makes an Office_Number that stands on two records of the Offices_Copy a fault. It holds as worded for either field only if the chosen field is unique across the whole Offices_Copy. `OFFNUM` ("an institution's branch office number") may repeat across institutions, in which case the fault would fire wrongly; `UNINUM` is described as a unique identifier number. The criterion's wording is not changed.
-   - The "open" mark: no field or code in `location_properties.yaml` or in `swagger.yaml`, section `/locations`. Requirement 4.1's "open" mark cannot yet be implemented from the pages read, and `OPEN_MARK_TBD` stays. Another page, or Daniel's own reading, would be needed.
-   - Status codes other than 200 and 400 are not documented for `/locations`. The script's stop on any status other than 200 is a design rule, not a fact read.
-3. **The Census gazetteer's file address, file name, header presence and column names** for the 2026 edition: placeholders only (`ADDRESS_TBD_FROM_CENSUS_PAGE`, `COLUMN_NAME_TBD_*`), pending Daniel's permission to read the pages named above. The delimiter is a pipe, as the Census page states for the files (the column header line is unread). The research's `postcodes-nevada.json` used `INTPTLAT`/`INTPTLONG` from the **2010** gazetteer, a different edition from the 2026 file; those names are not assumed to match.
-3a. **Gazetteer edition and the Postcode_Report's counts.** Centres come from the Gazetteer_Copy only (Requirement 2.3), so the Report_Counts may differ from the research's, which used the 2010 gazetteer.
+Decisions A to F are applied above and are no longer open.
+
+1. **Status codes other than 200 and 400 are not documented for `/locations`** (`https://api.fdic.gov/banks/docs/swagger.yaml`, section `/locations`). The script's stop on any status other than 200 is a design rule, not a fact read.
+2. **The Census gazetteer's file address, file name, header presence and column names** for the 2026 edition: placeholders only (`ADDRESS_TBD_FROM_CENSUS_PAGE`, `COLUMN_NAME_TBD_*`). The address is taken from the file's link on the Census page after Daniel allows opening that page again; the column names are taken from the header line of the saved file after Daniel's first download (see "Order of work"). The delimiter is a pipe, as the Census page states for the files (the column header line is unread). The research's `postcodes-nevada.json` used `INTPTLAT`/`INTPTLONG` from the **2010** gazetteer, a different edition from the 2026 file; those names are not assumed to match.
+3. **Gazetteer edition and the Postcode_Report's counts.** Centres come from the Gazetteer_Copy only (Requirement 2.3), so the Report_Counts may differ from the research's, which used the 2010 gazetteer.
 4. **Whether `run.mjs` loads `ts-specifier-hook.mjs` via a bare import or via the dynamic-import pattern** `scripts/accept.mjs` uses — functionally equivalent since the two runners are separate Node processes under the `&&` chain; left as a task-time implementation choice.
 5. **The precise output format of the Answer when a later screen/CLI renders it** (plain text, JSON, etc.) is out of scope for this spec, which only defines the `Answer` data shape; Requirement 16's own report prints only counts and dates, not a rendered Answer.
