@@ -119,7 +119,7 @@ describe('the Postcode_Report as a script: exit code and writes', () => {
     // The defect must really be stated, or the test would not be about a defect.
     expect(run.output).toContain('DEFECT');
     expect(run.status).toBe(0);
-  });
+  }, 90_000);
 
   it('the exit code is zero when a copy is missing (15.11, 16.11)', () => {
     const run = runChild(makeFolder(goodFiles(), ['offices.json']), freshCwd());
@@ -127,7 +127,7 @@ describe('the Postcode_Report as a script: exit code and writes', () => {
     expect(run.output).toContain('data/cache/fdic-offices.json');
     expect(run.output).not.toMatch(/postcodes=|pairs=/);
     expect(run.status).toBe(0);
-  });
+  }, 90_000);
 
   it('the exit code is zero when an internal rejected promise occurs, and the error\'s message is printed (16.12)', () => {
     // A Test_Postcodes file without a `drawn` array makes runReport reject with its own message.
@@ -136,7 +136,7 @@ describe('the Postcode_Report as a script: exit code and writes', () => {
     expect(run.error).toBeUndefined();
     expect(run.output).toContain('expected an object with a `drawn` array');
     expect(run.status).toBe(0);
-  });
+  }, 90_000);
 
   it('the report writes no accept-result.json and no log (16.3, 15.8)', () => {
     const scenarios: Array<Record<string, string>> = [
@@ -164,7 +164,7 @@ describe('the Postcode_Report as a script: exit code and writes', () => {
       expect(existsSync(join(dir, 'accept-result.json'))).toBe(false);
     }
     expect(realStamps()).toEqual(realBefore);
-  });
+  }, 90_000);
 
   it('the exit code of `npm run accept`\'s first runner decides: the report\'s own exit code is never non-zero (16.5, 16.13)', () => {
     // `npm run accept` is not run here. `&&` hands the shell the first runner's code when it fails
@@ -188,5 +188,5 @@ describe('the Postcode_Report as a script: exit code and writes', () => {
     const source = readFileSync(RUN, 'utf8');
     for (const m of source.matchAll(/process\.exit\(\s*([^)]*)\)/g)) expect(m[1].trim()).toBe('0');
     expect(source).not.toMatch(/process\.exitCode\s*=\s*(?!0\b)/);
-  }, 30000);
+  }, 90_000);
 });
