@@ -5,3 +5,12 @@ date,surface,model,what,credits,minutes
 2026-12-02,Kiro IDE,auto,account-join close: task 13 ticked after npm test,0.36,
 2026-12-02,Kiro IDE,auto,close-spec skill,0.70,
 2026-12-02,Kiro IDE,auto,rewrite test: account-join rebuilt from its spec,3.85,7
+2026-12-02,Kiro IDE,auto,postcode-answer task 12: request validation,4.08,10
+2026-12-02,Kiro IDE,auto,postcode-answer task 13: computeAnswer,5.82,11
+2026-12-02,Kiro IDE,auto,postcode-answer task 14: ten property tests,14.15,12
+2026-12-02,Kiro IDE,auto,postcode-answer task 14 fix: nearest-five generator set a reach of zero,2.37,5
+2026-12-02,Kiro IDE,auto,postcode-answer task 15: wording and speed tests,3.80,5
+2026-12-02,Kiro IDE,auto,postcode-answer task 16: source hygiene test,2.46,7
+2026-12-02,Kiro IDE,auto,postcode-answer task 17 (17.1 to 17.3; stopped by the message on the Test_Postcodes file's shape),11.34,14
+2026-12-02,Kiro IDE,auto,postcode-answer task 17 (the shape fixed; 17.4 to 17.7),15.76,29
+2026-12-02,Kiro IDE,auto,postcode-answer task 18: accept chains the report,3.90,11
