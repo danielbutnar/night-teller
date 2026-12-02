@@ -110,6 +110,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 3. THE Page SHALL NOT show a blank, a dash, a zero or the word "none" in the place of an Empty_Cell.
 4. THE Page SHALL NOT infer from an Empty_Cell that a fee, a deposit or a rule does not exist.
 5. THE test suite SHALL test criteria 1 to 3 with a made-up Accounts_Table in which each Shown_Cell in turn is empty and in which one is whitespace only, and in which one cell holds a text that contains the Empty_Cell_Text as part of a longer text.
+6. WHEN a Shown_Cell of a Listed_Account holds only whitespace, THE Page SHALL treat that cell as an Empty_Cell and SHALL show the Empty_Cell_Text in its place, under the label of that cell.
 
 ### Requirement 5: Show who may open the account only in the bank's words
 
@@ -140,6 +141,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 5. THE Page SHALL insert each Shown_Cell into the Page as text and never as markup, so that a cell that holds markup, such as an angle bracket or an ampersand, appears on the Page as the characters it holds.
 6. THE Page SHALL label the Shown_Cell `page_address` as the address of the account's page.
 7. THE test suite SHALL test criteria 1 to 5 on the output of the Page for a made-up Accounts_Table whose cells hold a web address, a text with angle brackets and an ampersand, and a text that looks like a script element, and SHALL search the output for anchor elements, `href` attributes and addresses outside the Page's own origin.
+8. THE test of criterion 7 SHALL run in `npm test` in every run and under no precondition, and THE made-up Accounts_Table of criterion 7, with its three kinds of cell (a web address, angle brackets with an ampersand, and a text that looks like a script element), SHALL be a built-in part of that test's setup.
 
 ### Requirement 7: Say once that no bank is behind the page
 
@@ -237,6 +239,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 6. THE Page SHALL NOT write to the address bar the text of the Postcode_Box or the value of the Reach_Box.
 7. THE Page SHALL send, for each saved file, a request that is the same for every Postcode and every Reach.
 8. THE test suite SHALL test criteria 1 to 7 by running the Page's modules with a made-up file loader and a made-up storage object and a made-up location object that each fail the test when the typed text appears in a call, and with the list of requests that the made-up loader records.
+9. WHEN the Page loads, THE Page SHALL send the request for `accounts.csv` and the request for `trade-names.csv`, whether or not the Postcode_Box holds a valid Postcode, an invalid text or nothing, and whether or not the Reach_Box holds a valid value, an invalid value or nothing, and each of these requests SHALL be identical on every occasion on which the Page sends it.
 
 ### Requirement 13: Build and serve the page with Node and tsc only
 
@@ -262,6 +265,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 14. THE Page SHALL need nothing from a server but its files, so that any static server can serve it.
 15. THE Page SHALL ask for every module and every saved file by an address relative to the Page, so that the Page also works under a path such as /night-teller/.
 16. THE test suite SHALL test criteria 14 and 15 by checking that no address that the Page or its modules ask for begins with a slash or names a scheme or a host.
+17. THE requirement of criterion 16 SHALL be only that the test suite contains and performs the described check; whether no address begins with a slash or names a scheme or a host is governed by criteria 14 and 15, and not by criterion 16.
 
 ### Requirement 14: Say "not run" until the page has been checked by hand on real data
 
