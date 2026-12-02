@@ -27,4 +27,18 @@ The tool joins four sources together:
 - **City bus timetable:** Local bus schedule data for one city.
 
 
+## Licences
+
+Each licence is the `license` field of the package's own `package.json` in `node_modules/`.
+
+| Package | Version | Where listed | Licence |
+|---|---|---|---|
+| @types/node | 24.19.4 | package.json (devDependencies) | MIT |
+| fast-check | 4.11.0 | package.json (devDependencies) | MIT |
+| typescript | 7.0.2 | package.json (devDependencies) | Apache-2.0 |
+| vitest | 5.1.2 | package.json (devDependencies) | MIT |
+| @upstash/context7-mcp | not installed | .kiro/settings/mcp.json (context7, run by `npx -y`) | not read: not under `node_modules/` |
+
+`@playwright/mcp` is in `.kiro/settings/mcp.json` but marked `"disabled": true`, so nothing starts it. It is not listed. Packages that these packages depend on are not listed.
+
 Research and preparation before the build were done with Claude (Anthropic); the research notes are in `docs/research/`. Kiro wrote all the code.
