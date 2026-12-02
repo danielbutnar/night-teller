@@ -35,7 +35,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 - **Banned_Words**: the words and phrases "free", "no fee", "no minimum", "certified", "guaranteed", "every account", "all banks", "door to door".
 - **Dev_Server**: the script of this spec that serves the Page on localhost with Node's built-in `http` module, started by `npm run dev`.
 - **Build**: the command `npm run build`, which compiles `src/` with `tsc` to plain JavaScript modules in the Build_Folder.
-- **Build_Folder**: the folder of compiled modules, named by the design step, kept out of git.
+- **Build_Folder**: the folder `dist/`, which holds the compiled modules and is kept out of git.
 - **Keys_File**: `data/accounts/keys.csv`, as defined in `account-join`.
 - **Hand_Check**: the check made by hand in a browser on real data (Requirement 14).
 - **Walk**: Kiro's walk of the Page in a real browser through the playwright MCP server, made after the tasks, with its report and screenshot saved under `docs/kiro/evidence/` (Requirement 14).
@@ -96,6 +96,8 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 11. THE Page SHALL show for a Listed_Account no branch fact other than the address (ADDRESS, CITY and ZIP) and the Bank_Distance of its Nearest_Office.
 12. THE test suite SHALL test criteria 1 to 11 on a made-up Accounts_Table in which every Shown_Cell holds a distinct made-up text, and in which the cells `page_says_meets_standards` and `legal_name_on_page` hold made-up texts that the test then looks for in the Page's output and must not find.
 13. THE test suite SHALL test criterion 7 with made-up cells that hold leading and trailing spaces, doubled spaces, upper and lower case, a dollar sign and figures such as "$5 or $0", and SHALL find each cell in the output unchanged.
+14. THE Page SHALL NOT show the Left_Out_Count of the Answer, and SHALL NOT show any row of the Accounts_Table that the Join left Untied or rejected.
+15. THE test suite SHALL test criterion 14 with a made-up Answer whose Left_Out_Count is not zero and a made-up Accounts_Table that holds an Untied row and a rejected row whose cells hold distinct made-up texts, and SHALL find neither the counts nor those texts in the Page's output.
 
 ### Requirement 4: Show an empty cell as "not stated on the bank's page"
 
@@ -284,3 +286,4 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 7. THE last task of this spec SHALL stop for the Walk and for the Hand_Check, and SHALL record "not run" for the Page until the Hand_Check is recorded.
 8. THE name of each test of this spec SHALL carry the number of the Requirement and of the criterion that the test checks.
 9. THE Walk SHALL be made first, on the Page that the Dev_Server serves, and THE Hand_Check SHALL be made after it.
+10. THE System SHALL set no time limit for the first Answer in this spec, and no test of this spec SHALL check a time; `.kiro/steering/demo-path.md` sets the limit once the first screen exists.
