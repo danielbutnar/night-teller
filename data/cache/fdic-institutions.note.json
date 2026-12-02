@@ -1,0 +1,6 @@
+{
+  "addressAsked": "https://api.fdic.gov/banks/institutions?filters=ACTIVE%3A1&fields=NAME%2CCERT%2CWEBADDR%2CCITY%2CSTALP&sort_by=CERT&sort_order=ASC&limit=10000&offset=0&format=json",
+  "requestsMade": 1,
+  "requestedAt": "2026-11-28T09:46:17.646Z",
+  "institutionsReceived": 4204
+}
