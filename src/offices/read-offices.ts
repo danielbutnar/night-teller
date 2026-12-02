@@ -77,9 +77,19 @@ export function parseOffices(json: string): OfficesReadResult {
     }
   }
 
+  // Duplicates are checked on every whole-number UNINUM before any record is left out.
+  const seen = new Set<number>();
+  for (const r of records) {
+    const n = wholeNumber(r.UNINUM);
+    if (n === undefined) continue;
+    if (seen.has(n)) {
+      throw new Error(`${OFFICES_FILE}: Office_Number ${n} stands on more than one record`);
+    }
+    seen.add(n);
+  }
+
   const offices: Office[] = [];
   let leftOut = 0;
-  const seen = new Set<number>();
   for (const r of records) {
     const cert = wholeNumber(r.CERT);
     const officeNumber = wholeNumber(r.UNINUM);
@@ -91,15 +101,14 @@ export function parseOffices(json: string): OfficesReadResult {
       officeNumber === undefined ||
       lat === undefined ||
       lon === undefined ||
-      servType === undefined
+      servType === undefined ||
+      isEmpty(r.ADDRESS) ||
+      isEmpty(r.CITY) ||
+      isEmpty(r.ZIP)
     ) {
       leftOut += 1;
       continue;
     }
-    if (seen.has(officeNumber)) {
-      throw new Error(`${OFFICES_FILE}: Office_Number ${officeNumber} stands on more than one record`);
-    }
-    seen.add(officeNumber);
     offices.push({
       cert,
       officeNumber,

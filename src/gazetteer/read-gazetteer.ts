@@ -52,6 +52,17 @@ export function parseGazetteer(text: string): GazetteerReadResult {
     }
   }
 
+  // Duplicates are checked on every five-digit postcode before any row is left out.
+  const listed = new Set<string>();
+  for (const r of rows) {
+    const id = (r[index.GEOID] ?? '').trim();
+    if (!/^\d{5}$/.test(id)) continue;
+    if (listed.has(id)) {
+      throw new Error(`${GAZETTEER_FILE}: postcode ${id} stands on more than one row`);
+    }
+    listed.add(id);
+  }
+
   const centres = new Map<string, { lat: number; lon: number }>();
   let leftOut = 0;
   for (const r of rows) {
@@ -61,9 +72,6 @@ export function parseGazetteer(text: string): GazetteerReadResult {
     if (!/^\d{5}$/.test(geoid) || lat === undefined || lon === undefined) {
       leftOut += 1;
       continue;
-    }
-    if (centres.has(geoid)) {
-      throw new Error(`${GAZETTEER_FILE}: postcode ${geoid} stands on more than one row`);
     }
     centres.set(geoid, { lat, lon });
   }

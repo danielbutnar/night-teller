@@ -78,6 +78,14 @@ describe('parseGazetteer', () => {
     expect(msg).toContain(GAZETTEER_FILE);
   });
 
+  // Requirement 13.5
+  it('throws naming the postcode when it stands on two rows, one of them without a latitude', () => {
+    const text = file(row('89101', '36.1', '-115.5'), row('89102', '36.2', '-115.4'), row('89101', '', '-115.3'));
+    const msg = message(() => parseGazetteer(text));
+    expect(msg).toContain('89101');
+    expect(msg).toContain(GAZETTEER_FILE);
+  });
+
   // Requirement 13.1, 13.2
   it.each(['GEOID', 'INTPTLAT', 'INTPTLONG'])(
     'throws naming the column and the file when the header lacks %s',

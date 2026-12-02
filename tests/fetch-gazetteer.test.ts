@@ -149,6 +149,22 @@ describe('fetch-gazetteer: unzipSingleFile', () => {
     expect(() => unzipSingleFile(zip)).toThrow(/encrypted/i);
   });
 
+  it('reads a valid one-file stored zip whose payload holds the ZIP64 end-record signature bytes', () => {
+    const content = Buffer.concat([Buffer.from('a|b\n1|'), Buffer.from([0x50, 0x4b, 0x06, 0x06]), Buffer.from('|2\n')]);
+    const zip = buildZip([{ name: 'one.txt', content, method: 0 }]);
+    const out = unzipSingleFile(zip);
+    expect(out.name).toBe('one.txt');
+    expect(Buffer.from(out.bytes).equals(content)).toBe(true);
+  });
+
+  it('reads and saves that zip through main', async () => {
+    const content = Buffer.concat([Buffer.from('a|b\n1|'), Buffer.from([0x50, 0x4b, 0x06, 0x06]), Buffer.from('|2\n')]);
+    const zip = buildZip([{ name: 'one.txt', content, method: 0 }]);
+    const dir = await tempDir();
+    await main({ sourceUrl: TEST_URL, fetchFn: fakeCensus(zip).fn, dir, now: new Date('2026-12-03T10:07:00Z') });
+    expect((await readFile(join(dir, DATA_FILE))).equals(content)).toBe(true);
+  });
+
   it('fails on a ZIP64 record and says so', () => {
     const zip = buildZip([{ name: 'one.txt', content: Buffer.from('a|b\n') }], { zip64: true });
     expect(() => unzipSingleFile(zip)).toThrow(/zip64/i);

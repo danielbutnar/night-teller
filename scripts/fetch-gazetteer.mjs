@@ -17,7 +17,6 @@ const SIG_LOCAL = 0x04034b50;
 const SIG_CENTRAL = 0x02014b50;
 const SIG_END = 0x06054b50;
 const SIG_ZIP64_LOCATOR = 0x07064b50;
-const SIG_ZIP64_END = 0x06064b50;
 
 // Takes the one file out of a zip held in memory. Returns { name, bytes }.
 // Throws, saying which, on: no end record (cut short), a ZIP64 record, more than one
@@ -37,7 +36,8 @@ export function unzipSingleFile(zip) {
     (end >= 20 && buf.readUInt32LE(end - 20) === SIG_ZIP64_LOCATOR) ||
     buf.readUInt16LE(end + 10) === 0xffff ||
     buf.readUInt32LE(end + 16) === 0xffffffff ||
-    buf.includes(Buffer.from(new Uint32Array([SIG_ZIP64_END]).buffer))
+    buf.readUInt16LE(end + 8) === 0xffff ||
+    buf.readUInt32LE(end + 12) === 0xffffffff
   ) {
     throw new Error('The zip has a ZIP64 record; this script does not read ZIP64.');
   }

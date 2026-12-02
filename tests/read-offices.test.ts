@@ -161,6 +161,27 @@ describe('parseOffices', () => {
     expect(msg).toContain(OFFICES_FILE);
   });
 
+  // Requirement 13.9
+  it('throws naming the number when one Office_Number stands on two records, one of them lacking CERT', () => {
+    const msg = message(() =>
+      parse([made({ UNINUM: '77002' }), made(), made({ UNINUM: '77002', CERT: null })]),
+    );
+    expect(msg).toContain('77002');
+    expect(msg).toContain(OFFICES_FILE);
+  });
+
+  // Requirements 9.3, 10.8, 10.12
+  it.each(['ADDRESS', 'CITY', 'ZIP'])(
+    'a record lacking %s while other records carry it is left out and counted once',
+    (field) => {
+      const bad = made({ [field]: null });
+      const out = parse([made(), bad, made(), without(made(), field)]);
+      expect(out.offices).toHaveLength(2);
+      expect(out.leftOut).toBe(2);
+      expect(out.offices.map((o) => o.officeNumber)).not.toContain(Number(bad.UNINUM));
+    },
+  );
+
   // Requirements 10.4
   it('throws naming the offices file when the text is not valid JSON', () => {
     expect(message(() => parseOffices('{not json'))).toContain(OFFICES_FILE);
