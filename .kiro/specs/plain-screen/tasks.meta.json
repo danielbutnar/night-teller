@@ -1,0 +1,381 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Write `tests/page-scripts.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250773634
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250803600
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250878614
+      }
+    ],
+    "1.2 Change `package.json`, `.gitignore`, add `tsconfig.page.json`, update `.kiro/steering/structure.md`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250774055
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250923956
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796251142183
+      }
+    ],
+    "2.1 Write example tests in `tests/page-rule.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250774528
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796251200934
+      }
+    ],
+    "2.2 Implement `RULE_HEADING`, `RULE_FILE_PATH`, `readRuleText` and the type `RuleRead`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250775008
+      }
+    ],
+    "2.3 Write property test in `tests/page-rule.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250775507
+      }
+    ],
+    "3.1 Write example tests in `tests/page-request.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250775956
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796251201737
+      }
+    ],
+    "3.2 Implement `trimPostcodeText`, `parseReachInput` and the re-exports": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250776480
+      }
+    ],
+    "3.3 Write property test in `tests/page-request.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250777207
+      }
+    ],
+    "4.1 Write example tests in `tests/page-loading.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250777702
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796251202621
+      }
+    ],
+    "4.2 Implement `FILE_ORDER` and `firstFailure`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250778340
+      }
+    ],
+    "4.3 Write property test in `tests/page-loading.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250778807
+      }
+    ],
+    "5.1 Write example tests in `tests/page-view-model.test.ts`, and the generators in `tests/page-generators.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250779327
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796251203505
+      }
+    ],
+    "5.2 Implement `shownCell`, `buildViewModel`, the constants and the types of `view-model.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250780036
+      }
+    ],
+    "5.3 Write `tests/page-view-model-order.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250780698
+      }
+    ],
+    "5.4 Write `tests/page-view-model-cells.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250781358
+      }
+    ],
+    "5.5 Write `tests/page-view-model-excluded.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250781867
+      }
+    ],
+    "5.6 Write `tests/page-view-model-distance.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250782388
+      }
+    ],
+    "5.7 Write `tests/page-view-model-outcomes.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250782926
+      }
+    ],
+    "5.8 Write `tests/page-view-model-banned.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250783356
+      }
+    ],
+    "6.1 Write `tests/page-fake-dom.ts` and the example tests in `tests/page-render.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250783853
+      }
+    ],
+    "6.2 Implement `render` in `src/page/dom.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250784386
+      }
+    ],
+    "6.3 Write `tests/page-render-markup.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250784872
+      }
+    ],
+    "6.4 Write `tests/page-render-disclaimer.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250785274
+      }
+    ],
+    "6.5 Write `tests/page-render-dates.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250785780
+      }
+    ],
+    "6.6 Write `tests/page-render-rule.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250786274
+      }
+    ],
+    "7.1 Write example tests in `tests/page-load.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250786739
+      }
+    ],
+    "7.2 Implement `resolveFileUrl`, `resolveModuleUrl`, `loadAllFiles`, `readBoxes` and `removeDiskNotice` in `src/page/dom.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250787598
+      }
+    ],
+    "8.1 Write example tests in `tests/page-state.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250788070
+      }
+    ],
+    "8.2 Implement `PageState`, `buildPageState` and `answerFor` in `src/page/dom.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250788533
+      }
+    ],
+    "8.3 Write `tests/page-model.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250789069
+      }
+    ],
+    "9.1 Write example tests in `tests/page-submit.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250789463
+      }
+    ],
+    "9.2 Implement `wireSubmit` and the start-up call in `src/page/dom.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250790000
+      }
+    ],
+    "9.3 Write `tests/page-submit-private.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250790379
+      }
+    ],
+    "9.4 Write `tests/page-requests.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250791012
+      }
+    ],
+    "10.1 Write example tests in `tests/page-index.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250791473
+      }
+    ],
+    "10.2 Write `index.html` at the root of the repository": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250792044
+      }
+    ],
+    "10.3 Write `tests/page-naming.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250792520
+      }
+    ],
+    "11.1 Write example tests in `tests/dev-server.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250792999
+      }
+    ],
+    "11.2 Implement `SERVED`, `resolveServedPath`, `createServer` and `main` in `scripts/dev-server.mjs`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250793431
+      }
+    ],
+    "11.3 Write `tests/dev-server.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250793894
+      }
+    ],
+    "11.4 Write `tests/page-addresses.property.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250794367
+      }
+    ],
+    "12.1 Write `tests/page-build.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250794818
+      }
+    ],
+    "13.1 Write `tests/rule-words.test.ts`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250795301
+      }
+    ],
+    "14.1 Write `tests/source-hygiene-plain-screen.test.ts`, a new file": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250795753
+      }
+    ],
+    "15.1 Run `npm run check` and `npm test`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250796572
+      }
+    ],
+    "15.2 Check the untouched files with `git status`": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250797271
+      }
+    ],
+    "16. Run `npm run accept`, record the result, and stop for the Walk and the Hand_Check": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796250797939
+      }
+    ],
+    "1. Scaffold the build, the scripts and the structure file": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796251142996
+      }
+    ]
+  }
+}

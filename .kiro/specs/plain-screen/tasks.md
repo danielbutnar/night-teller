@@ -24,14 +24,14 @@ Choices the design leaves open, made here:
 
 ## Tasks
 
-- [ ] 1. Scaffold the build, the scripts and the structure file
-  - [ ] 1.1 Write `tests/page-scripts.test.ts`
+- [x] 1. Scaffold the build, the scripts and the structure file
+  - [x] 1.1 Write `tests/page-scripts.test.ts`
     - Reads the repository's own `package.json` and `.gitignore` as text. Written before task 1.2, so it fails until then.
     - Test "Req 13.2: `.gitignore` names `dist/`": 13.2.
     - Test "Req 13.7: `package.json` `dependencies` and `devDependencies` hold no package beyond `@types/node`, `fast-check`, `typescript` and `vitest`, and no DOM-testing or browser-test package": 13.7, 14.5.
     - Test "Req 13.8: `build` is `tsc -p tsconfig.page.json` and `dev` is `node scripts/dev-server.mjs`, and the scripts `check`, `test`, `test:examples`, `test:props`, `accept`, `fetch:offices` and `fetch:gazetteer` are present and not changed from the values the test names": 13.8. Read each current value from the file before editing it in task 1.2 and write it into the test as text.
     - _Requirements: 13.2, 13.7, 13.8, 14.5, 14.8_
-  - [ ] 1.2 Change `package.json`, `.gitignore`, add `tsconfig.page.json`, update `.kiro/steering/structure.md`
+  - [x] 1.2 Change `package.json`, `.gitignore`, add `tsconfig.page.json`, update `.kiro/steering/structure.md`
     - Add the two scripts `build` and `dev` under those names. Change no other script. Add no package.
     - Add `dist/` to `.gitignore`.
     - Create `tsconfig.page.json` as the design gives it (extends `./tsconfig.json`, `module` ES2022, `moduleResolution` Bundler, `outDir` `dist`, `rootDir` `src`, `lib` ES2024 and DOM, `types` empty, the include list of the design).
@@ -40,7 +40,7 @@ Choices the design leaves open, made here:
     - _Requirements: 13.2, 13.7, 13.8, 13.9_
 
 - [ ] 2. Read the Rule_File's text (`src/page/rule.ts`)
-  - [ ] 2.1 Write example tests in `tests/page-rule.test.ts`
+  - [-] 2.1 Write example tests in `tests/page-rule.test.ts`
     - Made-up text only. The real Rule_File is not read here.
     - Test "Req 15.2: a made-up text ending in `\n` returns without that one line break, and with spaces, doubled spaces, a line break inside and upper and lower case unchanged": 15.2, 15.7.
     - Test "Req 15.2: a text ending in `\r\n` loses only that `\r\n`": 15.2, 15.7.
@@ -48,30 +48,30 @@ Choices the design leaves open, made here:
     - Test "Req 10.7: an empty text, and a text of spaces and line breaks only, give `ok: false` with a message that names `data/accounts/low-cost-rule.txt` and says it holds no text": 10.7, 10.8.
     - Test "Req 15.1: `RULE_HEADING` is exactly `What \"low-cost\" means here`": 15.1.
     - _Requirements: 10.7, 10.8, 15.1, 15.2, 15.7, 14.8_
-  - [ ] 2.2 Implement `RULE_HEADING`, `RULE_FILE_PATH`, `readRuleText` and the type `RuleRead`
+  - [~] 2.2 Implement `RULE_HEADING`, `RULE_FILE_PATH`, `readRuleText` and the type `RuleRead`
     - Pure. No file access. The file holds none of the rule's words.
     - _Requirements: 10.7, 11.10, 15.1, 15.2, 15.5_
-  - [ ] 2.3 Write property test in `tests/page-rule.property.test.ts`
+  - [~] 2.3 Write property test in `tests/page-rule.property.test.ts`
     - **Property 16 (reading half): for any text ending in a line break, `readRuleText` returns it with that one final line break removed and every other character unchanged; for any text of whitespace only it reports no text.** At least 100 cases. Validates 15.2, 10.7, 11.10.
     - _Requirements: 10.7, 11.10, 15.2_
 
 - [ ] 3. Trim and parse the two boxes (`src/page/request.ts`)
-  - [ ] 3.1 Write example tests in `tests/page-request.test.ts`
+  - [-] 3.1 Write example tests in `tests/page-request.test.ts`
     - Test "Req 9.6: five digits with spaces, tabs and a line break at the two ends are passed as the five digits alone": 9.6, 9.9.
     - Test "Req 9.6: a space between two digits, and five digits of another script, are passed as typed and rejected by `validatePostcodeText`": 9.6, 9.9.
     - Test "Req 9.3: four digits, six digits, letters and nothing are rejected": 9.3, 9.9.
     - Test "Req 9.4: `parseReachInput` gives NaN for an empty text, and `validateReach` rejects 0, a negative number, `abc` and NaN": 9.4, 9.9.
     - Test "Req 9.3, 9.4: `INVALID_POSTCODE_MESSAGE` and `INVALID_REACH_MESSAGE` exported by `request.ts` are the very values of `src/answer/answer.ts`": 9.3, 9.4.
     - _Requirements: 9.3, 9.4, 9.6, 9.9, 14.8_
-  - [ ] 3.2 Implement `trimPostcodeText`, `parseReachInput` and the re-exports
+  - [~] 3.2 Implement `trimPostcodeText`, `parseReachInput` and the re-exports
     - Re-export `validatePostcodeText`, `validateReach` and the two messages from `src/answer/answer.js`; write none of them again. Do not edit `answer.ts`.
     - _Requirements: 9.3, 9.4, 9.6_
-  - [ ] 3.3 Write property test in `tests/page-request.property.test.ts`
+  - [~] 3.3 Write property test in `tests/page-request.property.test.ts`
     - **Property 9: Only the two ends of the postcode text are ever trimmed.** At least 100 cases. Validates 9.6.
     - _Requirements: 9.6_
 
 - [ ] 4. Choose which saved file to name (`src/page/loading.ts`)
-  - [ ] 4.1 Write example tests in `tests/page-loading.test.ts`
+  - [-] 4.1 Write example tests in `tests/page-loading.test.ts`
     - Test "Req 10.7: `FILE_ORDER` holds nine paths and the Rule_File is the third, right after the trade-names table": 10.7.
     - Test "Req 10.1: all nine files present give `ok: true` with every text": 10.1.
     - Test "Req 10.1, 10.2: each file in turn failing is named, with no none-nearby wording": 10.1, 10.2.
@@ -80,15 +80,15 @@ Choices the design leaves open, made here:
     - Test "Req 10.5: the accounts table or the trade-names table failing is named": 10.5.
     - Test "Req 10.7, 10.8: the Rule_File missing, holding no character, and holding only whitespace are each named, and the Rule_File failing with an earlier file names the earlier file, and with a later file names the Rule_File": 10.7, 10.8.
     - _Requirements: 10.1, 10.2, 10.3, 10.5, 10.6, 10.7, 10.8, 14.8_
-  - [ ] 4.2 Implement `FILE_ORDER` and `firstFailure`
+  - [~] 4.2 Implement `FILE_ORDER` and `firstFailure`
     - Pure. Uses `readRuleText` for the Rule_File's text. Messages say a file is missing or unreadable (for the Rule_File: missing, unreadable or holds no text) and use "low-cost accounts" wherever they name the accounts the Page lists.
     - _Requirements: 10.1, 10.2, 10.3, 10.5, 10.7, 11.11_
-  - [ ] 4.3 Write property test in `tests/page-loading.property.test.ts`
+  - [~] 4.3 Write property test in `tests/page-loading.property.test.ts`
     - **Property 10: The first file to fail, in the fixed loading order, is the one named.** At least 100 cases. Generated subsets of the nine paths with generated reasons; for the Rule_File also empty and whitespace-only text. Validates 10.1, 10.2, 10.3, 10.5, 10.7.
     - _Requirements: 10.1, 10.2, 10.3, 10.5, 10.7_
 
 - [ ] 5. Build the view model (`src/page/view-model.ts`)
-  - [ ] 5.1 Write example tests in `tests/page-view-model.test.ts`, and the generators in `tests/page-generators.ts`
+  - [-] 5.1 Write example tests in `tests/page-view-model.test.ts`, and the generators in `tests/page-generators.ts`
     - Made-up `Answer` values, `AccountRow` values and Rule_Texts only. Expected entries are derived in the test from the made-up inputs by a separate calculation, never from the view model's own output (Requirement 2.7).
     - Test "Req 3.1, 3.2, 3.4, 3.5: a listed Answer gives the bank, the account, the branch address, city and ZIP, the five terms cells, the page address and the date read, each under its label": 3.1, 3.2, 3.4, 3.5.
     - Test "Req 3.6: the source of the terms and the page address is labelled `the bank's own website`": 3.6.
@@ -109,31 +109,31 @@ Choices the design leaves open, made here:
     - Test "Req 11.11, 11.12: every sentence, label and heading the System writes that names the accounts says 'low-cost account' or 'low-cost accounts'; the test fails on each 'account' with no 'low-cost ' before it; the Shown_Cells, the Rule_Text, the two `INVALID_*` messages and file paths are not scanned; the two `postcode-answer` statements (none nearby, and postcode not in the gazetteer) are scanned too": 11.11, 11.12.
     - Test "Req 3.8: a made-up fee `$5` and deposit `$25` are shown as typed and nothing is added, compared or classified": 3.8.
     - _Requirements: 2.7, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, 3.14, 3.15, 4.1, 4.2, 4.3, 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 7.1, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 9.1, 9.2, 9.3, 9.4, 9.5, 9.7, 9.8, 11.1, 11.2, 11.3, 11.4, 11.5, 11.9, 11.10, 11.11, 11.12, 15.1, 15.2, 15.3, 14.8_
-  - [ ] 5.2 Implement `shownCell`, `buildViewModel`, the constants and the types of `view-model.ts`
+  - [~] 5.2 Implement `shownCell`, `buildViewModel`, the constants and the types of `view-model.ts`
     - Pure and DOM-free. Looks up each Listed_Account's row by its row number; throws naming the row number when it is missing. Takes the two invalid-request messages as parameters from the caller. Rounds only for display with `toFixed(1)` from the unrounded distance. Holds no bank name and no fact about a bank. Does not edit `src/answer/answer.ts`.
     - Demo path: step 2 and part of step 6. After this task the page cannot yet be opened: it has no glue until task 9. Say "not run".
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.14, 4.1, 4.2, 4.3, 4.4, 4.6, 5.1, 5.2, 5.4, 6.6, 7.1, 8.1, 8.2, 8.3, 8.4, 8.5, 9.1, 9.2, 9.3, 9.4, 9.5, 9.7, 9.8, 11.7, 11.11, 15.1, 15.3_
-  - [ ] 5.3 Write `tests/page-view-model-order.property.test.ts`
+  - [~] 5.3 Write `tests/page-view-model-order.property.test.ts`
     - **Property 1: The page shows exactly the Answer's listed accounts, in its order.** At least 1,000 cases. Validates 2.1 to 2.6, 5.2.
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 5.2_
-  - [ ] 5.4 Write `tests/page-view-model-cells.property.test.ts`
+  - [~] 5.4 Write `tests/page-view-model-cells.property.test.ts`
     - **Property 2: Every Shown_Cell is copied character for character, or replaced exactly when empty.** At least 1,000 cases. Validates 3.7, 4.1, 4.2, 4.3, 4.6, 5.4.
     - _Requirements: 3.7, 4.1, 4.2, 4.3, 4.6, 5.4_
-  - [ ] 5.5 Write `tests/page-view-model-excluded.property.test.ts`
+  - [~] 5.5 Write `tests/page-view-model-excluded.property.test.ts`
     - **Property 3: Excluded data never reaches the view model.** At least 1,000 cases. The searched values carry a marker that no fixed string of the view model holds. Validates 3.10, 3.11, 3.14.
     - _Requirements: 3.10, 3.11, 3.14_
-  - [ ] 5.6 Write `tests/page-view-model-distance.property.test.ts`
+  - [~] 5.6 Write `tests/page-view-model-distance.property.test.ts`
     - **Property 4: The Bank_Distance shown is the Answer's own distance, rounded only for display.** At least 100 cases. Validates 3.3, 3.9.
     - _Requirements: 3.3, 3.9_
-  - [ ] 5.7 Write `tests/page-view-model-outcomes.property.test.ts`
+  - [~] 5.7 Write `tests/page-view-model-outcomes.property.test.ts`
     - **Property 8: Exactly one of four outcomes is shown, each with its one fixed or reused message.** At least 100 cases. Validates 9.1 to 9.5.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
-  - [ ] 5.8 Write `tests/page-view-model-banned.property.test.ts`
+  - [~] 5.8 Write `tests/page-view-model-banned.property.test.ts`
     - **Property 11: No Banned_Word and no forbidden claim in any System-written string.** At least 100 cases. Cells and Rule_Texts that hold a Banned_Word still appear unchanged and are not scanned. Validates 5.3, 9.7, 11.1, 11.2, 11.10.
     - _Requirements: 5.3, 9.7, 11.1, 11.2, 11.10_
 
 - [ ] 6. Render the view model (`src/page/dom.ts`, first part)
-  - [ ] 6.1 Write `tests/page-fake-dom.ts` and the example tests in `tests/page-render.test.ts`
+  - [~] 6.1 Write `tests/page-fake-dom.ts` and the example tests in `tests/page-render.test.ts`
     - `page-fake-dom.ts` is the test-local made-up document of the design. It is not a `*.test.ts` file.
     - Test "Req 6.1, 6.4: a `page_address` cell shaped like a web address is plain text in an element that is not a link and holds none": 6.1, 6.4.
     - Test "Req 6.2, 6.3: the rendered page holds no anchor, no `href`, no image, no frame and no address outside the Page's own origin": 6.2, 6.3, 6.7.
@@ -145,25 +145,25 @@ Choices the design leaves open, made here:
     - Test "Req 15.4, 15.6: a Rule_Text holding markup and a web address appears as text and holds no link": 15.4, 15.6.
     - Test "Req 8.1, 8.2, 8.3, 8.5: the three dates and `date_read` appear, each beside its source's name": 8.1, 8.2, 8.3, 8.5.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 7.1, 7.2, 7.3, 7.4, 8.1, 8.2, 8.3, 8.5, 9.8, 11.11, 15.1, 15.3, 15.4, 15.6, 14.8_
-  - [ ] 6.2 Implement `render` in `src/page/dom.ts`
+  - [~] 6.2 Implement `render` in `src/page/dom.ts`
     - Start the file with `/// <reference lib="dom" />` so that `npm run check` passes with the unchanged `tsconfig.json`. Set text only with `textContent` or text nodes. Create no `<a>` and no element with `href`. Write the Rule_Heading and the Rule_Text once, only for a listed view.
     - Demo path: step 2 and part of step 6. Not run: the page cannot be opened until tasks 9, 10 and 11 are done.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 7.1, 7.2, 7.3, 8.1, 8.2, 8.3, 8.5, 9.8, 15.1, 15.3, 15.4_
-  - [ ] 6.3 Write `tests/page-render-markup.property.test.ts`
+  - [~] 6.3 Write `tests/page-render-markup.property.test.ts`
     - **Property 5: No Shown_Cell, statement or label is rendered as a link or as markup.** At least 100 cases. URL-shaped, angle-bracket and ampersand, and script-shaped strings planted in generated cells. Validates 6.1, 6.2, 6.4, 6.5.
     - _Requirements: 6.1, 6.2, 6.4, 6.5_
-  - [ ] 6.4 Write `tests/page-render-disclaimer.property.test.ts`
+  - [~] 6.4 Write `tests/page-render-disclaimer.property.test.ts`
     - **Property 6: The Disclaimer appears exactly once when, and only when, the page lists accounts.** At least 100 cases. Validates 7.1, 7.3, 9.8.
     - _Requirements: 7.1, 7.3, 9.8_
-  - [ ] 6.5 Write `tests/page-render-dates.property.test.ts`
+  - [~] 6.5 Write `tests/page-render-dates.property.test.ts`
     - **Property 7: Every source date is shown, labelled, and taken only from the Answer.** At least 100 cases. Three distinct made-up date texts. Validates 8.1 to 8.5.
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
-  - [ ] 6.6 Write `tests/page-render-rule.property.test.ts`
+  - [~] 6.6 Write `tests/page-render-rule.property.test.ts`
     - **Property 16 (rendering half): The Rule_Text and its heading appear once with a list and nowhere else, as text only.** At least 100 cases. Generated Rule_Texts with a Banned_Word, markup, a web address, spaces and a line break inside; generated view models of every kind. Validates 15.1, 15.2, 15.3, 15.4, 11.10.
     - _Requirements: 11.10, 15.1, 15.2, 15.3, 15.4_
 
 - [ ] 7. Load the nine files, read the boxes, remove the disk notice (`src/page/dom.ts`, second part)
-  - [ ] 7.1 Write example tests in `tests/page-load.test.ts`
+  - [~] 7.1 Write example tests in `tests/page-load.test.ts`
     - Uses the made-up document of task 6.1 and a made-up `fetch` that records its calls.
     - Test "Req 13.15: `resolveFileUrl` returns each `FILE_ORDER` path as it is, and neither it nor `resolveModuleUrl` returns an address that begins with a slash, holds `../` or names a scheme or a host": 13.14, 13.15, 13.16.
     - Test "Req 12.3, 12.9: `loadAllFiles` asks for exactly the nine `FILE_ORDER` paths, Rule_File included, with the same request every time, whatever else is in the page": 12.3, 12.7, 12.9.
@@ -172,12 +172,12 @@ Choices the design leaves open, made here:
     - Test "Req 9.6: `readBoxes` trims only the two ends of the postcode text and passes the reach text on raw": 9.6.
     - Test "Req 13.11: `removeDiskNotice` removes the element `disk-notice` on `http:`, leaves it on `file:`, and fetches nothing": 13.11.
     - _Requirements: 9.6, 10.1, 10.4, 10.6, 12.3, 12.4, 12.5, 12.7, 12.9, 13.11, 13.14, 13.15, 13.16, 14.8_
-  - [ ] 7.2 Implement `resolveFileUrl`, `resolveModuleUrl`, `loadAllFiles`, `readBoxes` and `removeDiskNotice` in `src/page/dom.ts`
+  - [~] 7.2 Implement `resolveFileUrl`, `resolveModuleUrl`, `loadAllFiles`, `readBoxes` and `removeDiskNotice` in `src/page/dom.ts`
     - Each takes its `fetch`, document or location as a parameter. Addresses are relative, never built from `location.origin`. Nothing varies with the postcode or the reach.
     - _Requirements: 9.6, 12.3, 12.4, 12.5, 12.7, 12.9, 13.11, 13.14, 13.15_
 
 - [ ] 8. Build the page state from the loaded files (`src/page/dom.ts`, third part)
-  - [ ] 8.1 Write example tests in `tests/page-state.test.ts`
+  - [~] 8.1 Write example tests in `tests/page-state.test.ts`
     - Made-up file texts as strings; no file is read.
     - Test "Req 2.1: `buildPageState` parses the nine texts with the existing readers, calls `joinAccounts`, and `answerFor` calls `computeAnswer` for the typed postcode and the chosen reach": 2.1.
     - Test "Req 10.4: a reader that throws on a made-up file gives a load-error view that carries the reader's own message and lists nothing": 10.1, 10.4, 10.5.
@@ -185,15 +185,15 @@ Choices the design leaves open, made here:
     - Test "Req 1.4: a second `answerFor` with another reach uses the new reach and reads no file again": 1.4, 12.9.
     - Test "Req 2.5, 3.14: the state holds no filter or count limit of its own, and the Left_Out_Count is not passed to the view": 2.5, 3.14.
     - _Requirements: 1.4, 2.1, 2.5, 3.14, 10.1, 10.4, 10.5, 10.7, 10.8, 12.9, 14.8_
-  - [ ] 8.2 Implement `PageState`, `buildPageState` and `answerFor` in `src/page/dom.ts`
+  - [~] 8.2 Implement `PageState`, `buildPageState` and `answerFor` in `src/page/dom.ts`
     - Uses `parseAccountsTable`, the trade-names reader, the register, offices and gazetteer readers, `joinAccounts` and `computeAnswer` exactly as they stand. Parsed once, reused by every submit. Catches a reader's throw and turns it into a load-error view. Do not edit any of those files.
     - _Requirements: 1.4, 2.1, 2.5, 10.1, 10.4, 10.5, 10.7, 12.9_
-  - [ ] 8.3 Write `tests/page-model.property.test.ts`
+  - [~] 8.3 Write `tests/page-model.property.test.ts`
     - **Requirement 2.6 model property: for any made-up Accounts_Table, Register, Offices_Copy, Gazetteer_Copy, Postcode and Reach, the entries the page shows are, in the same order, those of the Listed_Accounts of `computeAnswer` for the same inputs.** At least 100 cases. The expected entries come from calling `computeAnswer` on the generated inputs, never from the page's own output.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 
 - [ ] 9. Wire the submit (`src/page/dom.ts`, last part)
-  - [ ] 9.1 Write example tests in `tests/page-submit.test.ts`
+  - [~] 9.1 Write example tests in `tests/page-submit.test.ts`
     - Uses the made-up document, a made-up `fetch`, a made-up storage object and a made-up `location` and `history` that each fail the test when the typed text appears in a call.
     - Test "Req 1.8: a submit event calls `preventDefault`, shows the Answer for the two boxes' values at that moment, and leaves `location` and `history` untouched": 1.8, 12.6.
     - Test "Req 1.3, 1.4: the Reach_Box starts at 10 in the made-up page and a changed value is used for the next Answer": 1.3, 1.4.
@@ -203,19 +203,19 @@ Choices the design leaves open, made here:
     - Test "Req 12.9: the requests for `accounts.csv`, `trade-names.csv` and `low-cost-rule.txt` are sent on load whether the boxes hold a valid value, an invalid one or nothing, and are identical each time": 12.9.
     - Test "Req 1.1: the Answer is written below the two boxes": 1.1.
     - _Requirements: 1.1, 1.3, 1.4, 1.8, 9.10, 12.1, 12.2, 12.6, 12.9, 14.8_
-  - [ ] 9.2 Implement `wireSubmit` and the start-up call in `src/page/dom.ts`
+  - [~] 9.2 Implement `wireSubmit` and the start-up call in `src/page/dom.ts`
     - Start-up: `removeDiskNotice`, then one `loadAllFiles`, then `buildPageState`, then `wireSubmit`. The handler calls `preventDefault`, reads the boxes, calls `answerFor`, `buildViewModel` and `render`. No cookies, no storage, no address-bar write.
     - Demo path: step 2 and part of step 6. After tasks 9, 10 and 11, the page is opened by hand outside the tasks and noted in the build log. Not run until the Hand_Check.
     - _Requirements: 1.1, 1.4, 1.8, 9.10, 12.1, 12.2, 12.6, 12.9_
-  - [ ] 9.3 Write `tests/page-submit-private.property.test.ts`
+  - [~] 9.3 Write `tests/page-submit-private.property.test.ts`
     - **Property 12: The typed postcode and reach never reach a storage call, a request or the address bar.** At least 100 cases. The typed texts carry a marker that no fixed address or argument holds. Validates 12.1, 12.2, 12.6.
     - _Requirements: 12.1, 12.2, 12.6_
-  - [ ] 9.4 Write `tests/page-requests.property.test.ts`
+  - [~] 9.4 Write `tests/page-requests.property.test.ts`
     - **Property 13: The set of requested files never grows beyond the fixed list and never varies with the boxes.** At least 100 cases. Generated submit sequences with valid, invalid and empty boxes. Validates 12.3, 12.4, 12.5, 12.7, 12.9.
     - _Requirements: 12.3, 12.4, 12.5, 12.7, 12.9_
 
 - [ ] 10. The page (`index.html`)
-  - [ ] 10.1 Write example tests in `tests/page-index.test.ts`
+  - [~] 10.1 Write example tests in `tests/page-index.test.ts`
     - Reads the repository's own `index.html` as text, and no other file. Written before task 10.2.
     - Test "Req 1.1, 1.2, 1.6: one text input and one number input, each with a `label for`, the reach labelled 'kilometres'": 1.1, 1.2, 1.6.
     - Test "Req 1.3: the Reach_Box holds the value 10": 1.3.
@@ -225,16 +225,16 @@ Choices the design leaves open, made here:
     - Test "Req 13.14, 13.15, 13.16: the script source is `./dist/page/dom.js` and no address in the file begins with a slash or names a scheme or a host": 13.14, 13.15, 13.16, 13.17.
     - Test "Req 13.11: the element `disk-notice` holds the plain sentence that the page needs the Dev_Server": 13.11.
     - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 6.2, 6.3, 9.10, 11.11, 13.11, 13.14, 13.15, 13.16, 13.17, 14.8_
-  - [ ] 10.2 Write `index.html` at the root of the repository
+  - [~] 10.2 Write `index.html` at the root of the repository
     - As the design gives it. Holds none of the Rule_Text's words and no bank name. Uses only relative addresses.
     - Demo path: step 2 and part of step 6. After this task and tasks 9 and 11, the page is built with `npm run build`, served with `npm run dev` and opened by hand, outside the tasks, and noted in the build log. Not run until the Hand_Check.
     - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 6.2, 6.3, 9.10, 11.7, 13.11, 13.14, 13.15, 14.1, 15.5_
-  - [ ] 10.3 Write `tests/page-naming.property.test.ts`
+  - [~] 10.3 Write `tests/page-naming.property.test.ts`
     - **Property 17: No System-written sentence, label or heading says "account" without "low-cost" before it.** At least 100 cases. Strings gathered from the exported constants, the labels of generated Answers, the two `postcode-answer` statements (none nearby, and postcode not in the gazetteer) as the Answer gives them, the `firstFailure` messages for generated failure subsets, and the button label read from `index.html`. Validates 11.11, 11.12.
     - _Requirements: 11.11, 11.12_
 
 - [ ] 11. The Dev_Server (`scripts/dev-server.mjs`)
-  - [ ] 11.1 Write example tests in `tests/dev-server.test.ts`
+  - [~] 11.1 Write example tests in `tests/dev-server.test.ts`
     - Starts `createServer` on a free loopback port with a made-up root under a temporary path: a made-up `keys.csv`, `accounts.csv`, `trade-names.csv`, `low-cost-rule.txt`, `index.html`, a file under `dist/` and a file under `data/cache/`. It never reads the repository's `data/`, the real Rule_File or the real Keys_File, and makes no call to any other site.
     - Test "Req 13.3: the page, a `dist/` file, a `data/cache/` file and the three named `data/accounts/` files are served": 13.3.
     - Test "Req 13.5, 13.18: the made-up `keys.csv` and another file of `data/accounts/` are answered as not found, and the made-up `low-cost-rule.txt` is served": 13.5, 13.18.
@@ -242,19 +242,19 @@ Choices the design leaves open, made here:
     - Test "Req 13.6: the server listens on `127.0.0.1` only": 13.6.
     - Test "Req 13.4: the script imports only `node:` modules": 13.4.
     - _Requirements: 13.3, 13.4, 13.5, 13.6, 13.12, 13.18, 14.8_
-  - [ ] 11.2 Implement `SERVED`, `resolveServedPath`, `createServer` and `main` in `scripts/dev-server.mjs`
+  - [~] 11.2 Implement `SERVED`, `resolveServedPath`, `createServer` and `main` in `scripts/dev-server.mjs`
     - Node's `http` only. The whitelist is fixed. `main` uses port 5173 unless `PORT` is set, stops with a plain message when the port is taken, and runs only when the file is the entry point. Never started by a test against the repository's `data/`.
     - Demo path: serves step 2 and part of step 6. Not run until the Hand_Check.
     - _Requirements: 13.3, 13.4, 13.5, 13.6, 13.7_
-  - [ ] 11.3 Write `tests/dev-server.property.test.ts`
+  - [~] 11.3 Write `tests/dev-server.property.test.ts`
     - **Property 14: The Dev_Server never serves a file outside its whitelist, for any way of writing a forbidden path.** At least 100 cases. Generated traversal depth, percent-encoding, backslash runs and case variants aimed at `keys.csv`, a near-miss of `low-cost-rule.txt` and other names under `data/accounts/`; the three exact whitelisted paths resolve. Calls `resolveServedPath` directly.
     - _Requirements: 13.3, 13.5_
-  - [ ] 11.4 Write `tests/page-addresses.property.test.ts`
+  - [~] 11.4 Write `tests/page-addresses.property.test.ts`
     - **Property 15: Every address the page or its build asks for is relative.** At least 100 cases. Each address (the script source of `index.html` and `resolveFileUrl` of each `FILE_ORDER` path) is resolved against `http://127.0.0.1:5173/night-teller/index.html`, stays under `/night-teller/`, and with that prefix removed is an entry of `SERVED`.
     - _Requirements: 13.14, 13.15, 13.16_
 
 - [ ] 12. Test the build
-  - [ ] 12.1 Write `tests/page-build.test.ts`
+  - [~] 12.1 Write `tests/page-build.test.ts`
     - Runs `tsc -p tsconfig.page.json` as a child process with `--outDir` set to a temporary folder. It never writes the repository's `dist/`. Test timeout 90000 ms.
     - Test "Req 13.1, 13.13: the build succeeds and `dom.js` exists under the temporary `page/` folder": 13.1, 13.13.
     - Test "Req 13.15, 13.16: the emitted modules' import specifiers are relative, with no leading slash, scheme or host": 13.15, 13.16.
@@ -262,13 +262,13 @@ Choices the design leaves open, made here:
     - _Requirements: 13.1, 13.13, 13.15, 13.16, 14.8_
 
 - [ ] 13. Keep the rule's words out of the code
-  - [ ] 13.1 Write `tests/rule-words.test.ts`
+  - [~] 13.1 Write `tests/rule-words.test.ts`
     - The one test allowed to read `data/accounts/low-cost-rule.txt`: by that path alone, with no listing and no pattern of `data/accounts/`, and no other file there (Requirement 14.6).
     - Test "Req 15.8: no non-empty line of the Rule_File appears in any file of `src/`, `tests/` or `scripts/`, or in `index.html`": 15.5, 15.8. The failure message names the file and never prints the line. The test writes the Rule_Text into no output and no file. Lists the files of the three folders only, never `data/`.
     - _Requirements: 14.6, 15.5, 15.8, 14.8_
 
 - [ ] 14. Extend the name test to the new files
-  - [ ] 14.1 Write `tests/source-hygiene-plain-screen.test.ts`, a new file
+  - [~] 14.1 Write `tests/source-hygiene-plain-screen.test.ts`, a new file
     - Does not edit `tests/source-hygiene.test.ts` or any account-join test. Uses the same minimum cell length and reasoning as that test, stated in the file.
     - Test "Req 11.7, 11.8: no string of the name columns of `accounts.csv` or `trade-names.csv` appears in `src/page/*.ts`, `scripts/dev-server.mjs` or `index.html`": 11.7, 11.8. When it fails, the failure message names the file and the row number and never prints the cell's text.
     - Test "Req 12.4: no file of `src/page/` names the keys file, `data/timetables/` or `data/derived/`": 12.4, 12.5. Build the pattern from parts so that this test file does not name the keys file itself.
@@ -277,14 +277,14 @@ Choices the design leaves open, made here:
     - _Requirements: 11.6, 11.7, 11.8, 12.4, 12.5, 14.8_
 
 - [ ] 15. Checkpoint - Ensure all tests pass
-  - [ ] 15.1 Run `npm run check` and `npm test`
+  - [~] 15.1 Run `npm run check` and `npm test`
     - Claim a pass only after seeing both pass in this session. Report any failing test and its smallest counterexample; do not weaken, skip or edit a test to make it pass. Ask Daniel if a test fails.
     - _Requirements: 13.12, 14.5, 14.6_
-  - [ ] 15.2 Check the untouched files with `git status`
+  - [~] 15.2 Check the untouched files with `git status`
     - Run `git status` only (no `git diff`, `git log` or `git show`). Report whether anything under `src/accounts/`, `src/register/`, `src/offices/`, `src/gazetteer/`, `src/join/`, `src/distance/`, `src/answer/`, `src/accept/`, `tests/acceptance/`, `scripts/accept.mjs`, `data/accounts/`, `docs/research/` or `tsconfig.json` shows a change from this spec's work. Change nothing.
     - _Requirements: 13.7, 13.10_
 
-- [ ] 16. Run `npm run accept`, record the result, and stop for the Walk and the Hand_Check
+- [~] 16. Run `npm run accept`, record the result, and stop for the Walk and the Hand_Check
   - Run `npm run accept`. If it prints `keys file missing`, report that and change nothing. Do not create, copy or fake a keys file. Do not open it. If it runs, report only what it prints.
   - Give the one-line record for `docs/kiro/log.md`: what changed and which tests cover it. The agent does not write that file.
   - Then stop. The page is "not run" in every text. The agent does not start the Dev_Server and does not call the page working.
