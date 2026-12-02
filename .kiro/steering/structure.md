@@ -6,6 +6,10 @@ data/accounts/         Hand-built account data
   accounts.csv         Bank account table, with source page address (shown as text, never as a link) and date read
   trade-names.csv      Trade name to legal name map
   low-cost-rule.txt    Rule for what counts as low-cost
+data/cache/            Saved copies of federal files, which Daniel commits
+  fdic-institutions.json, fdic-institutions.note.json
+  fdic-offices.json, fdic-offices.note.json
+  census-gazetteer.txt, census-gazetteer.note.json
 docs/research/         Reference pages made before the build, outside Kiro. Read, never edited.
   product.md, tech.md, decision.md, story.md, acceptance.md, core-step.md,
   three-minutes.md, kiro-surface.md, DATA-NOTE.md
@@ -18,13 +22,22 @@ src/                   Source (pure functions over saved files)
   register/            read-register.ts
   join/                normalise-name.ts, domain.ts, join.ts
   accept/              key-checker.ts
+  offices/             read-offices.ts
+  gazetteer/           read-gazetteer.ts
+  distance/            great-circle.ts
+  answer/              answer.ts
 scripts/               Scripts outside the core
   accept.mjs           Acceptance runner (`npm run accept`); the only code that opens the keys file
+  fetch-register.mjs   Fetches the FDIC institutions file; only Daniel runs it
+  fetch-offices.mjs    Fetches the FDIC offices file (`npm run fetch:offices`); only Daniel runs it
+  fetch-gazetteer.mjs  Fetches the Census ZIP gazetteer (`npm run fetch:gazetteer`); only Daniel runs it
   hooks/               Hook scripts and their `*.nodetest.mjs` tests
 tests/                 Tests
   *.test.ts            Example tests (Vitest)
   *.property.test.ts   Property tests (fast-check, run by Vitest)
   acceptance/account-join/  Acceptance tests of the account-join spec, frozen once accepted
+  acceptance/postcode-answer/  Acceptance test of the postcode-answer spec and run.mjs (the Postcode_Report), frozen once accepted
+  answer-generators.ts Shared generators for the answer's property tests (not a test)
   fixtures/            Made-up files the tests read
   hooks/               Hook tests
 accept-result.json     Written by the acceptance runner at the project root

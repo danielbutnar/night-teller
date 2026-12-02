@@ -23,7 +23,7 @@ Choices the design leaves open, made here:
 
 ## Tasks
 
-- [ ] 1. Update `structure.md` for the new layout
+- [x] 1. Update `structure.md` for the new layout
   - Edit `.kiro/steering/structure.md` only, as account-join task 1 did. Add under `src/`: `offices/read-offices.ts`, `gazetteer/read-gazetteer.ts`, `distance/great-circle.ts`, `answer/answer.ts`.
   - Add under `scripts/`: `fetch-offices.mjs`, `fetch-gazetteer.mjs` (`fetch-register.mjs` is already there; add it if the file lacks it).
   - Add under `tests/`: `acceptance/postcode-answer/` (the acceptance test of this spec and `run.mjs`, the Postcode_Report), and `answer-generators.ts` (shared generators, not a test).
