@@ -292,7 +292,7 @@ Choices the design leaves open, made here:
 
 **Daniel's step: the agent does not run this.** After task 18, lock the whole folder `tests/acceptance/postcode-answer/` (`answer.test.ts` already locked, plus `run.mjs`), in your own commit that says why. No later task writes there.
 
-- [ ] 19. Integration test on the real saved copies (`tests/answer.integration.test.ts`)
+- [x] 19. Integration test on the real saved copies (`tests/answer.integration.test.ts`)
   - Only after Daniel's commit of the saved copies and task 13.
   - Test "`computeAnswer` over the real saved copies and the real tables completes and returns one of the three answer kinds for a handful of Nevada postcodes": design "Integration test", Requirement 7.5. The postcodes are read at run time from `docs/research/postcodes-nevada.json` (read only, never written). The test asserts no count against a number written anywhere, writes no file and opens no network connection or keys file.
   - _Requirements: 7.5, 10.1, 10.2, 10.3_
