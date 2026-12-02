@@ -65,7 +65,7 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 3. WHEN an Answer lists more than one Listed_Account, THE System SHALL list them in ascending order of Bank_Distance.
 4. WHERE more than five Institutions have a Candidate_Account and a Bank_Distance within the Reach, THE System SHALL list the five with the smallest ranks under Requirement 6.
 5. THE System SHALL compute an Answer for a Reach of any finite number greater than zero.
-6. IF the Reach is not a finite number, or is zero, or is below zero, THEN THE System SHALL reject the request and SHALL say that the Reach must be a number greater than zero.
+6. IF the Reach is not a finite number, or is zero, or is below zero, THEN THE System SHALL reject the request and SHALL say exactly 'the Reach must be a number greater than zero'.
 7. FOR ALL Postcodes and Reaches, THE System SHALL give an Answer in which the number of Listed_Accounts is at most five and the Institutions of the Listed_Accounts are pairwise different (invariant property).
 8. FOR ALL Postcodes and Reaches r1 and r2 with r1 not larger than r2, every Listed_Account of the Answer for r1 SHALL be a Listed_Account of the Answer for r2 (monotonicity property). This holds with the cap of five, because an account that the wider Reach adds is farther than every account within the narrower Reach.
 
@@ -83,7 +83,8 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 4. THE System SHALL NOT estimate the Centre of a Postcode that the Gazetteer_Copy does not list, from a neighbouring Postcode or from any other value.
 5. IF the text of a request is not a five-digit Postcode, THEN THE System SHALL reject the request and SHALL say that a five-digit postcode is needed.
 6. WHEN a Postcode is found in the Gazetteer_Copy, THE System SHALL compare the Postcode by its five digits, as text, so that a leading zero is kept.
-7. THE test suite SHALL test criteria 1 to 6 on a made-up Gazetteer_Copy, and these tests SHALL run in `npm test` without a network call.
+7. THE test suite SHALL test criteria 1 to 6 and 8 on a made-up Gazetteer_Copy, and these tests SHALL run in `npm test` without a network call.
+8. WHEN a request is received, THE System SHALL accept the raw text of the request as a Postcode only WHEN that raw text consists of exactly five characters, each one of the digits 0 to 9, and nothing else, with no trimming of whitespace, no removal of non-digit characters and no other normalization of the raw text.
 
 ### Requirement 3: Measure distance as a straight line
 
@@ -117,7 +118,8 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 6. IF an Office carries no CERT, THEN THE System SHALL leave the Office out of every Bank_Distance and SHALL count the Office in the Left_Out_Count of the Answer.
 7. IF an Office carries no Office_Number, THEN THE System SHALL leave the Office out of every Bank_Distance and SHALL count the Office in the Left_Out_Count of the Answer.
 8. FOR ALL Offices that are not Open_Full_Service_Offices, THE System SHALL give the same Answer with the Office in the Offices_Copy as without it (invariant property).
-9. THE test suite SHALL test criteria 1 to 7 on a made-up Offices_Copy, and these tests SHALL run in `npm test` without a network call.
+9. THE test suite SHALL test criteria 1 to 7 and 10 on a made-up Offices_Copy, and these tests SHALL run in `npm test` without a network call.
+10. IF an Office lacks more than one of the position, the CERT and the Office_Number, THEN THE System SHALL count the Office once in the Left_Out_Count of the Answer, whatever the number of those fields that the Office lacks.
 
 ### Requirement 5: List only accounts of the table that the join tied
 
@@ -216,8 +218,9 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 7. IF the note of the Gazetteer_Copy is missing or is not readable, THEN THE System SHALL fail and SHALL say that `data/cache/census-gazetteer.note.json` is missing or is unreadable.
 8. IF a copy that the System reads has a record that lacks a field that the System needs for the record's use, THEN THE System SHALL leave that record out of the computation and SHALL count the left-out record in the Left_Out_Count of the Answer, for the copy that holds the record.
 9. THE System SHALL write no file when it computes an Answer.
-10. THE test suite SHALL test criteria 4 to 8 on made-up missing, unreadable and incomplete files, and these tests SHALL run in `npm test` without a network call.
+10. THE test suite SHALL test criteria 4 to 8 and 12 on made-up missing, unreadable and incomplete files, and these tests SHALL run in `npm test` without a network call.
 11. THE test suite SHALL test criterion 1 by running the computation with the network call function replaced by one that fails the test when called.
+12. WHEN the System leaves a record out under criterion 8, THE System SHALL use that record in no part of the computation and SHALL count the record once in the Left_Out_Count of the copy that holds it, whatever the number of needed fields that the record lacks, for every copy that the System reads (Requirement 4, criteria 5 to 7 and 10, state the same for an Office).
 
 ### Requirement 11: Download the offices of Nevada
 
@@ -328,8 +331,9 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 10. IF the Log_File is missing or is not readable, THEN THE Postcode_Report SHALL print that the baseline could not be read, SHALL state no defect, and SHALL exit with code zero.
 11. IF the Offices_Copy, the Gazetteer_Copy or one of their notes is missing, THEN THE Postcode_Report SHALL print which file is missing, SHALL print no Report_Count, and SHALL exit with code zero.
 12. THE Postcode_Report SHALL read from a Recorded_Run only the numbers after `postcodes=` and `pairs=`, whatever else the line holds, including when the line stands inside a row of the Log_File's table.
-13. THE test suite SHALL test criteria 1 to 12 on made-up log files, with a made-up Log_File path that the test passes in, including a made-up Recorded_Run that stands inside a table row, and these tests SHALL run in `npm test`.
+13. THE test suite SHALL test criteria 1 to 12 and 15 on made-up log files, with a made-up Log_File path that the test passes in, including a made-up Recorded_Run that stands inside a table row and a made-up Change_Line that names only one of the two counts while both counts fall, and these tests SHALL run in `npm test`.
 14. THE test suite SHALL NOT read the real Log_File.
+15. IF a Report_Count is lower than the number of the last Recorded_Run for the same count, and the Log_File holds one or more Change_Lines, THEN THE Postcode_Report SHALL treat a single Change_Line as excusing the fall of both counts, whichever count the text of that Change_Line names, and SHALL state no defect for either count.
 
 ### Requirement 16: Add the second part without changing the locked files
 
@@ -348,4 +352,7 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 7. THE npm script `accept` in `package.json` SHALL run the Postcode_Report after the existing runner, joined by `&&`.
 8. THE System SHALL leave `scripts/accept.mjs` unchanged.
 9. IF a check of `account-join` fails, THEN `npm run accept` SHALL fail.
-10. THE test suite SHALL test criteria 3 and 5 on the report's runner with made-up inputs, and criterion 7 on the text of a made-up `package.json`, and these tests SHALL run in `npm test`.
+10. THE test suite SHALL test criteria 3, 5, 11 and 12 on the report's runner with made-up inputs, including an input that makes the report fail unexpectedly and an input that makes the report state a defect, and criterion 7 on the text of a made-up `package.json`, and these tests SHALL run in `npm test`.
+11. THE Postcode_Report SHALL exit with code zero in every case, including when the Postcode_Report states a defect and including when its own script fails (Requirement 15, criterion 7, states the same for any counts).
+12. IF an unexpected error occurs inside the Postcode_Report, including a rejected asynchronous operation, THEN THE Postcode_Report SHALL catch the error, SHALL print the error's message, and SHALL exit with code zero.
+13. WHEN the existing runner of the npm script `accept` has finished, THE exit code of `npm run accept` SHALL be the exit code of the existing runner, because the Postcode_Report exits with code zero (criterion 7 joins them by `&&`; criterion 9 still makes `npm run accept` fail when a check of `account-join` fails).
