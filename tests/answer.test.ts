@@ -145,6 +145,14 @@ describe('a listed answer', () => {
     const none = compute([row(1, 1)], [inst(1)], [office(1, 101, 1)]);
     expect(JSON.stringify(none)).not.toMatch(/walking|door to door/i);
   });
+  it('lists an office exactly at the Reach despite rounding, and not one beyond it by 1e-9', () => {
+    // Requirement 3.5. The office lies 0.03 degrees north; 36 + 0.03 is not exactly 0.03 from 36 in floating point.
+    const reachKm = 3 * 0.01 * (Math.PI / 180) * 6371;
+    const rows = [row(1, 1)];
+    const offices = [office(1, 101, 0.03)];
+    expect(compute(rows, [inst(1)], offices, reachKm).kind).toBe('listed');
+    expect(compute(rows, [inst(1)], offices, reachKm * (1 - 1e-9)).kind).toBe('none-nearby');
+  });
 });
 
 describe('purity', () => {

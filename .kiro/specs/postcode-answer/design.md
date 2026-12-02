@@ -336,7 +336,7 @@ export function computeAnswer(
 2. Look up the Centre in `gazetteer.centres` by the exact five-character text. Missing → `postcode-not-in-gazetteer`, carrying the statement (which includes the Gazetteer_Copy's date, Requirement 8.6), all the `sourceDates` and the `leftOut` counts (Requirements 8.7 and the Left_Out_Count of the glossary).
 3. Group `offices` by `cert`. For each Institution with at least one `openFullService` office, compute its `Nearest_Office`: the office with the smallest `distanceKm(centre, office)`, ties broken by the smaller `officeNumber` (Requirement 6.6).
 4. Build the Candidate_Account for each Institution that has a Tied_Row: among the rows the Join tied to that Institution, the one with the lowest `row` number (Requirement 5.4, 5.5). An Institution with offices but no Tied_Row contributes no Listed_Account (Requirement 5 — the accounts table, not the register, decides what can be listed).
-5. Keep only Candidate_Accounts whose Institution has a `Bank_Distance` (a Nearest_Office exists) within `reach` (Distance ≤ reach, unrounded — Requirement 3.5).
+5. Keep only Candidate_Accounts whose Institution has a `Bank_Distance` (a Nearest_Office exists) within `reach` (the unrounded Distance is at most `reach` × (1 + `REACH_ROUNDING_ALLOWANCE`), where the constant is 1e-12 and absorbs floating-point rounding at the boundary, so that an office exactly at the Reach counts — Requirement 3.5).
 6. Sort by `(bankDistanceKm, cert)` ascending (Requirement 6.1, 6.2, 6.3) and take the first five (Requirement 1.1, 1.4).
 7. Zero remaining after step 6, but the Postcode was found → `none-nearby` (Requirement 7.1).
 8. Otherwise → `listed`.

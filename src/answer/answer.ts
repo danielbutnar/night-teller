@@ -75,6 +75,8 @@ export function validatePostcodeText(text: string): boolean {
   return typeof text === 'string' && /^[0-9]{5}$/.test(text);
 }
 
+// Absorbs floating-point rounding at the boundary, so that an office exactly at the Reach counts.
+export const REACH_ROUNDING_ALLOWANCE = 1e-12;
 export function computeAnswer(
   postcodeText: string,
   reach: number,
@@ -128,11 +130,11 @@ export function computeAnswer(
     if (current === undefined || r.row < current.row) candidateRow.set(cert, r);
   }
 
-  // Step 5: keep those with a Nearest_Office within the Reach (unrounded; exactly at the Reach counts).
+  // Step 5: keep those with a Nearest_Office within the Reach (unrounded; at most the Reach times (1 + REACH_ROUNDING_ALLOWANCE), so exactly at the Reach counts).
   const candidates: ListedAccount[] = [];
   for (const [cert, r] of candidateRow) {
     const n = nearest.get(cert);
-    if (n === undefined || n.km > reach) continue;
+    if (n === undefined || n.km > reach * (1 + REACH_ROUNDING_ALLOWANCE)) continue;
     candidates.push({
       row: r.row,
       cert,
