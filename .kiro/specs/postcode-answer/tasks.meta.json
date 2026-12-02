@@ -376,6 +376,11 @@
         "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
         "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
         "timestamp": 1796222134797
+      },
+      {
+        "executionId": "1fe1f0aa-04af-442f-8cdf-7e2021ab1105",
+        "chatSessionId": "sess_e9497857-c90b-4001-b4cd-89cbb49de0ca",
+        "timestamp": 1796227939439
       }
     ],
     "13.2 Implement `computeAnswer(postcodeText, reach, gazetteer, joinResults, offices, rows, sourceDates, leftOut)`": [
@@ -614,6 +619,18 @@
         "executionId": "993edc5c-45fd-4e50-be90-52b6c846439e",
         "chatSessionId": "sess_c012e48a-b6b6-43c3-9d38-86d2d0bdac71",
         "timestamp": 1796227728364
+      }
+    ],
+    "13. Compute the answer (`src/answer/answer.ts`, rest)": [
+      {
+        "executionId": "1fe1f0aa-04af-442f-8cdf-7e2021ab1105",
+        "chatSessionId": "sess_e9497857-c90b-4001-b4cd-89cbb49de0ca",
+        "timestamp": 1796227954700
+      },
+      {
+        "executionId": "1fe1f0aa-04af-442f-8cdf-7e2021ab1105",
+        "chatSessionId": "sess_e9497857-c90b-4001-b4cd-89cbb49de0ca",
+        "timestamp": 1796228435774
       }
     ]
   }

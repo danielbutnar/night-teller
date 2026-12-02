@@ -168,8 +168,8 @@ Choices the design leaves open, made here:
     - Create `src/answer/answer.ts` with the types `Centre`, `Answer`, `ListedAccount`, `SourceDates`, `LeftOutCounts` as the design gives them.
     - _Requirements: 1.5, 1.6, 2.5, 2.8_
 
-- [ ] 13. Compute the answer (`src/answer/answer.ts`, rest)
-  - [ ] 13.1 Write example tests in `tests/answer.test.ts`, and the shared generators in `tests/answer-generators.ts`
+- [x] 13. Compute the answer (`src/answer/answer.ts`, rest)
+  - [-] 13.1 Write example tests in `tests/answer.test.ts`, and the shared generators in `tests/answer-generators.ts`
     - Made-up institutions, rows, offices and gazetteer values only.
     - Test "a postcode not in the gazetteer: `postcode-not-in-gazetteer`, statement with the gazetteer date, all three source dates and the left-out counts": Requirements 2.2, 2.3, 2.4, 8.6, 8.7.
     - Test "the centre comes from the gazetteer only; a neighbouring postcode is never used": 2.3, 2.4.

@@ -145,3 +145,8 @@
 {"time":"2026-12-02T16:03:36.935Z","hook":"Tests after task","task":"12.1","passed":false,"testsPassed":284,"testsFailed":0}
 {"time":"2026-12-02T16:03:52.761Z","hook":"Guard the keys","path":"unread","result":"refused"}
 {"time":"2026-12-02T16:10:58.101Z","hook":"Tests after task","task":"12.2","passed":true,"testsPassed":697,"testsFailed":0}
+{"time":"2026-12-02T16:12:58.075Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-02T16:13:21.049Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-02T16:16:21.077Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-02T16:18:16.437Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-02T16:21:38.612Z","hook":"Tests after task","task":"13","passed":true,"testsPassed":711,"testsFailed":0}
