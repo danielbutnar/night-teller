@@ -1,0 +1,77 @@
+/// <reference lib="dom" />
+// The page's DOM glue (spec: plain-screen). Task 6.2: render only.
+// Every string is set with textContent or a text node. innerHTML is never set.
+// No <a> and no element with href is created. Status: not run in a browser.
+import {
+  DISCLAIMER,
+  DISTANCE_SENTENCE,
+  type ListedAccountView,
+  type ShownCell,
+  type SourceDatesView,
+  type ViewModel,
+} from './view-model.js';
+
+function make(doc: Document, tag: string, text?: string, className?: string): HTMLElement {
+  const el = doc.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (className !== undefined) el.className = className;
+  return el;
+}
+
+function cellLine(doc: Document, cell: ShownCell): HTMLElement {
+  const line = make(doc, 'div', undefined, 'cell');
+  line.appendChild(make(doc, 'span', `${cell.label}: `, 'label'));
+  line.appendChild(make(doc, 'span', cell.text, 'value'));
+  return line;
+}
+
+function accountItem(doc: Document, a: ListedAccountView): HTMLElement {
+  const li = make(doc, 'li', undefined, 'account');
+  li.appendChild(cellLine(doc, a.bankName));
+  li.appendChild(cellLine(doc, a.accountName));
+  li.appendChild(
+    make(doc, 'div', `Branch: ${a.branchAddress.street}, ${a.branchAddress.city} ${a.branchAddress.zip}`, 'cell'),
+  );
+  li.appendChild(make(doc, 'div', `Distance (km): ${a.bankDistanceKm}`, 'cell'));
+  li.appendChild(cellLine(doc, a.monthlyFee));
+  li.appendChild(cellLine(doc, a.feeWaivedHow));
+  li.appendChild(cellLine(doc, a.openingDeposit));
+  li.appendChild(cellLine(doc, a.overdraftRule));
+  li.appendChild(cellLine(doc, a.whoMayOpen));
+  li.appendChild(cellLine(doc, a.pageAddress));
+  li.appendChild(cellLine(doc, a.dateRead));
+  return li;
+}
+
+function sourceDatesBlock(doc: Document, d: SourceDatesView): HTMLElement {
+  const block = make(doc, 'div', undefined, 'source-dates');
+  block.appendChild(make(doc, 'p', `FDIC register of institutions, read on ${d.registerReadAt}`));
+  block.appendChild(make(doc, 'p', `FDIC offices copy, read on ${d.officesReadAt}`));
+  block.appendChild(make(doc, 'p', `Census gazetteer, read on ${d.gazetteerReadAt}`));
+  return block;
+}
+
+export function render(doc: Document, root: HTMLElement, vm: ViewModel): void {
+  root.replaceChildren();
+  switch (vm.kind) {
+    case 'listed': {
+      const list = make(doc, 'ul', undefined, 'accounts');
+      for (const a of vm.accounts) list.appendChild(accountItem(doc, a));
+      root.appendChild(list);
+      root.appendChild(make(doc, 'p', DISTANCE_SENTENCE));
+      root.appendChild(make(doc, 'h2', vm.ruleHeading));
+      root.appendChild(make(doc, 'p', vm.ruleText, 'rule-text'));
+      root.appendChild(sourceDatesBlock(doc, vm.sourceDates));
+      if (vm.showDisclaimer) root.appendChild(make(doc, 'p', DISCLAIMER, 'disclaimer'));
+      break;
+    }
+    case 'statement':
+      root.appendChild(make(doc, 'p', vm.statement, 'statement'));
+      root.appendChild(sourceDatesBlock(doc, vm.sourceDates));
+      break;
+    case 'rejected':
+    case 'load-error':
+      root.appendChild(make(doc, 'p', vm.message, vm.kind));
+      break;
+  }
+}

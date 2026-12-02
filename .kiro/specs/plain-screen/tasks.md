@@ -87,7 +87,7 @@ Choices the design leaves open, made here:
     - **Property 10: The first file to fail, in the fixed loading order, is the one named.** At least 100 cases. Generated subsets of the nine paths with generated reasons; for the Rule_File also empty and whitespace-only text. Validates 10.1, 10.2, 10.3, 10.5, 10.7.
     - _Requirements: 10.1, 10.2, 10.3, 10.5, 10.7_
 
-- [ ] 5. Build the view model (`src/page/view-model.ts`)
+- [x] 5. Build the view model (`src/page/view-model.ts`)
   - [x] 5.1 Write example tests in `tests/page-view-model.test.ts`, and the generators in `tests/page-generators.ts`
     - Made-up `Answer` values, `AccountRow` values and Rule_Texts only. Expected entries are derived in the test from the made-up inputs by a separate calculation, never from the view model's own output (Requirement 2.7).
     - Test "Req 3.1, 3.2, 3.4, 3.5: a listed Answer gives the bank, the account, the branch address, city and ZIP, the five terms cells, the page address and the date read, each under its label": 3.1, 3.2, 3.4, 3.5.
@@ -128,12 +128,12 @@ Choices the design leaves open, made here:
   - [x] 5.7 Write `tests/page-view-model-outcomes.property.test.ts`
     - **Property 8: Exactly one of four outcomes is shown, each with its one fixed or reused message.** At least 100 cases. Validates 9.1 to 9.5.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
-  - [-] 5.8 Write `tests/page-view-model-banned.property.test.ts`
+  - [x] 5.8 Write `tests/page-view-model-banned.property.test.ts`
     - **Property 11: No Banned_Word and no forbidden claim in any System-written string.** At least 100 cases. Cells and Rule_Texts that hold a Banned_Word still appear unchanged and are not scanned. Validates 5.3, 9.7, 11.1, 11.2, 11.10.
     - _Requirements: 5.3, 9.7, 11.1, 11.2, 11.10_
 
 - [ ] 6. Render the view model (`src/page/dom.ts`, first part)
-  - [-] 6.1 Write `tests/page-fake-dom.ts` and the example tests in `tests/page-render.test.ts`
+  - [x] 6.1 Write `tests/page-fake-dom.ts` and the example tests in `tests/page-render.test.ts`
     - `page-fake-dom.ts` is the test-local made-up document of the design. It is not a `*.test.ts` file.
     - Test "Req 6.1, 6.4: a `page_address` cell shaped like a web address is plain text in an element that is not a link and holds none": 6.1, 6.4.
     - Test "Req 6.2, 6.3: the rendered page holds no anchor, no `href`, no image, no frame and no address outside the Page's own origin": 6.2, 6.3, 6.7.
@@ -145,25 +145,25 @@ Choices the design leaves open, made here:
     - Test "Req 15.4, 15.6: a Rule_Text holding markup and a web address appears as text and holds no link": 15.4, 15.6.
     - Test "Req 8.1, 8.2, 8.3, 8.5: the three dates and `date_read` appear, each beside its source's name": 8.1, 8.2, 8.3, 8.5.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 7.1, 7.2, 7.3, 7.4, 8.1, 8.2, 8.3, 8.5, 9.8, 11.11, 15.1, 15.3, 15.4, 15.6, 14.8_
-  - [~] 6.2 Implement `render` in `src/page/dom.ts`
+  - [x] 6.2 Implement `render` in `src/page/dom.ts`
     - Start the file with `/// <reference lib="dom" />` so that `npm run check` passes with the unchanged `tsconfig.json`. Set text only with `textContent` or text nodes. Create no `<a>` and no element with `href`. Write the Rule_Heading and the Rule_Text once, only for a listed view.
     - Demo path: step 2 and part of step 6. Not run: the page cannot be opened until tasks 9, 10 and 11 are done.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 7.1, 7.2, 7.3, 8.1, 8.2, 8.3, 8.5, 9.8, 15.1, 15.3, 15.4_
-  - [~] 6.3 Write `tests/page-render-markup.property.test.ts`
+  - [-] 6.3 Write `tests/page-render-markup.property.test.ts`
     - **Property 5: No Shown_Cell, statement or label is rendered as a link or as markup.** At least 100 cases. URL-shaped, angle-bracket and ampersand, and script-shaped strings planted in generated cells. Validates 6.1, 6.2, 6.4, 6.5.
     - _Requirements: 6.1, 6.2, 6.4, 6.5_
-  - [~] 6.4 Write `tests/page-render-disclaimer.property.test.ts`
+  - [-] 6.4 Write `tests/page-render-disclaimer.property.test.ts`
     - **Property 6: The Disclaimer appears exactly once when, and only when, the page lists accounts.** At least 100 cases. Validates 7.1, 7.3, 9.8.
     - _Requirements: 7.1, 7.3, 9.8_
-  - [~] 6.5 Write `tests/page-render-dates.property.test.ts`
+  - [-] 6.5 Write `tests/page-render-dates.property.test.ts`
     - **Property 7: Every source date is shown, labelled, and taken only from the Answer.** At least 100 cases. Three distinct made-up date texts. Validates 8.1 to 8.5.
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
-  - [~] 6.6 Write `tests/page-render-rule.property.test.ts`
+  - [-] 6.6 Write `tests/page-render-rule.property.test.ts`
     - **Property 16 (rendering half): The Rule_Text and its heading appear once with a list and nowhere else, as text only.** At least 100 cases. Generated Rule_Texts with a Banned_Word, markup, a web address, spaces and a line break inside; generated view models of every kind. Validates 15.1, 15.2, 15.3, 15.4, 11.10.
     - _Requirements: 11.10, 15.1, 15.2, 15.3, 15.4_
 
 - [ ] 7. Load the nine files, read the boxes, remove the disk notice (`src/page/dom.ts`, second part)
-  - [~] 7.1 Write example tests in `tests/page-load.test.ts`
+  - [-] 7.1 Write example tests in `tests/page-load.test.ts`
     - Uses the made-up document of task 6.1 and a made-up `fetch` that records its calls.
     - Test "Req 13.15: `resolveFileUrl` returns each `FILE_ORDER` path as it is, and neither it nor `resolveModuleUrl` returns an address that begins with a slash, holds `../` or names a scheme or a host": 13.14, 13.15, 13.16.
     - Test "Req 12.3, 12.9: `loadAllFiles` asks for exactly the nine `FILE_ORDER` paths, Rule_File included, with the same request every time, whatever else is in the page": 12.3, 12.7, 12.9.

@@ -3,6 +3,10 @@
     "5.5 Write `tests/page-view-model-excluded.property.test.ts`": {
       "status": "passed",
       "lastRunTimestamp": 1796252730389
+    },
+    "5.8 Write `tests/page-view-model-banned.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796253215309
     }
   },
   "executionHistory": {
@@ -322,6 +326,11 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796252943830
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796253244219
       }
     ],
     "6.1 Write `tests/page-fake-dom.ts` and the example tests in `tests/page-render.test.ts`": [
@@ -334,6 +343,11 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796252952075
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796253242620
       }
     ],
     "6.2 Implement `render` in `src/page/dom.ts`": [
@@ -341,6 +355,16 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796250784386
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796253309074
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796253618749
       }
     ],
     "6.3 Write `tests/page-render-markup.property.test.ts`": [
@@ -348,6 +372,11 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796250784872
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796253683694
       }
     ],
     "6.4 Write `tests/page-render-disclaimer.property.test.ts`": [
@@ -355,6 +384,11 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796250785274
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796253685019
       }
     ],
     "6.5 Write `tests/page-render-dates.property.test.ts`": [
@@ -362,6 +396,11 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796250785780
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796253686234
       }
     ],
     "6.6 Write `tests/page-render-rule.property.test.ts`": [
@@ -369,6 +408,11 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796250786274
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796253687219
       }
     ],
     "7.1 Write example tests in `tests/page-load.test.ts`": [
@@ -376,6 +420,11 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796250786739
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796253688372
       }
     ],
     "7.2 Implement `resolveFileUrl`, `resolveModuleUrl`, `loadAllFiles`, `readBoxes` and `removeDiskNotice` in `src/page/dom.ts`": [
@@ -551,6 +600,13 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796252497223
+      }
+    ],
+    "5. Build the view model (`src/page/view-model.ts`)": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796253245013
       }
     ]
   }
