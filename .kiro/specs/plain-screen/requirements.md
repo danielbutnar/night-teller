@@ -1,0 +1,275 @@
+# Requirements Document
+
+## Introduction
+
+This spec covers one plain web page. The page has a box for a postcode, a box for the reach in kilometres, and below them the Answer of the spec `postcode-answer` as a list. For each Listed_Account the page shows the bank, the account, the branch address, the Bank_Distance, what the bank's own website says as the Accounts_Table gives it, the address of the account's page as text, and the date that page was read. The page adds no rule of its own about which accounts are listed: that is the rule of `postcode-answer`, and the page uses `computeAnswer` of `src/answer/answer.ts` as it stands.
+
+The accounts are the rows of `data/accounts/accounts.csv`. The certified accounts list is not used. The dated notes at the top of `docs/research/acceptance.md` and `docs/research/tech.md` govern. Their requirement sentences 1, 2, 3 and 5 are read here for the rows of the accounts table: 1 and 2 stand in the Answer of `postcode-answer` and the page only shows them; 3 is Requirement 8; 5 is Requirement 4 of this spec.
+
+**Out of scope, left to later specs:** publishing the page (GitHub Pages), the bus trip, closed branches struck out, the account-terms spec (which adds the column `page_says_meets_standards`), the designed screen (design, map, printable sheet), and the refresh of the saved copies. The page has no design, no map and no interface framework.
+
+**The page covers the demo path only in part.** `.kiro/steering/demo-path.md` step 2 (type 89169, the accounts in reach, nearest first) and part of step 6 (what the bank's own page says, the address of the page as text, the date read) are covered. The page shows no count of accounts reachable by bus and no sentence on what "low-cost" means, because the trip and Daniel's rule are outside this spec.
+
+**What the page reads.** The page reads only saved files from its own origin: the Register and its note, the Offices_Copy and its note, the Gazetteer_Copy and its note under `data/cache/`, and the Accounts_Table and the Trade_Names_Table under `data/accounts/`. It uses the existing code of `src/` (the readers, the Join and `computeAnswer`).
+
+**How the code reaches the browser (decided by Daniel).** The code of `src/` is compiled with the TypeScript compiler already in `package.json` (`tsc`, version 7.0.2) to plain JavaScript modules in a folder that git ignores. A small script that uses only Node's built-in `http` module serves the page, `data/cache/` and the two permitted files of `data/accounts/` on localhost, for use before the publishing spec. No package is added. A bundler, or any package not listed in `.kiro/steering/tech.md`, is not allowed without asking Daniel again; if the design finds that one is needed, the design step stops and asks. Opening `index.html` from disk is not supported.
+
+**Status: not run.** Nothing of this page has run in this repository. The page counts as working only after Daniel has seen it work by hand in his browser on real data, for the postcodes 89169 and 89115 with the reach 10 (Requirement 14). Until then every text about the page says "not run".
+
+**Test set, measure and pass line.** The test set is the made-up files of the tests (a made-up Accounts_Table, Register, Offices_Copy and Gazetteer_Copy, written under a temporary path or held in memory, never under `data/`) and the page's modules, run by Vitest. The measure is the result of the named tests, one or more for each acceptance criterion that a test can check. The pass line is that `npm test` passes with every one of those tests. The hand check of Requirement 14 is reported, and it is Daniel's, not a gate of `npm test`.
+
+## Glossary
+
+- **System**: the page, its modules in `src/`, the build script and the local server of this spec. The design step gives the product its name.
+- **Page**: the one web page of the System: `index.html` with the modules that it loads.
+- **Accounts_Table**, **Trade_Names_Table**, **Join**, **Tied_Row**, **Register**, **Institution**, **CERT**: as defined in `account-join`.
+- **Offices_Copy**, **Gazetteer_Copy**, **Postcode**, **Reach**, **Bank_Distance**, **Nearest_Office**, **Listed_Account**, **Answer**, **Source_Dates**, **Left_Out_Count**: as defined in `postcode-answer`.
+- **Answer_Computation**: the function `computeAnswer` of `src/answer/answer.ts`, with the readers and the Join that feed it.
+- **Shown_Cell**: one of the cells `bank_name_on_page`, `account_name`, `monthly_fee`, `fee_waived_how`, `opening_deposit`, `overdraft_rule`, `who_may_open_on_page`, `page_address` and `date_read` of the Accounts_Table row of a Listed_Account, taken by the row number of the Listed_Account.
+- **Empty_Cell**: a Shown_Cell that holds no character, or holds only whitespace.
+- **Empty_Cell_Text**: the text `not stated on the bank's page`.
+- **Postcode_Box**: the text input of the Page in which the user types a Postcode.
+- **Reach_Box**: the number input of the Page in which the user chooses the Reach in kilometres.
+- **Disclaimer**: the sentence `This app is not endorsed by, sponsored by or affiliated with any bank it names.`
+- **Who_Heading**: the words `Who may open it, as the bank's page says`.
+- **Banned_Words**: the words and phrases "free", "no fee", "no minimum", "certified", "guaranteed", "every account", "all banks", "door to door".
+- **Dev_Server**: the script of this spec that serves the Page on localhost with Node's built-in `http` module, started by `npm run dev`.
+- **Build**: the command `npm run build`, which compiles `src/` with `tsc` to plain JavaScript modules in the Build_Folder.
+- **Build_Folder**: the folder of compiled modules, named by the design step, kept out of git.
+- **Keys_File**: `data/accounts/keys.csv`, as defined in `account-join`.
+- **Hand_Check**: the check that Daniel makes by hand in his browser on real data (Requirement 14).
+
+## Requirements
+
+### Requirement 1: One page with a postcode box and a reach box
+
+**User Story:** As a caseworker, I want one plain page with a box for a postcode and a box for the reach, so that I can ask for the accounts near a postcode.
+
+**Source:** the brief of this spec (one plain page: a box for a postcode and, below it, the Answer). The reach of 10 kilometres is the reach that `npm run accept` uses (`postcode-answer`, Requirement 14). The plain number input in kilometres: Daniel's decision of this spec.
+
+#### Acceptance Criteria
+
+1. THE Page SHALL hold one Postcode_Box and one Reach_Box, and SHALL show the Answer below them.
+2. THE Reach_Box SHALL be a number input whose unit is kilometres, and the Page SHALL label it with the word "kilometres".
+3. WHEN the Page is first shown, THE Reach_Box SHALL hold the value 10.
+4. WHEN the user changes the value of the Reach_Box, THE Page SHALL use the new value as the Reach for the next Answer.
+5. THE Page SHALL use no interface framework, no map and no image, and SHALL load only its own modules from its own origin.
+6. THE Page SHALL give the Postcode_Box and the Reach_Box each a text label that a screen reader can read.
+7. THE test suite SHALL test criteria 1 to 4 and 6 on the Page's modules with a made-up document, and these tests SHALL run in `npm test` without a browser and without a network call.
+
+### Requirement 2: Show the Answer of the postcode-answer spec, and no other list
+
+**User Story:** As a caseworker, I want the page to list the accounts that the answer lists, so that the page and the answer never disagree.
+
+**Source:** the brief of this spec (the Answer of `postcode-answer` as a list; which accounts are listed is that spec's rule; this spec adds no rule of its own). `docs/research/acceptance.md`, requirements 1 and 2, read for the accounts table.
+
+#### Acceptance Criteria
+
+1. WHEN the Page shows an Answer, THE System SHALL obtain it from the Answer_Computation for the Postcode typed and the Reach chosen, from the saved files named in the Introduction.
+2. WHEN the Answer lists Listed_Accounts, THE Page SHALL show one entry for each Listed_Account, in the order of the Answer.
+3. THE Page SHALL show no account that the Answer does not list.
+4. THE Page SHALL leave out no Listed_Account of the Answer, and SHALL NOT reorder the Listed_Accounts of the Answer.
+5. THE Page SHALL apply no filter, ranking, count limit or other rule of its own to the Listed_Accounts.
+6. FOR ALL made-up Accounts_Tables, Registers, Offices_Copies, Gazetteer_Copies, Postcodes and Reaches, the entries that the Page shows SHALL be, in the same order, those of the Listed_Accounts of the Answer_Computation for the same inputs (model property).
+7. THE test suite SHALL test criteria 1 to 5 on made-up files, and SHALL derive the expected entries from the made-up inputs by a separate calculation, and SHALL NOT take an expected value from the Page's own output.
+
+### Requirement 3: Show, for each listed account, the facts of the Answer and of the table
+
+**User Story:** As a caseworker, I want each account's bank, account, branch, distance and terms in one place, so that I can read a person the facts from one entry.
+
+**Source:** the brief of this spec (the fields shown for each listed account). `.kiro/steering/data-sources.md`, "The accounts table" (every cell is text in the page's own words and figures; nothing is worked out from a cell). `.kiro/steering/product.md`, "What the user does on screen", item 2.
+
+#### Acceptance Criteria
+
+1. WHEN the Page shows a Listed_Account, THE Page SHALL show the Shown_Cell `bank_name_on_page` as the bank, and the Shown_Cell `account_name` as the account's name.
+2. WHEN the Page shows a Listed_Account, THE Page SHALL show the address, the city and the ZIP of the Nearest_Office, as the Answer carries them, as the branch's address.
+3. WHEN the Page shows a Listed_Account, THE Page SHALL show the Bank_Distance as the Answer carries it, in kilometres, and SHALL show no other distance.
+4. WHEN the Page shows a Listed_Account, THE Page SHALL show the Shown_Cells `monthly_fee`, `fee_waived_how`, `opening_deposit`, `overdraft_rule` and `who_may_open_on_page`, each under a label that names its column in plain words.
+5. WHEN the Page shows a Listed_Account, THE Page SHALL show the Shown_Cell `page_address` as the address of the account's page, and the Shown_Cell `date_read` as the date that page was read.
+6. THE Page SHALL label the source of the facts of criteria 4 and 5 as "the bank's own website".
+7. THE Page SHALL show each Shown_Cell, other than an Empty_Cell, as the Accounts_Table holds it, character for character, with no trimming, no case change, no rounding, no reformatting and no translation.
+8. THE Page SHALL compute no figure from a Shown_Cell, and SHALL NOT add, sum, compare, convert or classify the values of the cells `monthly_fee`, `opening_deposit` and `overdraft_rule`.
+9. THE Page SHALL show the Bank_Distance as the number that the Answer_Computation computed, in kilometres, and SHALL NOT describe it as a walking distance, a travel distance or a distance door to door.
+10. THE Page SHALL NOT show the cell `page_says_meets_standards` or the cell `legal_name_on_page` of any row.
+11. THE Page SHALL show for a Listed_Account no branch fact other than the address (ADDRESS, CITY and ZIP) and the Bank_Distance of its Nearest_Office.
+12. THE test suite SHALL test criteria 1 to 11 on a made-up Accounts_Table in which every Shown_Cell holds a distinct made-up text, and in which the cells `page_says_meets_standards` and `legal_name_on_page` hold made-up texts that the test then looks for in the Page's output and must not find.
+13. THE test suite SHALL test criterion 7 with made-up cells that hold leading and trailing spaces, doubled spaces, upper and lower case, a dollar sign and figures such as "$5 or $0", and SHALL find each cell in the output unchanged.
+
+### Requirement 4: Show an empty cell as "not stated on the bank's page"
+
+**User Story:** As a caseworker, I want a blank cell to read as "not stated", so that a blank is not mistaken for "nothing to pay".
+
+**Source:** `.kiro/steering/data-sources.md`, "The accounts table" (a fact the page does not state is left empty and shown as `not stated on the bank's page`). `docs/research/acceptance.md`, requirement 5, read for the accounts table (a page that could not be read: say that its terms were not read).
+
+#### Acceptance Criteria
+
+1. IF a Shown_Cell of a Listed_Account is an Empty_Cell, THEN THE Page SHALL show the Empty_Cell_Text in the place of that cell, under the label of that cell.
+2. THE Page SHALL show the Empty_Cell_Text for no Shown_Cell that is not an Empty_Cell.
+3. THE Page SHALL NOT show a blank, a dash, a zero or the word "none" in the place of an Empty_Cell.
+4. THE Page SHALL NOT infer from an Empty_Cell that a fee, a deposit or a rule does not exist.
+5. THE test suite SHALL test criteria 1 to 3 with a made-up Accounts_Table in which each Shown_Cell in turn is empty and in which one is whitespace only, and in which one cell holds a text that contains the Empty_Cell_Text as part of a longer text.
+
+### Requirement 5: Show who may open the account only in the bank's words
+
+**User Story:** As Daniel, I want the cell about who may open an account shown only as the bank's page says it, so that the page never decides who is eligible.
+
+**Source:** `.kiro/steering/data-sources.md`, "Who may open, as the bank's page says" (the cell is shown under those words; nothing is left out or reordered because of it; no text says or suggests that a bank will accept the person). `.kiro/steering/product.md`, "Never claimed".
+
+#### Acceptance Criteria
+
+1. WHEN the Page shows the Shown_Cell `who_may_open_on_page`, THE Page SHALL show it under the Who_Heading.
+2. THE Page SHALL NOT leave out a Listed_Account, and SHALL NOT change the order of the Listed_Accounts, because of the content of the cell `who_may_open_on_page`.
+3. THE Page SHALL NOT write any sentence that says or suggests that a bank will accept the person who asks, or that the person is eligible, or that the person qualifies.
+4. THE Page SHALL carry the cell `who_may_open_on_page` as the bank's own words, and SHALL NOT summarise, shorten, translate or reword it.
+5. THE test suite SHALL test criteria 1, 2 and 4 with made-up accounts whose cells `who_may_open_on_page` differ, including one that holds a word of the Banned_Words and one that is empty, and SHALL test criterion 3 on the sentences that the System itself writes for every kind of Answer.
+
+### Requirement 6: Show the page's address as text and link to no bank
+
+**User Story:** As Daniel, I want the bank's page shown as text and never as a link, so that the app sends nobody to a bank and claims nothing about it.
+
+**Source:** `.kiro/steering/product.md`, "What it must show to be believed" and "Never claimed" (the address of the account's page shown as text, never as a link). `.kiro/steering/tech.md`, "What the app must keep by itself".
+
+#### Acceptance Criteria
+
+1. THE Page SHALL show the Shown_Cell `page_address` as plain text, in an element that is not a link and does not hold a link.
+2. THE Page SHALL hold no anchor element, no element with an `href` attribute, no form with an `action` that leaves the Page's own origin, and no script or style or image or frame loaded from outside the Page's own origin.
+3. THE Page SHALL hold no logo and no image of any bank.
+4. THE Page SHALL show the Shown_Cell `page_address` as text even when the cell holds a text that has the form of a web address, and SHALL NOT turn any part of any Shown_Cell into a link.
+5. THE Page SHALL insert each Shown_Cell into the Page as text and never as markup, so that a cell that holds markup, such as an angle bracket or an ampersand, appears on the Page as the characters it holds.
+6. THE Page SHALL label the Shown_Cell `page_address` as the address of the account's page.
+7. THE test suite SHALL test criteria 1 to 5 on the output of the Page for a made-up Accounts_Table whose cells hold a web address, a text with angle brackets and an ampersand, and a text that looks like a script element, and SHALL search the output for anchor elements, `href` attributes and addresses outside the Page's own origin.
+
+### Requirement 7: Say once that no bank is behind the page
+
+**User Story:** As Daniel, I want the disclaimer under the list, so that nobody reads the page as a bank's.
+
+**Source:** `.kiro/steering/tech.md`, "What the app must keep by itself" (wherever banks are named, the app says once the sentence of the Disclaimer). `.kiro/steering/demo-path.md`, "Words".
+
+#### Acceptance Criteria
+
+1. WHEN the Page shows one or more Listed_Accounts, THE Page SHALL show the Disclaimer exactly once, below the list.
+2. THE Page SHALL show the Disclaimer as text, with no link.
+3. THE Page SHALL NOT show the Disclaimer more than once on the Page at any time.
+4. THE test suite SHALL test criteria 1 to 3 for an Answer of one Listed_Account and for an Answer of five Listed_Accounts, and SHALL count the occurrences of the Disclaimer in the output.
+
+### Requirement 8: Show the date of each source
+
+**User Story:** As a caseworker, I want the dates of the sources on the page, so that I know how old the answer is.
+
+**Source:** `docs/research/acceptance.md`, requirement 3, read for the accounts table. `docs/research/tech.md`, "What the app must keep by itself". `postcode-answer`, Requirement 8 (the Source_Dates are in every Answer).
+
+#### Acceptance Criteria
+
+1. WHEN the Page shows an Answer of any kind, THE Page SHALL show the date the Register was read, as the Answer's Source_Dates carry it.
+2. WHEN the Page shows an Answer of any kind, THE Page SHALL show the date of the Offices_Copy and the date of the Gazetteer_Copy, as the Answer's Source_Dates carry them.
+3. WHEN the Page shows a Listed_Account, THE Page SHALL show the Shown_Cell `date_read` beside that account.
+4. THE Page SHALL take each date from the Answer or from the Accounts_Table, and SHALL NOT type, compute or reformat any date.
+5. THE Page SHALL label each date with the name of the source that it belongs to.
+6. THE test suite SHALL test criteria 1 to 5 for an Answer that lists accounts, for an Answer that says none is nearby, and for an Answer that says the Postcode is not in the gazetteer, with made-up notes whose dates are distinct made-up texts.
+
+### Requirement 9: Say plainly when nothing is in reach, and when the postcode or the reach is wrong
+
+**User Story:** As a caseworker, I want a plain sentence when there is nothing to list, so that an empty page is not mistaken for a fault.
+
+**Source:** `postcode-answer`, Requirements 1, 2 and 7 (the statements and the two messages). `docs/research/acceptance.md`, requirement 2. `.kiro/steering/product.md`, "The real case it settles" (where nothing is in reach, the app says "none nearby" plainly).
+
+#### Acceptance Criteria
+
+1. IF the Answer says that no account is nearby, THEN THE Page SHALL show the statement that the Answer carries, as the Answer carries it, and SHALL list no account.
+2. IF the Answer says that the Postcode is not in the Census gazetteer that the app holds, THEN THE Page SHALL show the statement that the Answer carries, as the Answer carries it, and SHALL list no account.
+3. IF the text in the Postcode_Box is not exactly five digits, THEN THE Page SHALL show the message `a five-digit postcode is needed` and SHALL list no account.
+4. IF the value of the Reach_Box is not a finite number greater than zero, including when the box is empty, THEN THE Page SHALL show the message `the Reach must be a number greater than zero` and SHALL list no account.
+5. IF both the text of the Postcode_Box and the value of the Reach_Box are wrong, THEN THE Page SHALL show the message of the postcode first, as the Answer_Computation checks the postcode first.
+6. THE Page SHALL pass the text of the Postcode_Box to the Answer_Computation as typed, with no trimming of whitespace and no removal of characters.
+7. THE Page SHALL write no sentence of its own that says that no account exists, and SHALL NOT use the words "every" or "all banks" in a sentence that the System itself writes.
+8. THE Page SHALL show the Disclaimer under a list only, and SHALL NOT show it with a statement of criteria 1 to 4.
+9. THE test suite SHALL test criteria 1 to 6 and 8 on made-up files, with a made-up Postcode that no made-up Office reaches, a made-up Postcode that the made-up Gazetteer_Copy lacks, and made-up raw texts that hold a leading space, four digits, six digits, letters and nothing, and made-up Reach values of zero, a negative number, "abc" and nothing.
+
+### Requirement 10: Say which saved file cannot be read, and list nothing
+
+**User Story:** As Daniel, I want the page to name a file it cannot read, so that a missing copy is not mistaken for "nothing nearby".
+
+**Source:** Daniel's decision of this spec (if a saved file cannot be read, the page says which file and lists nothing). `postcode-answer`, Requirement 10 (the messages for the unreadable copies).
+
+#### Acceptance Criteria
+
+1. IF the Page cannot read a saved file that the Answer_Computation needs, because the file is missing, the server refuses the request, or the content is unreadable, THEN THE Page SHALL show the path of that file and say that it is missing or unreadable, and SHALL list no account.
+2. IF the Page cannot read a saved file, THEN THE Page SHALL NOT show a statement that no account is nearby.
+3. IF the Page cannot read more than one saved file, THEN THE Page SHALL name the first of them in the order in which the Page asks for them, and SHALL list no account.
+4. WHEN the Answer_Computation fails with the message of `postcode-answer` Requirement 10 for a copy or a note, THE Page SHALL show that message as the Answer_Computation gives it.
+5. IF the Accounts_Table or the Trade_Names_Table cannot be read, THEN THE Page SHALL name the file and list no account.
+6. THE test suite SHALL test criteria 1 to 5 with a made-up file loader that fails for each saved file in turn, with a made-up loader that answers with content that is not valid JSON, and with a made-up loader whose answer is a refusal.
+
+### Requirement 11: Keep every sentence of the page inside the claims the product allows
+
+**User Story:** As Daniel, I want the page to claim nothing it cannot back, so that the page stays honest.
+
+**Source:** `.kiro/steering/product.md`, "Never claimed". `postcode-answer`, Requirement 9, which this Requirement extends to the page. `.kiro/steering/working-agreement.md`, "Honesty".
+
+#### Acceptance Criteria
+
+1. THE Page SHALL NOT use any of the Banned_Words in any sentence, label or heading that the System itself writes.
+2. THE Page SHALL carry the Shown_Cells as the bank's own words, and SHALL NOT change, filter or refuse any Shown_Cell because it holds a word of the Banned_Words.
+3. THE Page SHALL NOT claim that anyone asked for the app, that any office answered, or that distance is the reason people have no account.
+4. THE Page SHALL NOT claim that the list holds every account or every bank, and SHALL NOT claim that a bank outside the table has no office in reach.
+5. THE Page SHALL NOT give advice to open a particular account.
+6. THE Page SHALL show no number that the System did not compute in the same run or take from a file that it reads, and SHALL show no figure of the research.
+7. THE System SHALL NOT hold in its source files the name of any bank, and SHALL NOT hold any fact about any one bank.
+8. THE name test of `account-join`, Requirement 7, SHALL cover the source files of this spec.
+9. THE test suite SHALL test criteria 1 and 3 to 5 on the sentences, labels and headings that the System itself writes for every kind of Answer and for every message of Requirements 9 and 10, and SHALL test criterion 2 with a made-up account name and a made-up fee cell that hold words of the Banned_Words and that appear unchanged.
+
+### Requirement 12: Keep nothing of what the user types, and call only its own origin
+
+**User Story:** As Daniel, I want the page to keep nothing that a user types and to call nothing but its own files, so that no private fact leaves the user's machine.
+
+**Source:** Daniel's decision of this spec. `.kiro/steering/data-sources.md`, "Rules for all sources" (nothing about private people is stored; the app does not keep what a user typed). `.kiro/steering/working-agreement.md`, "Scope" (the Keys_File is the answer sheet of the join; only the acceptance runner's code may read it).
+
+#### Acceptance Criteria
+
+1. THE Page SHALL NOT store the text of the Postcode_Box or the value of the Reach_Box in cookies, in local storage, in session storage, in a database of the browser, or in any file.
+2. THE Page SHALL NOT send the text of the Postcode_Box or the value of the Reach_Box to any address, including its own origin, in a request path, a query, a header or a body.
+3. THE Page SHALL make no network request except requests for its own modules and for the saved files named in the Introduction, each from its own origin.
+4. THE Page SHALL NOT request the Keys_File, and SHALL NOT request any file of `data/accounts/` other than `accounts.csv` and `trade-names.csv`.
+5. THE Page SHALL NOT request any file of `data/timetables/` or `data/derived/`.
+6. THE Page SHALL NOT write to the address bar the text of the Postcode_Box or the value of the Reach_Box.
+7. THE Page SHALL send, for each saved file, a request that is the same for every Postcode and every Reach.
+8. THE test suite SHALL test criteria 1 to 7 by running the Page's modules with a made-up file loader and a made-up storage object and a made-up location object that each fail the test when the typed text appears in a call, and with the list of requests that the made-up loader records.
+
+### Requirement 13: Build and serve the page with Node and tsc only
+
+**User Story:** As Daniel, I want the page built by the compiler already in the project and served by Node's own module, so that no new package enters the project.
+
+**Source:** Daniel's decision of this spec. `.kiro/steering/tech.md`, "Stack and versions" (no new dependency without asking) and "Commands" (`npm run build`, `npm run dev`). `.kiro/steering/structure.md` (the structure file lists every folder and script).
+
+#### Acceptance Criteria
+
+1. WHEN `npm run build` runs, THE Build SHALL compile the code of `src/` that the Page needs, with the `tsc` of `package.json`, to plain JavaScript modules in the Build_Folder.
+2. THE Build_Folder SHALL be named in `.gitignore`, so that git ignores it.
+3. WHEN `npm run dev` runs, THE Dev_Server SHALL serve the Page, the Build_Folder, the files of `data/cache/` and, of `data/accounts/`, only the files `accounts.csv` and `trade-names.csv`, on localhost.
+4. THE Dev_Server SHALL use only Node's built-in `http` module, with no package.
+5. IF a request asks for the Keys_File, or for any other file of `data/accounts/`, or for any file outside the Page, the Build_Folder, `data/cache/` and those two files, including by a path with `..`, an encoded path, a backslash or a different letter case, THEN THE Dev_Server SHALL answer that the file is not found and SHALL NOT read the file.
+6. THE Dev_Server SHALL listen on the loopback address only.
+7. THE System SHALL add no package to `package.json`, and SHALL ask Daniel again before using a bundler or any package not listed in `.kiro/steering/tech.md`.
+8. THE System SHALL add the scripts `build` and `dev` to `package.json` under those names, and SHALL leave the existing scripts unchanged.
+9. THE System SHALL update `.kiro/steering/structure.md` to list the Page, the Build_Folder, the Dev_Server and the new modules, in the same change that adds them.
+10. THE System SHALL leave unchanged the files of `src/` that `postcode-answer` and `account-join` own, except where Daniel allows the change; WHERE a file of `src/` cannot run in the browser as it stands, THE design step SHALL ask Daniel before changing it.
+11. THE Page SHALL NOT be opened from disk as a file, and the Page SHALL show a plain sentence that it needs the Dev_Server WHEN it is opened with the address scheme `file:`.
+12. THE test suite SHALL test criteria 3 to 6 on the Dev_Server started on a free loopback port with a made-up root folder that holds a made-up `keys.csv`, and SHALL test criteria 2, 7 and 8 on the text of the repository's own `.gitignore` and `package.json`, and these tests SHALL run in `npm test` without a network call to any other site and SHALL NOT read the real Keys_File.
+13. THE test suite SHALL test criterion 1 by running the Build into a temporary folder that the test passes in, and SHALL NOT write to the Build_Folder of the repository.
+
+### Requirement 14: Say "not run" until Daniel has seen the page work on real data
+
+**User Story:** As Daniel, I want the page called working only after I have seen it work, so that no claim runs ahead of the check.
+
+**Source:** `.kiro/steering/working-agreement.md`, "Done means" and "Honesty" (a part that has not run in this repository is "not run"; call it working only after seeing it work here on real data). `.kiro/steering/demo-path.md`, "When a task touches a step".
+
+#### Acceptance Criteria
+
+1. THE System SHALL describe the Page, in every text that it writes outside the tests, as "not run" until the Hand_Check has been made and recorded by Daniel.
+2. THE Hand_Check SHALL be made by Daniel in his browser, on the real saved files, through the Dev_Server, for the Postcode 89169 and the Postcode 89115, each with the Reach 10.
+3. THE Hand_Check SHALL record, for each of the two Postcodes, what the Page showed: the Listed_Accounts or the statement, the dates, the Disclaimer and the absence of any link to a bank.
+4. THE Hand_Check SHALL name the step of `.kiro/steering/demo-path.md` that it covers: step 2, and part of step 6.
+5. THE System SHALL NOT run a browser, a headless browser or a browser-test package, and SHALL add none.
+6. THE test suite SHALL run the Page's modules in Vitest against made-up files, and no test SHALL read a saved file under `data/accounts/` other than through the readers of `src/`, SHALL write under `data/`, or SHALL take an expected value from the Page's own output.
+7. THE last task of this spec SHALL ask Daniel to make the Hand_Check, and SHALL record "not run" for the Page until he has recorded it.
+8. THE name of each test of this spec SHALL carry the number of the Requirement and of the criterion that the test checks.
