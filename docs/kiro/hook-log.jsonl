@@ -215,3 +215,4 @@
 {"time":"2026-12-02T18:22:29.609Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-12-02T18:22:36.243Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-12-02T18:24:28.758Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-02T18:31:53.328Z","hook":"Guard research and secrets","path":"tests/acceptance/postcode-answer/run.mjs","result":"refused"}
