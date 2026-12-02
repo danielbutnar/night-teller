@@ -222,6 +222,7 @@ Text for a README section. After each line: the kind of duty. Items whose terms 
 >
 > - Postcode areas: U.S. Census Bureau, U.S. Gazetteer Files; for Nevada also the Census Bureau's 2010 relationship file of postcode areas to counties. [requested: the Census Bureau's Public-Use Statement asks data users to cite it as the source of the original data]
 > - Accounts: the facts were read by the author on each bank's own website, on the dates that `docs/kiro/data-terms.md`, section 6, gives. Banks are named in plain text only. This app is not endorsed by, sponsored by or affiliated with any bank it names. [the entry's own notice: no bank's terms ask for a credit]
+> - No bank's site is linked. Two banks' terms forbid linking to any part of their sites for a public purpose without written consent, so one rule holds for every bank: each fact names its source as the bank's own website, with the page's address as text and the date it was read. [the entry's own notice: why no bank's site is linked]
 > - Aerial photographs: Map services and data available from U.S. Geological Survey, National Geospatial Program. [requested]
 > - Aerial photographs: USDA, USGS The National Map: Orthoimagery. [requested; the service's own credit line. It ends with a data date; use the date of the data the app actually read]
 > - Aerial photographs: Users should acknowledge USDA Farm Production and Conservation - Business Center, Geospatial Enterprise Operations. [requested; from a third-party copy of the USDA's terms]
