@@ -125,8 +125,8 @@ Choices the design leaves open, made here:
   - The names then go into the reader and its tests (task 10) as the header line gives them.
   - _Requirements: 13.3, 13.10_
 
-- [ ] 10. Read the gazetteer (`src/gazetteer/read-gazetteer.ts`)
-  - [~] 10.1 Write example tests in `tests/read-gazetteer.test.ts`
+- [x] 10. Read the gazetteer (`src/gazetteer/read-gazetteer.ts`)
+  - [x] 10.1 Write example tests in `tests/read-gazetteer.test.ts`
     - Made-up text with the header names found in task 9 and a pipe delimiter. Do not read `data/cache/`.
     - Test "reads the postcode, latitude and longitude of well-formed rows, the postcode as five-digit text with a leading zero kept": Requirements 13.3, 2.1, 2.6.
     - Test "a row whose postcode is not exactly five digits is left out and counted in `leftOut`": 13.4.
@@ -135,15 +135,15 @@ Choices the design leaves open, made here:
     - Test "a file without the expected header throws naming `data/cache/census-gazetteer.txt`": 10.6.
     - Test "`parseGazetteerNote` returns `requestedAt` and `rowsReceived`; invalid JSON or a missing field throws naming `data/cache/census-gazetteer.note.json`": 10.7, 8.3.
     - _Requirements: 2.1, 2.6, 8.3, 10.6, 10.7, 12.8, 13.3, 13.4, 13.5, 13.7_
-  - [ ] 10.2 Implement `parseGazetteer(text)`, `parseGazetteerNote(json)` and the types `GazetteerReadResult`, `GazetteerNote`
+  - [x] 10.2 Implement `parseGazetteer(text)`, `parseGazetteerNote(json)` and the types `GazetteerReadResult`, `GazetteerNote`
     - Pure. No file access. Column names as task 9 reported them.
     - _Requirements: 13.3, 13.4, 13.5, 12.8, 2.6_
-  - [ ] 10.3 Write property test in `tests/read-gazetteer.property.test.ts`
+  - [x] 10.3 Write property test in `tests/read-gazetteer.property.test.ts`
     - **Property 8 (gazetteer half): A left-out row is counted once, never used.** At least 100 cases. Generated rows with a postcode that is not exactly five digits are absent from `centres` and counted once each in `leftOut`. Validates 13.4.
     - _Requirements: 13.4_
 
-- [ ] 11. Write the acceptance tests of this spec, then stop for Daniel (`tests/acceptance/postcode-answer/`)
-  - [ ] 11.1 Write `tests/acceptance/postcode-answer/answer.test.ts`
+- [x] 11. Write the acceptance tests of this spec, then stop for Daniel (`tests/acceptance/postcode-answer/`)
+  - [x] 11.1 Write `tests/acceptance/postcode-answer/answer.test.ts`
     - It calls `computeAnswer` through the existing `joinAccounts` on made-up institutions, made-up trade names, made-up offices and a made-up `GazetteerReadResult` built as values. It opens no file and makes no network call.
     - Test "a listed answer: at most five accounts, each a different institution, nearest first, each a Tied_Row, carrying the row's own cells and all three source dates": Requirements 1.1, 1.2, 1.3, 5.6, 5.7, 8.1, 8.2, 8.3, 8.4.
     - Test "none nearby when no account is within the Reach, with the statement that the app holds the branches in Nevada only and the source dates": 7.1, 7.2, 7.3, 8.7.
