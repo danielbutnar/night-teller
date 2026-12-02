@@ -221,12 +221,12 @@ Choices the design leaves open, made here:
     - **Property 13: The list is the nearest within the Reach.** At least 100 cases. Every Listed_Account is within the Reach, and every unlisted in-reach Candidate_Account ranks after every listed one. Validates 1.4, 3.5.
     - _Requirements: 1.4, 3.5_
 
-- [ ] 15. Wording and speed tests
-  - [ ] 15.1 Write `tests/answer-wording.test.ts`
+- [x] 15. Wording and speed tests
+  - [x] 15.1 Write `tests/answer-wording.test.ts`
     - Test "the sentences the System writes for a list, for none nearby, and for a postcode not in the gazetteer hold none of 'free', 'no fee', 'no minimum', 'certified', 'guaranteed', 'every account', 'all banks'": Requirements 9.1, 7.4, 9.7.
     - Test "a made-up account name that contains one of those words is carried unchanged in a listed answer": 9.6, 9.7.
     - _Requirements: 7.4, 9.1, 9.6, 9.7_
-  - [ ] 15.2 Write `tests/answer-speed.test.ts`
+  - [x] 15.2 Write `tests/answer-speed.test.ts`
     - Test "`computeAnswer` over made-up copies of 40,000 gazetteer rows and 5,000 offices, both built in memory and already read, takes under one second": Requirement 13.8. The test times `computeAnswer` itself.
     - _Requirements: 13.8_
 
