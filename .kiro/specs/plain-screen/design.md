@@ -31,7 +31,7 @@ Each file the page needs was read in full. None imports a Node builtin (`node:fs
 | `src/distance/great-circle.ts` | none | yes |
 | `src/answer/answer.ts` | none | yes |
 
-**Conclusion: no file of `src/` needs to change.** Every one of them is a pure function of strings/plain objects, with no file access and no network access of its own — file access is done by callers (`scripts/accept.mjs`, `tests/acceptance/postcode-answer/run.mjs`), never by these modules themselves. The page's DOM glue takes over that caller role, using `fetch` in place of `node:fs`. Nothing here is marked "needs Daniel's decision": Requirement 13.10 is satisfied by leaving every file of `src/` untouched.
+**Conclusion: no file of `src/` needs to change to run in a browser, and one wording change was allowed by Daniel under Requirement 13.10: the none-nearby statement of `computeAnswer` in `src/answer/answer.ts` now begins "no low-cost account of the table is at a bank" (3 December 2026).** Every one of them is a pure function of strings/plain objects, with no file access and no network access of its own — file access is done by callers (`scripts/accept.mjs`, `tests/acceptance/postcode-answer/run.mjs`), never by these modules themselves. The page's DOM glue takes over that caller role, using `fetch` in place of `node:fs`. Nothing here is marked "needs Daniel's decision": Requirement 13.10 is satisfied by leaving every file of `src/` untouched except that one wording change.
 
 The only Node-specific code the page's own build touches is the two scripts it adds (`scripts/dev-server.mjs`, a `build` invocation of `tsc`), and neither is under `src/`.
 
@@ -401,7 +401,7 @@ No new persisted data model: the page reads the same `Office`, `Institution`, `A
 
 *A property is a characteristic or behavior that should hold true across all valid executions of a system — essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
 
-Properties for the rules that must never break come first, per `spec-conventions.md`'s ordering. This spec adds no account-join or postcode-answer property (those are proven once, in their own specs, and `buildViewModel`/`computeAnswer` are called unchanged); the properties below are new because a rendering layer sits in front of the Answer.
+Properties for the rules that must never break come first, per `spec-conventions.md`'s ordering. This spec adds no account-join or postcode-answer property (those are proven once, in their own specs, and `buildViewModel` is called unchanged and `computeAnswer` is called unchanged except for the one wording change of its none-nearby statement, allowed by Daniel under Requirement 13.10); the properties below are new because a rendering layer sits in front of the Answer.
 
 ### Property 1: The page shows exactly the Answer's listed accounts, in its order (round trip / kept order)
 

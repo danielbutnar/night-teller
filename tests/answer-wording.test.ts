@@ -33,6 +33,14 @@ describe('answer wording', () => {
     if (missing.kind === 'postcode-not-in-gazetteer') expect(missing.statement.length).toBeGreaterThan(0);
   });
 
+  // Requirement 11.11 of plain-screen (Low_Cost_Name), allowed by Daniel under its Requirement 13.10
+  it('Req 11.11: the statement of a none-nearby Answer begins with "no low-cost account of the table is at a bank"', () => {
+    const none = compute([row(1, 1)], [inst(1)], [office(1, 11, 5)], 10);
+    expect(none.kind).toBe('none-nearby');
+    if (none.kind === 'none-nearby') {
+      expect(none.statement.startsWith('no low-cost account of the table is at a bank')).toBe(true);
+    }
+  });
   // Requirements 9.6, 9.7
   it('a made-up account name that contains one of those words is carried unchanged in a listed answer', () => {
     const names = FORBIDDEN.map((w) => `Made-up ${w.toUpperCase()} and ${w} Plan`);
