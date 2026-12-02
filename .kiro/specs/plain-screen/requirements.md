@@ -12,11 +12,11 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 
 **What the page reads.** The page reads only saved files from its own origin: the Register and its note, the Offices_Copy and its note, the Gazetteer_Copy and its note under `data/cache/`, and the Accounts_Table and the Trade_Names_Table under `data/accounts/`. It uses the existing code of `src/` (the readers, the Join and `computeAnswer`).
 
-**How the code reaches the browser (decided by Daniel).** The code of `src/` is compiled with the TypeScript compiler already in `package.json` (`tsc`, version 7.0.2) to plain JavaScript modules in a folder that git ignores. A small script that uses only Node's built-in `http` module serves the page, `data/cache/` and the two permitted files of `data/accounts/` on localhost, for use before the publishing spec. No package is added. A bundler, or any package not listed in `.kiro/steering/tech.md`, is not allowed without asking Daniel again; if the design finds that one is needed, the design step stops and asks. Opening `index.html` from disk is not supported.
+**How the code reaches the browser (decided in this spec's chat).** The code of `src/` is compiled with the TypeScript compiler already in `package.json` (`tsc`, version 7.0.2) to plain JavaScript modules in a folder that git ignores. A small script that uses only Node's built-in `http` module serves the page, `data/cache/` and the two permitted files of `data/accounts/` on localhost, for use before the publishing spec. No package is added. A bundler, or any package not listed in `.kiro/steering/tech.md`, is not allowed without asking Daniel; if the design finds that one is needed, the design step stops and asks. Opening `index.html` from disk is not supported.
 
-**Status: not run.** Nothing of this page has run in this repository. The page counts as working only after Daniel has seen it work by hand in his browser on real data, for the postcodes 89169 and 89115 with the reach 10 (Requirement 14). Until then every text about the page says "not run".
+**Status: not run.** Nothing of this page has run in this repository. The page counts as working only after it has been checked by hand in a browser on real data, for the postcodes 89169 and 89115 with the reach 10, and the check has been recorded (Requirement 14). Until then every text about the page says "not run".
 
-**Test set, measure and pass line.** The test set is the made-up files of the tests (a made-up Accounts_Table, Register, Offices_Copy and Gazetteer_Copy, written under a temporary path or held in memory, never under `data/`) and the page's modules, run by Vitest. The measure is the result of the named tests, one or more for each acceptance criterion that a test can check. The pass line is that `npm test` passes with every one of those tests. The hand check of Requirement 14 is reported, and it is Daniel's, not a gate of `npm test`.
+**Test set, measure and pass line.** The test set is the made-up files of the tests (a made-up Accounts_Table, Register, Offices_Copy and Gazetteer_Copy, written under a temporary path or held in memory, never under `data/`) and the page's modules, run by Vitest. The measure is the result of the named tests, one or more for each acceptance criterion that a test can check. The pass line is that `npm test` passes with every one of those tests. The Walk and the Hand_Check of Requirement 14 are reported, and they are not a gate of `npm test`.
 
 ## Glossary
 
@@ -37,7 +37,8 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 - **Build**: the command `npm run build`, which compiles `src/` with `tsc` to plain JavaScript modules in the Build_Folder.
 - **Build_Folder**: the folder of compiled modules, named by the design step, kept out of git.
 - **Keys_File**: `data/accounts/keys.csv`, as defined in `account-join`.
-- **Hand_Check**: the check that Daniel makes by hand in his browser on real data (Requirement 14).
+- **Hand_Check**: the check made by hand in a browser on real data (Requirement 14).
+- **Walk**: Kiro's walk of the Page in a real browser through the playwright MCP server, made after the tasks, with its report and screenshot saved under `docs/kiro/evidence/` (Requirement 14).
 
 ## Requirements
 
@@ -45,7 +46,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 
 **User Story:** As a caseworker, I want one plain page with a box for a postcode and a box for the reach, so that I can ask for the accounts near a postcode.
 
-**Source:** the brief of this spec (one plain page: a box for a postcode and, below it, the Answer). The reach of 10 kilometres is the reach that `npm run accept` uses (`postcode-answer`, Requirement 14). The plain number input in kilometres: Daniel's decision of this spec.
+**Source:** the brief of this spec (one plain page: a box for a postcode and, below it, the Answer). The reach of 10 kilometres is the reach that `npm run accept` uses (`postcode-answer`, Requirement 14). The plain number input in kilometres: decided in this spec's chat.
 
 #### Acceptance Criteria
 
@@ -55,7 +56,8 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 4. WHEN the user changes the value of the Reach_Box, THE Page SHALL use the new value as the Reach for the next Answer.
 5. THE Page SHALL use no interface framework, no map and no image, and SHALL load only its own modules from its own origin.
 6. THE Page SHALL give the Postcode_Box and the Reach_Box each a text label that a screen reader can read.
-7. THE test suite SHALL test criteria 1 to 4 and 6 on the Page's modules with a made-up document, and these tests SHALL run in `npm test` without a browser and without a network call.
+7. THE test suite SHALL test criteria 1 to 4, 6 and 8 on the Page's modules with a made-up document, and these tests SHALL run in `npm test` without a browser and without a network call.
+8. WHEN the user submits, by the Enter key in either box or by a button beside them labelled in plain words, THE Page SHALL show the Answer for the text and the value of the two boxes at that moment, without loading another page and without changing its address.
 
 ### Requirement 2: Show the Answer of the postcode-answer spec, and no other list
 
@@ -83,13 +85,13 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 
 1. WHEN the Page shows a Listed_Account, THE Page SHALL show the Shown_Cell `bank_name_on_page` as the bank, and the Shown_Cell `account_name` as the account's name.
 2. WHEN the Page shows a Listed_Account, THE Page SHALL show the address, the city and the ZIP of the Nearest_Office, as the Answer carries them, as the branch's address.
-3. WHEN the Page shows a Listed_Account, THE Page SHALL show the Bank_Distance as the Answer carries it, in kilometres, and SHALL show no other distance.
+3. WHEN the Page shows a Listed_Account, THE Page SHALL show the Bank_Distance in kilometres rounded to one decimal place, in the order of the Answer, which uses the unrounded distance, and SHALL show no other distance.
 4. WHEN the Page shows a Listed_Account, THE Page SHALL show the Shown_Cells `monthly_fee`, `fee_waived_how`, `opening_deposit`, `overdraft_rule` and `who_may_open_on_page`, each under a label that names its column in plain words.
 5. WHEN the Page shows a Listed_Account, THE Page SHALL show the Shown_Cell `page_address` as the address of the account's page, and the Shown_Cell `date_read` as the date that page was read.
 6. THE Page SHALL label the source of the facts of criteria 4 and 5 as "the bank's own website".
 7. THE Page SHALL show each Shown_Cell, other than an Empty_Cell, as the Accounts_Table holds it, character for character, with no trimming, no case change, no rounding, no reformatting and no translation.
 8. THE Page SHALL compute no figure from a Shown_Cell, and SHALL NOT add, sum, compare, convert or classify the values of the cells `monthly_fee`, `opening_deposit` and `overdraft_rule`.
-9. THE Page SHALL show the Bank_Distance as the number that the Answer_Computation computed, in kilometres, and SHALL NOT describe it as a walking distance, a travel distance or a distance door to door.
+9. THE Page SHALL show the Bank_Distance as the number that the Answer_Computation computed, in kilometres rounded to one decimal place, and SHALL NOT describe it as a walking distance, a travel distance or a distance door to door; THE Page SHALL say once, with the list, that each distance is a straight line from the centre of the postcode in the Census gazetteer to the branch.
 10. THE Page SHALL NOT show the cell `page_says_meets_standards` or the cell `legal_name_on_page` of any row.
 11. THE Page SHALL show for a Listed_Account no branch fact other than the address (ADDRESS, CITY and ZIP) and the Bank_Distance of its Nearest_Office.
 12. THE test suite SHALL test criteria 1 to 11 on a made-up Accounts_Table in which every Shown_Cell holds a distinct made-up text, and in which the cells `page_says_meets_standards` and `legal_name_on_page` hold made-up texts that the test then looks for in the Page's output and must not find.
@@ -177,19 +179,20 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 
 1. IF the Answer says that no account is nearby, THEN THE Page SHALL show the statement that the Answer carries, as the Answer carries it, and SHALL list no account.
 2. IF the Answer says that the Postcode is not in the Census gazetteer that the app holds, THEN THE Page SHALL show the statement that the Answer carries, as the Answer carries it, and SHALL list no account.
-3. IF the text in the Postcode_Box is not exactly five digits, THEN THE Page SHALL show the message `a five-digit postcode is needed` and SHALL list no account.
-4. IF the value of the Reach_Box is not a finite number greater than zero, including when the box is empty, THEN THE Page SHALL show the message `the Reach must be a number greater than zero` and SHALL list no account.
+3. IF the text that the Page passes under criterion 6 is not exactly five digits, THEN THE Page SHALL show INVALID_POSTCODE_MESSAGE of `src/answer/answer.ts`, as that file gives it, without writing the message again, and SHALL list no account.
+4. IF the value of the Reach_Box is not a finite number greater than zero, including when the box is empty, THEN THE Page SHALL show INVALID_REACH_MESSAGE of `src/answer/answer.ts`, as that file gives it, without writing the message again, and SHALL list no account.
 5. IF both the text of the Postcode_Box and the value of the Reach_Box are wrong, THEN THE Page SHALL show the message of the postcode first, as the Answer_Computation checks the postcode first.
-6. THE Page SHALL pass the text of the Postcode_Box to the Answer_Computation as typed, with no trimming of whitespace and no removal of characters.
+6. THE Page SHALL remove the spaces, tabs and line breaks at the two ends of the text of the Postcode_Box, and only there, and SHALL pass the rest to the Answer_Computation as typed, with no other character removed or changed, so that Requirement 2.8 of `postcode-answer` holds for the text that the Page passes.
 7. THE Page SHALL write no sentence of its own that says that no account exists, and SHALL NOT use the words "every" or "all banks" in a sentence that the System itself writes.
 8. THE Page SHALL show the Disclaimer under a list only, and SHALL NOT show it with a statement of criteria 1 to 4.
-9. THE test suite SHALL test criteria 1 to 6 and 8 on made-up files, with a made-up Postcode that no made-up Office reaches, a made-up Postcode that the made-up Gazetteer_Copy lacks, and made-up raw texts that hold a leading space, four digits, six digits, letters and nothing, and made-up Reach values of zero, a negative number, "abc" and nothing.
+9. THE test suite SHALL test criteria 1 to 6, 8 and 10 on made-up files, with a made-up Postcode that no made-up Office reaches, a made-up Postcode that the made-up Gazetteer_Copy lacks, and made-up raw texts that hold spaces and a line break at the two ends of five digits, which the Page answers as for the five digits alone, four digits, six digits, letters and nothing, and two texts that the Page refuses: a space between two of the digits, and five digits of another script, and made-up Reach values of zero, a negative number, "abc" and nothing.
+10. THE Page SHALL show the messages of criteria 3 and 4 itself, and the browser's own form validation SHALL NOT stop the request in their place.
 
 ### Requirement 10: Say which saved file cannot be read, and list nothing
 
 **User Story:** As Daniel, I want the page to name a file it cannot read, so that a missing copy is not mistaken for "nothing nearby".
 
-**Source:** Daniel's decision of this spec (if a saved file cannot be read, the page says which file and lists nothing). `postcode-answer`, Requirement 10 (the messages for the unreadable copies).
+**Source:** decided in this spec's chat (if a saved file cannot be read, the page says which file and lists nothing). `postcode-answer`, Requirement 10 (the messages for the unreadable copies).
 
 #### Acceptance Criteria
 
@@ -222,7 +225,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 
 **User Story:** As Daniel, I want the page to keep nothing that a user types and to call nothing but its own files, so that no private fact leaves the user's machine.
 
-**Source:** Daniel's decision of this spec. `.kiro/steering/data-sources.md`, "Rules for all sources" (nothing about private people is stored; the app does not keep what a user typed). `.kiro/steering/working-agreement.md`, "Scope" (the Keys_File is the answer sheet of the join; only the acceptance runner's code may read it).
+**Source:** `.kiro/steering/data-sources.md`, "Rules for all sources" (nothing about private people is stored; the app does not keep what a user typed). `.kiro/steering/working-agreement.md`, "Scope" (the Keys_File is the answer sheet of the join; only the acceptance runner's code may read it).
 
 #### Acceptance Criteria
 
@@ -239,7 +242,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 
 **User Story:** As Daniel, I want the page built by the compiler already in the project and served by Node's own module, so that no new package enters the project.
 
-**Source:** Daniel's decision of this spec. `.kiro/steering/tech.md`, "Stack and versions" (no new dependency without asking) and "Commands" (`npm run build`, `npm run dev`). `.kiro/steering/structure.md` (the structure file lists every folder and script).
+**Source:** decided in this spec's chat. `.kiro/steering/tech.md`, "Stack and versions" (no new dependency without asking) and "Commands" (`npm run build`, `npm run dev`). `.kiro/steering/structure.md` (the structure file lists every folder and script).
 
 #### Acceptance Criteria
 
@@ -249,27 +252,31 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 4. THE Dev_Server SHALL use only Node's built-in `http` module, with no package.
 5. IF a request asks for the Keys_File, or for any other file of `data/accounts/`, or for any file outside the Page, the Build_Folder, `data/cache/` and those two files, including by a path with `..`, an encoded path, a backslash or a different letter case, THEN THE Dev_Server SHALL answer that the file is not found and SHALL NOT read the file.
 6. THE Dev_Server SHALL listen on the loopback address only.
-7. THE System SHALL add no package to `package.json`, and SHALL ask Daniel again before using a bundler or any package not listed in `.kiro/steering/tech.md`.
+7. THE System SHALL add no package to `package.json`, and SHALL ask Daniel before using a bundler or any package not listed in `.kiro/steering/tech.md`.
 8. THE System SHALL add the scripts `build` and `dev` to `package.json` under those names, and SHALL leave the existing scripts unchanged.
 9. THE System SHALL update `.kiro/steering/structure.md` to list the Page, the Build_Folder, the Dev_Server and the new modules, in the same change that adds them.
 10. THE System SHALL leave unchanged the files of `src/` that `postcode-answer` and `account-join` own, except where Daniel allows the change; WHERE a file of `src/` cannot run in the browser as it stands, THE design step SHALL ask Daniel before changing it.
 11. THE Page SHALL NOT be opened from disk as a file, and the Page SHALL show a plain sentence that it needs the Dev_Server WHEN it is opened with the address scheme `file:`.
 12. THE test suite SHALL test criteria 3 to 6 on the Dev_Server started on a free loopback port with a made-up root folder that holds a made-up `keys.csv`, and SHALL test criteria 2, 7 and 8 on the text of the repository's own `.gitignore` and `package.json`, and these tests SHALL run in `npm test` without a network call to any other site and SHALL NOT read the real Keys_File.
 13. THE test suite SHALL test criterion 1 by running the Build into a temporary folder that the test passes in, and SHALL NOT write to the Build_Folder of the repository.
+14. THE Page SHALL need nothing from a server but its files, so that any static server can serve it.
+15. THE Page SHALL ask for every module and every saved file by an address relative to the Page, so that the Page also works under a path such as /night-teller/.
+16. THE test suite SHALL test criteria 14 and 15 by checking that no address that the Page or its modules ask for begins with a slash or names a scheme or a host.
 
-### Requirement 14: Say "not run" until Daniel has seen the page work on real data
+### Requirement 14: Say "not run" until the page has been checked by hand on real data
 
-**User Story:** As Daniel, I want the page called working only after I have seen it work, so that no claim runs ahead of the check.
+**User Story:** As Daniel, I want the page called working only after it has been seen working, so that no claim runs ahead of the check.
 
 **Source:** `.kiro/steering/working-agreement.md`, "Done means" and "Honesty" (a part that has not run in this repository is "not run"; call it working only after seeing it work here on real data). `.kiro/steering/demo-path.md`, "When a task touches a step".
 
 #### Acceptance Criteria
 
-1. THE System SHALL describe the Page, in every text that it writes outside the tests, as "not run" until the Hand_Check has been made and recorded by Daniel.
-2. THE Hand_Check SHALL be made by Daniel in his browser, on the real saved files, through the Dev_Server, for the Postcode 89169 and the Postcode 89115, each with the Reach 10.
+1. THE System SHALL describe the Page, in every text that it writes outside the tests, as "not run" until the Hand_Check has been made and recorded.
+2. THE Hand_Check SHALL be made by hand in a browser, on the real saved files, through the Dev_Server, for the Postcode 89169 and the Postcode 89115, each with the Reach 10.
 3. THE Hand_Check SHALL record, for each of the two Postcodes, what the Page showed: the Listed_Accounts or the statement, the dates, the Disclaimer and the absence of any link to a bank.
 4. THE Hand_Check SHALL name the step of `.kiro/steering/demo-path.md` that it covers: step 2, and part of step 6.
-5. THE System SHALL NOT run a browser, a headless browser or a browser-test package, and SHALL add none.
+5. THE test suite SHALL run no browser and no headless browser, and THE System SHALL add no browser-test package; the Walk is outside the System and its tests.
 6. THE test suite SHALL run the Page's modules in Vitest against made-up files, and no test SHALL read a saved file under `data/accounts/` other than through the readers of `src/`, SHALL write under `data/`, or SHALL take an expected value from the Page's own output.
-7. THE last task of this spec SHALL ask Daniel to make the Hand_Check, and SHALL record "not run" for the Page until he has recorded it.
+7. THE last task of this spec SHALL stop for the Walk and for the Hand_Check, and SHALL record "not run" for the Page until the Hand_Check is recorded.
 8. THE name of each test of this spec SHALL carry the number of the Requirement and of the criterion that the test checks.
+9. THE Walk SHALL be made first, on the Page that the Dev_Server serves, and THE Hand_Check SHALL be made after it.
