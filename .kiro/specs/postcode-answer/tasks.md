@@ -280,13 +280,13 @@ Choices the design leaves open, made here:
     - `main` wraps everything in one `try`/`catch` that prints the error's message and always exits with code zero, including for a rejected promise. It runs only when the file is the entry point.
     - _Requirements: 15.7, 16.11, 16.12_
 
-- [ ] 18. Chain the report into `npm run accept`
-  - [ ] 18.1 Write `tests/package-scripts.test.ts`
+- [x] 18. Chain the report into `npm run accept`
+  - [x] 18.1 Write `tests/package-scripts.test.ts`
     - Reads the repository's own `package.json`.
     - Test "the `accept` script is exactly `node scripts/accept.mjs && node tests/acceptance/postcode-answer/run.mjs`": Requirements 16.7, 16.10.
     - Test "the scripts `fetch:offices` and `fetch:gazetteer` exist and run the two fetch scripts": 11.1, 12.1.
     - _Requirements: 11.1, 12.1, 16.7, 16.10_
-  - [ ] 18.2 Change `package.json`
+  - [x] 18.2 Change `package.json`
     - Set `"accept"` to `node scripts/accept.mjs && node tests/acceptance/postcode-answer/run.mjs`. Change no other script apart from the two added in tasks 4.2 and 5.2. Leave `scripts/accept.mjs` unchanged.
     - _Requirements: 16.1, 16.7, 16.8, 16.9_
 
