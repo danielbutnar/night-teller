@@ -242,3 +242,4 @@
 {"time":"2026-12-02T21:28:27.225Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-12-02T21:58:04.033Z","hook":"Guard the keys","path":"unread","result":"refused"}
 {"time":"2026-12-02T22:21:27.492Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-02T22:28:58.445Z","hook":"Guard the keys","path":"unread","result":"refused"}

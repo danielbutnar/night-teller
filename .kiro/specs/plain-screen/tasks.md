@@ -20,7 +20,7 @@ Choices the design leaves open, made here:
 - Requirement 2.6's model property is tested through the whole path (readers, Join, `computeAnswer`, `buildViewModel`) in task 8.3.
 - The Walk and the Hand_Check are not tasks of `npm test`. Requirement 14.5: no browser, no headless browser, no browser-test package in the test suite.
 
-**Demo path.** `.kiro/steering/demo-path.md` step 2 (type 89169, the accounts in reach, nearest first) and part of step 6 (what the bank's page says, the address as text, the date read, what "low-cost" means here). Tasks 6, 7, 9, 10 and 11 touch these steps. After each of them Daniel runs `npm run build` and `npm run dev` himself and opens the page by hand in a browser. The agent does not start the Dev_Server. Until the Hand_Check is recorded (task 16), every text about the page says "not run".
+**Demo path.** `.kiro/steering/demo-path.md` step 2 (type 89169, the accounts in reach, nearest first) and part of step 6 (what the bank's page says, the address as text, the date read, what "low-cost" means here). Tasks 6, 7, 9, 10 and 11 touch these steps. The page can first be opened when tasks 9, 10 and 11 are all done. After them, the page is built and served with `npm run build` and `npm run dev` outside the tasks and opened by hand in a browser once, and what was seen goes into the build log; the tasks do not stop for it. That check is not the Hand_Check. The agent does not start the Dev_Server. Until the Hand_Check is recorded (task 16), every text about the page says "not run".
 
 ## Tasks
 
@@ -106,12 +106,12 @@ Choices the design leaves open, made here:
     - Test "Req 15.1, 15.3: only the listed kind carries the Rule_Heading and the Rule_Text, unchanged, including a made-up Rule_Text with a Banned_Word": 15.1, 15.2, 15.3, 11.10.
     - Test "Req 11.1, 11.3, 11.4, 11.5, 5.3, 9.7: the sentences, labels and headings the System writes for every kind of Answer and every message of Requirements 9 and 10 hold no Banned_Word, no 'every' or 'all banks', no claim of eligibility or advice": 11.1, 11.3, 11.4, 11.5, 11.9, 5.3, 9.7. The Shown_Cells and the Rule_Text are not scanned.
     - Test "Req 11.2, 11.9: a made-up account name and fee cell holding Banned_Words appear unchanged": 11.2, 11.9.
-    - Test "Req 11.11, 11.12: every sentence, label and heading the System writes that names the accounts says 'low-cost account' or 'low-cost accounts'; the test fails on each 'account' with no 'low-cost ' before it; the Shown_Cells, the Rule_Text, the `postcode-answer` statements, the two `INVALID_*` messages and file paths are not scanned": 11.11, 11.12.
+    - Test "Req 11.11, 11.12: every sentence, label and heading the System writes that names the accounts says 'low-cost account' or 'low-cost accounts'; the test fails on each 'account' with no 'low-cost ' before it; the Shown_Cells, the Rule_Text, the two `INVALID_*` messages and file paths are not scanned; the two `postcode-answer` statements (none nearby, and postcode not in the gazetteer) are scanned too": 11.11, 11.12.
     - Test "Req 3.8: a made-up fee `$5` and deposit `$25` are shown as typed and nothing is added, compared or classified": 3.8.
     - _Requirements: 2.7, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, 3.14, 3.15, 4.1, 4.2, 4.3, 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 7.1, 7.4, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 9.1, 9.2, 9.3, 9.4, 9.5, 9.7, 9.8, 11.1, 11.2, 11.3, 11.4, 11.5, 11.9, 11.10, 11.11, 11.12, 15.1, 15.2, 15.3, 14.8_
   - [ ] 5.2 Implement `shownCell`, `buildViewModel`, the constants and the types of `view-model.ts`
     - Pure and DOM-free. Looks up each Listed_Account's row by its row number; throws naming the row number when it is missing. Takes the two invalid-request messages as parameters from the caller. Rounds only for display with `toFixed(1)` from the unrounded distance. Holds no bank name and no fact about a bank. Does not edit `src/answer/answer.ts`.
-    - Demo path: step 2 and part of step 6. After this task Daniel does not yet run the browser: the page has no glue until task 9. Say "not run".
+    - Demo path: step 2 and part of step 6. After this task the page cannot yet be opened: it has no glue until task 9. Say "not run".
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.14, 4.1, 4.2, 4.3, 4.4, 4.6, 5.1, 5.2, 5.4, 6.6, 7.1, 8.1, 8.2, 8.3, 8.4, 8.5, 9.1, 9.2, 9.3, 9.4, 9.5, 9.7, 9.8, 11.7, 11.11, 15.1, 15.3_
   - [ ] 5.3 Write `tests/page-view-model-order.property.test.ts`
     - **Property 1: The page shows exactly the Answer's listed accounts, in its order.** At least 1,000 cases. Validates 2.1 to 2.6, 5.2.
@@ -205,7 +205,7 @@ Choices the design leaves open, made here:
     - _Requirements: 1.1, 1.3, 1.4, 1.8, 9.10, 12.1, 12.2, 12.6, 12.9, 14.8_
   - [ ] 9.2 Implement `wireSubmit` and the start-up call in `src/page/dom.ts`
     - Start-up: `removeDiskNotice`, then one `loadAllFiles`, then `buildPageState`, then `wireSubmit`. The handler calls `preventDefault`, reads the boxes, calls `answerFor`, `buildViewModel` and `render`. No cookies, no storage, no address-bar write.
-    - Demo path: step 2 and part of step 6. After tasks 9, 10 and 11, Daniel runs the page by hand. Not run until the Hand_Check.
+    - Demo path: step 2 and part of step 6. After tasks 9, 10 and 11, the page is opened by hand outside the tasks and noted in the build log. Not run until the Hand_Check.
     - _Requirements: 1.1, 1.4, 1.8, 9.10, 12.1, 12.2, 12.6, 12.9_
   - [ ] 9.3 Write `tests/page-submit-private.property.test.ts`
     - **Property 12: The typed postcode and reach never reach a storage call, a request or the address bar.** At least 100 cases. The typed texts carry a marker that no fixed address or argument holds. Validates 12.1, 12.2, 12.6.
@@ -227,10 +227,10 @@ Choices the design leaves open, made here:
     - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 6.2, 6.3, 9.10, 11.11, 13.11, 13.14, 13.15, 13.16, 13.17, 14.8_
   - [ ] 10.2 Write `index.html` at the root of the repository
     - As the design gives it. Holds none of the Rule_Text's words and no bank name. Uses only relative addresses.
-    - Demo path: step 2 and part of step 6. After this task and tasks 9 and 11, Daniel runs `npm run build`, then `npm run dev`, and opens the page by hand. Not run until the Hand_Check.
+    - Demo path: step 2 and part of step 6. After this task and tasks 9 and 11, the page is built with `npm run build`, served with `npm run dev` and opened by hand, outside the tasks, and noted in the build log. Not run until the Hand_Check.
     - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 6.2, 6.3, 9.10, 11.7, 13.11, 13.14, 13.15, 14.1, 15.5_
   - [ ] 10.3 Write `tests/page-naming.property.test.ts`
-    - **Property 17: No System-written sentence, label or heading says "account" without "low-cost" before it.** At least 100 cases. Strings gathered from the exported constants, the labels of generated Answers, the `firstFailure` messages for generated failure subsets, and the button label read from `index.html`. Validates 11.11, 11.12.
+    - **Property 17: No System-written sentence, label or heading says "account" without "low-cost" before it.** At least 100 cases. Strings gathered from the exported constants, the labels of generated Answers, the two `postcode-answer` statements (none nearby, and postcode not in the gazetteer) as the Answer gives them, the `firstFailure` messages for generated failure subsets, and the button label read from `index.html`. Validates 11.11, 11.12.
     - _Requirements: 11.11, 11.12_
 
 - [ ] 11. The Dev_Server (`scripts/dev-server.mjs`)
@@ -270,9 +270,9 @@ Choices the design leaves open, made here:
 - [ ] 14. Extend the name test to the new files
   - [ ] 14.1 Write `tests/source-hygiene-plain-screen.test.ts`, a new file
     - Does not edit `tests/source-hygiene.test.ts` or any account-join test. Uses the same minimum cell length and reasoning as that test, stated in the file.
-    - Test "Req 11.7, 11.8: no string of the name columns of `accounts.csv` or `trade-names.csv` appears in `src/page/*.ts`, `scripts/dev-server.mjs` or `index.html`": 11.7, 11.8.
+    - Test "Req 11.7, 11.8: no string of the name columns of `accounts.csv` or `trade-names.csv` appears in `src/page/*.ts`, `scripts/dev-server.mjs` or `index.html`": 11.7, 11.8. When it fails, the failure message names the file and the row number and never prints the cell's text.
     - Test "Req 12.4: no file of `src/page/` names the keys file, `data/timetables/` or `data/derived/`": 12.4, 12.5. Build the pattern from parts so that this test file does not name the keys file itself.
-    - Test "Req 11.6: no file of `src/page/` holds a number written as a research figure beside a word about banks": skip if it cannot be stated mechanically; say so in the test file's header instead of weakening another test.
+    - Test "Req 11.6: for made-up inputs, every run of digits in what the Page renders is found in a made-up input (a cell, a note's date, the postcode, the reach, the Rule_Text, an office's address) or is a distance that the test computes from them; the test holds no figure of the research": 11.6. The test is stated on the rendered output, not on the source. If it still cannot be written, report it; never drop it.
     - Reads the two tables and the named files only; never the keys file, never a recursive search over `data/`.
     - _Requirements: 11.6, 11.7, 11.8, 12.4, 12.5, 14.8_
 
@@ -286,18 +286,18 @@ Choices the design leaves open, made here:
 
 - [ ] 16. Run `npm run accept`, record the result, and stop for the Walk and the Hand_Check
   - Run `npm run accept`. If it prints `keys file missing`, report that and change nothing. Do not create, copy or fake a keys file. Do not open it. If it runs, report only what it prints.
-  - Give Daniel the one-line record for `docs/kiro/log.md`: what changed and which tests cover it. The agent does not write that file.
+  - Give the one-line record for `docs/kiro/log.md`: what changed and which tests cover it. The agent does not write that file.
   - Then stop. The page is "not run" in every text. The agent does not start the Dev_Server and does not call the page working.
-  - **The Walk comes first (Requirement 14.9).** Daniel says when. Kiro walks the page in a real browser through the playwright MCP server against the Dev_Server that Daniel has started with `npm run build` and `npm run dev`, and saves its report and screenshot under `docs/kiro/evidence/`.
-  - **The Hand_Check follows, by Daniel (Requirement 14.2, 14.9).** In a browser, through the Dev_Server, on the real saved files, for the postcodes 89169 and 89115, each with the reach 10. It records for each: the Listed_Accounts or the statement, the three source dates, the Disclaimer once if listed, the Rule_Heading and the Rule_Text once if listed and absent for a statement, and no link to a bank. It names the demo-path steps it covers: step 2, and part of step 6.
-  - Until the Hand_Check is recorded, the record says "not run" for the page.
+  - **The Walk comes first (Requirement 14.9).** Kiro walks the page in a real browser through the playwright MCP server against the Dev_Server started outside the tasks with `npm run build` and `npm run dev`, and saves its report and screenshot under `docs/kiro/evidence/`.
+  - **The Hand_Check follows (Requirement 14.2, 14.9).** In a browser, through the Dev_Server, on the real saved files, for the postcodes 89169 and 89115, each with the reach 10. It records for each: the Listed_Accounts or the statement, the three source dates, the Disclaimer once if listed, the Rule_Heading and the Rule_Text once if listed and absent for a statement, and no link to a bank. It names the demo-path steps it covers: step 2, and part of step 6.
+  - Until the Hand_Check is recorded, the record says "not run" for the page. The check by hand after task 11 is not the Hand_Check.
   - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.7, 14.9, 14.10_
 
 ## Notes
 
 - Every test sub-task is required. None is optional.
 - Tests are written before the code they test (2.1 before 2.2). A property-test task follows the task it checks.
-- Daniel makes every commit. No task runs `git commit` or `git push`. No task runs a fetch script or starts the Dev_Server against real data.
+- No task runs `git commit` or `git push`. No task runs a fetch script or starts the Dev_Server against real data.
 - Requirement 14.10 sets no time limit and no test checks a time.
 - Requirement 13.17 is met by the test of task 10.1 and 12.1 existing and running; whether addresses are relative is governed by 13.14 and 13.15.
 - `src/page/dom.ts` is written in tasks 6.2, 7.2, 8.2 and 9.2, in four different waves, so no two tasks of one wave write it.
