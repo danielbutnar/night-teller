@@ -97,7 +97,7 @@ The table of accounts holds what the entry's author read on each bank's own webs
 
 **How this repository keeps to them:**
 
-- The table holds facts only, each in a few words of the table's own: amounts, how a fee is waived, the overdraft rule, who may open the account, what the page says about the account meeting the standards, and the account's name as the bank gives it. No sentence, picture, logo, layout or design of a bank's site is copied into the table, the app, the README, the video or the submission.
+- The table holds facts only, each as the page states it, in the page's own figures and words, and no more of the page than the fact itself: the monthly fee and how it is waived, the opening deposit, the overdraft rule, who may open the account, whether the page says that the account meets the national account standards, and the account's name. The app shows each one as the bank's own statement, with its source and the date it was read. Nothing else of a bank's site is copied into the table, the app, the README, the video or the submission: no other text, picture, logo, layout or design.
 - Banks are named in plain text only, to say which bank a fact is about: never as a logo, in a bank's colours or in its typeface. This app is not endorsed by, sponsored by or affiliated with any bank it names.
 - No bank's site is linked from the app, the README or the submission. Two banks' terms forbid linking to any part of their sites for a public purpose without their written consent, so no bank's site is linked: each fact names its source as the bank's own website, with the page's address as text and the date it was read. In this repository's texts, a bank's address is written as code, so that it shows as text and not as a link.
 
