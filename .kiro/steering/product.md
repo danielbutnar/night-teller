@@ -16,13 +16,13 @@ Results come from the data and the app's own computation. None are written here.
 
 ## What the user does on screen
 1. Types a postcode or an address. Chooses on foot or by bus, and how many minutes.
-2. Sees the accounts of Daniel's table with a living branch in reach: name, fee and opening deposit in the page's words, link, date read, branch, trip, first departure.
+2. Sees the accounts of Daniel's table with a living branch in reach: name, fee and opening deposit in the page's words, source (the bank's own website, with the address of the account's page shown as text, never as a link), date read, branch, trip, first departure.
 3. Sees closed branches struck out, each with its FDIC date.
 4. Prints the sheet.
 The accounts are the rows of `data/accounts/accounts.csv`. The certified list is not used.
 
 ## What it must show to be believed
-- Every account shown is a row of the table, with its link and the date read.
+- Every account shown is a row of the table, with its source named as the bank's own website, the address of the account's page shown as text, never as a link, and the date read.
 - Every figure on screen is computed by the app. None is typed in.
 - The research's figures are provisional. Set them beside the app's own once.
 - Figures measured with the certified list are the research's. Never show them as the app's.
@@ -45,7 +45,7 @@ Sentence: several technologies are stitched into one application. The elements s
 
 ## Never claimed
 - "No fee", "free" or "no minimum", unless the bank's page was read and says so.
-- "Certified", "certified by" or "guaranteed" of an account, unless that page says so with the link beside it. No logos.
+- "Certified", "certified by" or "guaranteed" of an account, unless that page says so with its address beside it, shown as text, never as a link. No logos.
 - Who may open an account, except in the page's own words under "Who may open it, as the bank's page says".
 - That the bank will accept the person. Advice to open a particular account.
 - That unbanked people asked for this, or that any office answered. Nothing from a reply before its sender agrees.

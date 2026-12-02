@@ -10,7 +10,7 @@ fileMatchPattern: ["src/data/**", "scripts/fetch*", "data/**"]
 - A fact the page does not state is left empty and shown as `not stated on the bank's page`.
 - The table as of 25 Nov 2026: a first line naming twelve columns, then eight rows. Every cell is text in the page's own words and figures, for example a fee of "$5 or $0". Nothing is worked out from a cell.
 - **Who may open, as the bank's page says:** the cell is shown under those words. It is never turned into a statement of the app. Nothing is left out or reordered because of it. No text says or suggests that a bank will accept the person who asks.
-- **One address per row:** the account's page. Some facts were read on a second page of the same bank. So the screen says "the bank's own website" and labels the link as the account's page.
+- **One address per row:** the account's page. Some facts were read on a second page of the same bank. So the screen says "the bank's own website" and labels the address of the account's page, shown as text and never as a link, as the account's page.
 - **Form:** comma-separated, UTF-8, first cell of each row its row number, a cell with a comma in double quotes. A row with the wrong number of cells is rejected and reported, never guessed.
 - **Keys:** `data/accounts/keys.csv`. One line per row of the table and nothing else, no header (the runner counts lines). Each line: the row's number, a comma, the register's own bank number (CERT) or `none`.
   - It is the answer the join is checked against (see `testing.md`). Daniel fixed the pass line on 18 Nov 2026.
@@ -19,7 +19,7 @@ fileMatchPattern: ["src/data/**", "scripts/fetch*", "data/**"]
 - **Trade names, which only Daniel changes:** `data/accounts/trade-names.csv`, comma-separated UTF-8, first line `page_name,register_legal_name,where_read`. A file with that line only is an empty table.
   - One line per bank whose page prints no legal name and whose web address the register does not hold: the page's name, the register's legal name, and where Daniel read that they are one bank.
   - The agent writes no line of it. No fact about any one bank stands in code. A name the code cannot tie stays untied.
-- **Terms:** each bank's site has its own. Daniel opens them when he reads the page and notes their address and the date in `docs/kiro/data-terms.md`. A person reading a public page and noting a fact with its link is ordinary use. The research's rule: "Copy no text beyond those facts. Use no bank's logo."
+- **Terms:** each bank's site has its own. Daniel opens them when he reads the page and notes their address and the date in `docs/kiro/data-terms.md`. A person reading a public page and noting a fact with the address of its page, shown as text and never as a link, and the date read is ordinary use. The research's rule: "Copy no text beyond those facts. Use no bank's logo."
 - **No program reads a bank's website:** not the agent, not its scripts, not a scheduled job, not a tool. The research probed five pages by script. Not repeated.
 - **Where rows start:** the research's leads for the Las Vegas valley, eight banks from search results (in `docs/research/`, if Daniel has copied the page in). They are leads, not facts. The agent shows none and puts none in the table.
 - **Known limits:** a bank may change its page at any time, so every fact carries its date. The table holds large banks and no credit union. For another town, the banks with most offices come from the branch register and their pages are read the same way.

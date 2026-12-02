@@ -3,7 +3,7 @@
 ```
 .kiro/steering/        Steering files (product, tech, structure)
 data/accounts/         Hand-built account data
-  accounts.csv         Bank account table, with source link and date read
+  accounts.csv         Bank account table, with source page address (shown as text, never as a link) and date read
   trade-names.csv      Trade name to legal name map
   low-cost-rule.txt    Rule for what counts as low-cost
 docs/research/         Reference pages made before the build, outside Kiro. Read, never edited.
