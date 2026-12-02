@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Key check on matcher save",
+      "trigger": "PostFileSave",
+      "description": "Runs the acceptance runner when a source file of the join is saved: the readers, the name normaliser and the matcher.",
+      "matcher": "^(.*[/\\\\])?src[/\\\\](accounts[/\\\\]read-accounts-table\\.ts|accounts[/\\\\]trade-names-table\\.ts|register[/\\\\]read-register\\.ts|join[/\\\\]normalise-name\\.ts|join[/\\\\]join\\.ts|join[/\\\\]domain\\.ts)$",
+      "action": {
+        "type": "command",
+        "command": "node scripts/hooks/in-root.mjs npm run accept",
+        "timeout": 300
+      }
+    }
+  ]
+}
