@@ -10,11 +10,11 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 
 **The answer reads only saved copies.** The answer and its tests read only these files: the Register and its note (`data/cache/fdic-institutions.json` and `data/cache/fdic-institutions.note.json`), the Offices_Copy and its note, the Gazetteer_Copy and its note, all under `data/cache/`, and the Accounts_Table and the Trade_Names_Table through the existing code of the join in `src/`. Only the two fetch scripts of this spec ask the network, and only Daniel runs them.
 
-**Field names are not stated here.** The register's field for an office's institution number, an office's position, an office's address and the mark of an open full-service office, and the Census file's column names, are taken from the documentation of each source at the design step, after Daniel allows the pages to be opened. Requirements 11 and 12 say "the field the register documents for" and name no field and no code.
+**Field names are not stated here.** The register's field for an office's institution number, an office's position, an office's address and the mark of an open full-service office, and the Census file's column names, are taken from the documentation of each source at the design step. Daniel has allowed these pages to be opened at the design step, these addresses only: `https://api.fdic.gov/banks/docs/` with the field definitions that it links on `api.fdic.gov`, and the Census pages that Requirement 12 names. The agent asks Daniel before opening each one. Requirements 11 and 12 say "the field the register documents for" and name no field and no code.
 
 **Test set, measure and pass line of the postcode report.** The test set is the thirty Nevada test postcodes of `docs/research/postcodes-nevada.json`, with a reach of 10 kilometres. The measure is two counts computed by the System: the postcodes with at least one account in reach, and the pairs of postcode and account. There is no pass line. The report is printed and never gates the run (Requirements 14 and 15).
 
-**Proposed formats, for Daniel's approval at the design review.** Requirement 15 needs two line formats in `docs/kiro/log.md`, which only Daniel writes. This spec proposes them in the Glossary as Recorded_Run and Change_Line. Daniel approves or changes them at the design review, as he does the legal tails in `account-join`.
+**Formats approved by Daniel.** Requirement 15 needs two line formats in `docs/kiro/log.md`, which only Daniel writes. The Glossary defines them as Recorded_Run and Change_Line, and Daniel has approved them as defined.
 
 ## Glossary
 
@@ -32,17 +32,20 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 - **Centre**: the position the Gazetteer_Copy gives for a Postcode.
 - **Reach**: the distance in kilometres that the user chooses. A Reach is a finite number greater than zero.
 - **Distance**: the straight-line distance on the earth's surface between a Postcode's Centre and an Office's position, in kilometres, with no factor applied.
-- **Bank_Distance**: for one Institution and one Postcode, the smallest Distance among the Open_Full_Service_Offices of that Institution.
+- **Office_Number**: the office's own number in the register, in the field that the register documents for it. The design step takes the field name from the documentation.
+- **Nearest_Office**: for one Institution and one Postcode, the Open_Full_Service_Office of that Institution with the smallest Distance among the Open_Full_Service_Offices of that Institution. WHERE two or more such Offices are at the same Distance, the Nearest_Office is the one with the smaller Office_Number.
+- **Bank_Distance**: for one Institution and one Postcode, the Distance of the Nearest_Office of that Institution.
 - **Candidate_Account**: the Tied_Row with the lowest value in the column `row` among the Tied_Rows tied to one Institution.
-- **Answer**: the result for one Postcode and one Reach: either a list of at most five Listed_Accounts, or the statement that none is nearby, or the statement that the Postcode is not in the Gazetteer_Copy.
-- **Listed_Account**: a Candidate_Account whose Institution has a Bank_Distance within the Reach, as it stands in an Answer, with its row number, its Institution's CERT, its Bank_Distance and its Source_Dates.
+- **Answer**: the result for one Postcode and one Reach: either a list of at most five Listed_Accounts, or the statement that none is nearby, or the statement that the Postcode is not in the Gazetteer_Copy. The Answer includes, for each copy read, the Left_Out_Count.
+- **Left_Out_Count**: for each copy read, the number of records of that copy that the System left out, as included in the Answer.
+- **Listed_Account**: a Candidate_Account whose Institution has a Bank_Distance within the Reach, as it stands in an Answer, with its row number, its Institution's CERT, its Bank_Distance, its Nearest_Office and its Source_Dates.
 - **Source_Dates**: the date each source was read: the `date_read` of the row, the `requestedAt` of the Register's note, the date and time that the Offices_Copy's note records, and the date and time that the Gazetteer_Copy's note records.
 - **Postcode_Report**: the second part of `npm run accept`, in `tests/acceptance/postcode-answer/`, that reports and never fails the run.
 - **Test_Postcodes**: the postcodes that `docs/research/postcodes-nevada.json` lists.
 - **Report_Counts**: two counts computed by the Postcode_Report: the number of Test_Postcodes with at least one Listed_Account, and the number of pairs of a Test_Postcode and a Listed_Account.
 - **Log_File**: `docs/kiro/log.md`, which only Daniel changes.
-- **Recorded_Run** (proposed): a line of the Log_File that holds the text `postcode-answer run:` followed by `postcodes=<n> pairs=<m>`, where `<n>` and `<m>` are whole numbers. The last such line in the file is the last recorded run.
-- **Change_Line** (proposed): a line of the Log_File, below the last Recorded_Run, that holds the text `postcode-answer source change:` followed by text that names the dated change in a source.
+- **Recorded_Run**: a line of the Log_File that holds the text `postcode-answer run:` followed by `postcodes=<n> pairs=<m>`, where `<n>` and `<m>` are whole numbers. The last such line in the file is the last recorded run. The line may stand inside a row of the build log's table. The Postcode_Report reads only the numbers after `postcodes=` and `pairs=`, whatever else the line holds.
+- **Change_Line**: a line of the Log_File, below the last Recorded_Run, that holds the text `postcode-answer source change:` followed by text that names the dated change in a source. The line may stand inside a row of the build log's table.
 - **Fetch_Offices**: the script `scripts/fetch-offices.mjs`, run by `npm run fetch:offices`.
 - **Fetch_Gazetteer**: the script `scripts/fetch-gazetteer.mjs`, run by `npm run fetch:gazetteer`.
 - **Fetch_Register**: the existing script `scripts/fetch-register.mjs`, whose rules the two new scripts follow.
@@ -64,6 +67,7 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 5. THE System SHALL compute an Answer for a Reach of any finite number greater than zero.
 6. IF the Reach is not a finite number, or is zero, or is below zero, THEN THE System SHALL reject the request and SHALL say that the Reach must be a number greater than zero.
 7. FOR ALL Postcodes and Reaches, THE System SHALL give an Answer in which the number of Listed_Accounts is at most five and the Institutions of the Listed_Accounts are pairwise different (invariant property).
+8. FOR ALL Postcodes and Reaches r1 and r2 with r1 not larger than r2, every Listed_Account of the Answer for r1 SHALL be a Listed_Account of the Answer for r2 (monotonicity property). This holds with the cap of five, because an account that the wider Reach adds is farther than every account within the narrower Reach.
 
 ### Requirement 2: Answer only for a postcode of the gazetteer
 
@@ -109,10 +113,11 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 2. WHEN an Office is not an Open_Full_Service_Office, THE System SHALL NOT count the Office toward any Bank_Distance, and SHALL NOT list any account because of the Office.
 3. THE System SHALL take the mark of an open full-service office from the field that the register documents for that purpose.
 4. THE System SHALL attach an Office to an Institution by the CERT that the Offices_Copy holds for the Office, and by no name.
-5. IF an Office carries no position, THEN THE System SHALL leave the Office out of every Bank_Distance.
-6. IF an Office carries no CERT, THEN THE System SHALL leave the Office out of every Bank_Distance.
-7. FOR ALL Offices that are not Open_Full_Service_Offices, THE System SHALL give the same Answer with the Office in the Offices_Copy as without it (invariant property).
-8. THE test suite SHALL test criteria 1 to 6 on a made-up Offices_Copy, and these tests SHALL run in `npm test` without a network call.
+5. IF an Office carries no position, THEN THE System SHALL leave the Office out of every Bank_Distance and SHALL count the Office in the Left_Out_Count of the Answer.
+6. IF an Office carries no CERT, THEN THE System SHALL leave the Office out of every Bank_Distance and SHALL count the Office in the Left_Out_Count of the Answer.
+7. IF an Office carries no Office_Number, THEN THE System SHALL leave the Office out of every Bank_Distance and SHALL count the Office in the Left_Out_Count of the Answer.
+8. FOR ALL Offices that are not Open_Full_Service_Offices, THE System SHALL give the same Answer with the Office in the Offices_Copy as without it (invariant property).
+9. THE test suite SHALL test criteria 1 to 7 on a made-up Offices_Copy, and these tests SHALL run in `npm test` without a network call.
 
 ### Requirement 5: List only accounts of the table that the join tied
 
@@ -128,24 +133,24 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 4. WHEN two or more Tied_Rows are tied to one Institution, THE System SHALL take as the Candidate_Account the Tied_Row with the lowest value in the column `row`, compared as whole numbers.
 5. THE System SHALL choose the Candidate_Account by the value in the column `row` and by no other property of the rows, so that the order of the lines in the file does not change the choice.
 6. FOR ALL Answers, every Listed_Account SHALL be a row of the Accounts_Table, and no Listed_Account SHALL be a row that the Join left Untied or rejected (invariant property).
-7. FOR ALL Answers, THE System SHALL show for each Listed_Account the values of the row's own cells `bank_name_on_page`, `account_name`, `page_address` and `date_read`, copied as the Accounts_Table holds them.
+7. FOR ALL Answers, THE System SHALL include in the Answer for each Listed_Account the values of the row's own cells `bank_name_on_page`, `account_name`, `page_address` and `date_read`, copied as the Accounts_Table holds them.
 8. THE test suite SHALL test criteria 1 to 5 on a made-up Accounts_Table, a made-up Register and a made-up Offices_Copy, and these tests SHALL run in `npm test` without Daniel's keys.
 
 ### Requirement 6: Break ties between equally near accounts without using the file's order
 
 **User Story:** As Daniel, I want one fixed answer when two banks are equally near, so that a rerun never reorders the list.
 
-**Source:** `docs/research/acceptance.md`, property "The answer for a postcode does not depend on the order of the list's entries or of the register's rows", read for the accounts table. The tie-break rule is a design decision, proposed for Daniel's approval at the design review: Bank_Distance, then CERT, then row number.
+**Source:** `docs/research/acceptance.md`, property "The answer for a postcode does not depend on the order of the list's entries or of the register's rows", read for the accounts table. The tie-break rule is a design decision, approved by Daniel: Bank_Distance, then CERT. The row number never decides, because two Candidate_Accounts never share a CERT, since Requirement 5 keeps one for each Institution.
 
 #### Acceptance Criteria
 
 1. THE System SHALL rank the Candidate_Accounts within the Reach by Bank_Distance, smallest first.
 2. WHEN two Candidate_Accounts have the same Bank_Distance, THE System SHALL rank the one with the smaller CERT first.
-3. WHEN two Candidate_Accounts have the same Bank_Distance and the same CERT, THE System SHALL rank the one with the smaller value in the column `row` first.
-4. THE System SHALL compare Bank_Distances as the unrounded numbers that it computes.
-5. FOR ALL orders of the rows of the Accounts_Table, of the records of the Register and of the Offices of the Offices_Copy, THE System SHALL give the same Answer for a Postcode and a Reach (confluence property).
-6. FOR ALL Postcodes and Reaches, a repeated computation SHALL give the same Answer as the first (idempotence property).
-7. THE test suite SHALL test criteria 2 and 3 on made-up inputs in which two Candidate_Accounts are equally near, and SHALL write no made-up input into any file.
+3. THE System SHALL compare Bank_Distances as the unrounded numbers that it computes.
+4. FOR ALL orders of the rows of the Accounts_Table, of the records of the Register and of the Offices of the Offices_Copy, THE System SHALL give the same Answer for a Postcode and a Reach (confluence property).
+5. FOR ALL Postcodes and Reaches, a repeated computation SHALL give the same Answer as the first (idempotence property).
+6. THE System SHALL choose the Nearest_Office of an Institution by the smallest Distance and then, for two Offices at the same Distance, by the smaller Office_Number, so that the order of the Offices in the Offices_Copy does not change the Nearest_Office.
+7. THE test suite SHALL test criteria 2 and 6 on made-up inputs in which two Candidate_Accounts are equally near and two Offices of one Institution are at the same Distance, and SHALL write no made-up input into any file.
 
 ### Requirement 7: Say plainly when no account is nearby
 
@@ -186,12 +191,13 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 
 #### Acceptance Criteria
 
-1. THE System SHALL NOT use the words "free", "no fee", "no minimum", "certified", "guaranteed", "every account" or "all banks" in any text that it produces for an Answer.
-2. THE System SHALL show the Distance of a Listed_Account as the Bank_Distance that it computed, in kilometres, and SHALL NOT describe the Distance as a walking or travel distance, or as door to door.
-3. THE System SHALL show for a Listed_Account no branch fact other than the office's address and position as the Offices_Copy holds them, and the Bank_Distance.
+1. THE System SHALL NOT use the words "free", "no fee", "no minimum", "certified", "guaranteed", "every account" or "all banks" in any sentence that the System itself writes for an Answer.
+2. THE System SHALL include in the Answer the Distance of a Listed_Account as the Bank_Distance that it computed, in kilometres, and SHALL NOT describe the Distance as a walking or travel distance, or as door to door.
+3. THE System SHALL include in the Answer for a Listed_Account no branch fact other than the address and position of its Nearest_Office as the Offices_Copy holds them, and the Bank_Distance.
 4. THE System SHALL NOT hold in its source files the name of any bank, and SHALL NOT hold any fact about any one bank.
 5. THE name test of `account-join`, Requirement 7, SHALL cover the source files of this spec.
-6. THE test suite SHALL test criterion 1 on the text of every kind of Answer that the System produces (a list, none nearby, a Postcode not in the gazetteer).
+6. THE System SHALL carry the cells that it copies from the Accounts_Table, such as `bank_name_on_page` and `account_name`, as the bank's own words and not as text that the System produces, and SHALL NOT change, filter or refuse any such cell because of criterion 1.
+7. THE test suite SHALL test criterion 1 on the sentences that the System itself writes for every kind of Answer (a list, none nearby, a Postcode not in the gazetteer), and SHALL test criterion 6 with a made-up account name that contains a word of criterion 1, which the Answer carries unchanged.
 
 ### Requirement 10: Read only the saved copies
 
@@ -208,7 +214,7 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 5. IF the note of the Offices_Copy is missing or is not readable, THEN THE System SHALL fail and SHALL say that `data/cache/fdic-offices.note.json` is missing or is unreadable.
 6. IF the Gazetteer_Copy is missing or is not readable, THEN THE System SHALL fail and SHALL say that `data/cache/census-gazetteer.txt` is missing or is unreadable.
 7. IF the note of the Gazetteer_Copy is missing or is not readable, THEN THE System SHALL fail and SHALL say that `data/cache/census-gazetteer.note.json` is missing or is unreadable.
-8. IF a copy that the System reads has a record that lacks a field that the System needs for the record's use, THEN THE System SHALL leave that record out of the computation and SHALL count the left-out records in the Answer's report of the copy.
+8. IF a copy that the System reads has a record that lacks a field that the System needs for the record's use, THEN THE System SHALL leave that record out of the computation and SHALL count the left-out record in the Left_Out_Count of the Answer, for the copy that holds the record.
 9. THE System SHALL write no file when it computes an Answer.
 10. THE test suite SHALL test criteria 4 to 8 on made-up missing, unreadable and incomplete files, and these tests SHALL run in `npm test` without a network call.
 11. THE test suite SHALL test criterion 1 by running the computation with the network call function replaced by one that fails the test when called.
@@ -223,7 +229,7 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 
 1. THE Fetch_Offices SHALL be run by the command `npm run fetch:offices`.
 2. THE Fetch_Offices SHALL ask the register's service for the offices of banks in Nevada only.
-3. THE Fetch_Offices SHALL ask for these fields only: the institution's CERT, the office's position, the office's address, and the field that the register documents as marking an open full-service office.
+3. THE Fetch_Offices SHALL ask for these fields only: the institution's CERT, the office's own number, the office's position, the office's address, and the field that the register documents as marking an open full-service office.
 4. THE Fetch_Offices SHALL take every field name and every code from the register's documentation, and SHALL NOT take a name or a code from memory.
 5. THE Fetch_Offices SHALL use no key.
 6. THE Fetch_Offices SHALL have no more than one request in flight at a time.
@@ -234,8 +240,9 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 11. THE Fetch_Offices SHALL NOT save a file when the download has stopped or failed before all records were received.
 12. THE Fetch_Offices SHALL NOT be run by the agent, by a hook, by `npm test`, or by `npm run accept`.
 13. THE test suite SHALL test criteria 3 and 7 to 11 on a made-up answer of the register, with a made-up fetch function, and these tests SHALL run in `npm test` without a network call.
-14. THE first download SHALL be run by Daniel, and the saved copy and its note SHALL be committed by Daniel.
-15. THE Fetch_Offices SHALL NOT be written until Daniel has allowed the agent to open the register's documentation at `https://api.fdic.gov/banks/docs/` and the field definitions it links on `api.fdic.gov`, and no other address SHALL be opened for it.
+14. THE Fetch_Offices SHALL take the path of the file that it saves and the path of its note as parameters that a test passes in, with the paths of criterion 9 as the paths when none is passed, and every test of the Fetch_Offices SHALL save to a temporary path that the test passes in and SHALL NOT save under `data/cache/`.
+15. THE first download SHALL be run by Daniel, and the saved copy and its note SHALL be committed by Daniel.
+16. THE Fetch_Offices SHALL NOT be written until Daniel has allowed the agent, at the design step and for these addresses only, to open the register's documentation at `https://api.fdic.gov/banks/docs/` and the field definitions it links on `api.fdic.gov`, and no other address SHALL be opened for it, and the agent SHALL ask Daniel before opening each one.
 
 ### Requirement 12: Download the Census gazetteer
 
@@ -256,8 +263,10 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 9. THE Fetch_Gazetteer SHALL NOT save a file when the download has stopped or failed before the whole file was received.
 10. THE Fetch_Gazetteer SHALL NOT be run by the agent, by a hook, by `npm test`, or by `npm run accept`.
 11. THE test suite SHALL test criteria 2 and 5 to 9 on a made-up answer, with a made-up fetch function, and these tests SHALL run in `npm test` without a network call.
-12. THE first download SHALL be run by Daniel, and the saved copy and its note SHALL be committed by Daniel.
-13. THE Fetch_Gazetteer SHALL NOT be written until Daniel has allowed the agent to open `https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html`, the pages it links on `census.gov` and the file it names under `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/`, and no other address SHALL be opened for it.
+12. THE Fetch_Gazetteer SHALL take the path of the file that it saves and the path of its note as parameters that a test passes in, with the paths of criterion 7 as the paths when none is passed, and every test of the Fetch_Gazetteer SHALL save to a temporary path that the test passes in and SHALL NOT save under `data/cache/`.
+13. THE first download SHALL be run by Daniel, and the saved copy and its note SHALL be committed by Daniel.
+14. THE Fetch_Gazetteer SHALL NOT be written until Daniel has allowed the agent, at the design step and for these addresses only, to open `https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html`, the pages it links on `census.gov` and the file it names under `https://www2.census.gov/geo/docs/maps-data/data/gazetteer/`, and no other address SHALL be opened for it, and the agent SHALL ask Daniel before opening each one.
+15. IF the Census gives the national file of postcode areas only inside a zip, THEN THE Fetch_Gazetteer SHALL NOT be written before Daniel has been told so, and no package SHALL be added or installed without Daniel's yes.
 
 ### Requirement 13: Read the offices and the gazetteer
 
@@ -267,13 +276,14 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 
 #### Acceptance Criteria
 
-1. THE reader of the Offices_Copy SHALL read the CERT, the position, the address and the open full-service mark of each Office, by the field names that the Offices_Copy holds.
+1. THE reader of the Offices_Copy SHALL read the CERT, the Office_Number, the position, the address and the open full-service mark of each Office, by the field names that the Offices_Copy holds.
 2. IF a field that the reader of the Offices_Copy asks for is empty or null in every record, THEN THE reader SHALL fail and SHALL name the field.
 3. THE reader of the Gazetteer_Copy SHALL read the Postcode and the Centre of each row by the column names that the Gazetteer_Copy holds.
-4. IF the Gazetteer_Copy holds a row with a Postcode that is not five digits, THEN THE reader of the Gazetteer_Copy SHALL leave the row out and SHALL count it in its result.
+4. IF the Gazetteer_Copy holds a row with a Postcode that is not five digits, THEN THE reader of the Gazetteer_Copy SHALL leave the row out and SHALL count it in its result, which the Answer includes in the Left_Out_Count.
 5. IF the Gazetteer_Copy lists one Postcode on two or more rows, THEN THE reader of the Gazetteer_Copy SHALL fail and SHALL name the Postcode.
-6. FOR ALL made-up Offices_Copies, reading the file that the test writes from a list of Offices SHALL give back an equivalent list of Offices (round-trip property).
+6. FOR ALL made-up answers of the register, THE reader of the Offices_Copy SHALL read back the same Offices from the file that the Fetch_Offices saves from that answer, with a made-up fetch function and with no writer added for the test (round-trip property).
 7. THE test suite SHALL test criteria 2 and 4 to 5 on made-up files, and these tests SHALL run in `npm test`.
+8. WHEN the Gazetteer_Copy holds 40,000 rows and the Offices_Copy holds 5,000 Offices, both already read, THE System SHALL compute an Answer in less than one second, and the test suite SHALL test this on made-up copies of that size.
 
 ### Requirement 14: Report the postcode counts in the acceptance run
 
@@ -317,21 +327,25 @@ The screen, the closed branches, what each bank's page says and the bus trip bel
 9. THE Postcode_Report SHALL print for the current run the line that Daniel can copy to the Log_File as a Recorded_Run, with its two numbers.
 10. IF the Log_File is missing or is not readable, THEN THE Postcode_Report SHALL print that the baseline could not be read, SHALL state no defect, and SHALL exit with code zero.
 11. IF the Offices_Copy, the Gazetteer_Copy or one of their notes is missing, THEN THE Postcode_Report SHALL print which file is missing, SHALL print no Report_Count, and SHALL exit with code zero.
-12. THE test suite SHALL test criteria 1 to 11 on made-up log files, with a made-up Log_File path that the test passes in, and these tests SHALL run in `npm test`.
-13. THE test suite SHALL NOT read the real Log_File.
+12. THE Postcode_Report SHALL read from a Recorded_Run only the numbers after `postcodes=` and `pairs=`, whatever else the line holds, including when the line stands inside a row of the Log_File's table.
+13. THE test suite SHALL test criteria 1 to 12 on made-up log files, with a made-up Log_File path that the test passes in, including a made-up Recorded_Run that stands inside a table row, and these tests SHALL run in `npm test`.
+14. THE test suite SHALL NOT read the real Log_File.
 
 ### Requirement 16: Add the second part without changing the locked files
 
 **User Story:** As Daniel, I want the report added without any change to the locked runner and tests, so that the first spec's check stays as accepted.
 
-**Source:** Daniel's decision of this spec (the second part stands in a folder of its own and the locked files are not changed). `.kiro/steering/working-agreement.md` (a frozen acceptance folder stays frozen; only Daniel changes it). `docs/kiro/log.md`, 2026-11-28 (the lock on `scripts/accept.mjs`, `tests/acceptance/account-join/` and `accept-result.json`).
+**Source:** Daniel's decision of this spec (the second part stands in a folder of its own and the locked files are not changed). `.kiro/steering/working-agreement.md` (a frozen acceptance folder stays frozen; only Daniel changes it). `docs/kiro/log.md`, 2026-11-28 (the lock on `scripts/accept.mjs`, `tests/acceptance/account-join/` and `accept-result.json`). Daniel's decision of the wiring: the report is a script of its own, and the npm script `accept` runs it after the existing runner, joined by `&&`. `package.json` is not named as locked, so changing its `accept` script is within this spec.
 
 #### Acceptance Criteria
 
 1. THE System SHALL add the Postcode_Report without changing `scripts/accept.mjs`, `src/accept/key-checker.ts`, `accept-result.json` or any file of `tests/acceptance/account-join/`.
-2. THE Postcode_Report SHALL stand in the folder `tests/acceptance/postcode-answer/` and in a runner script of its own.
+2. THE Postcode_Report SHALL stand in the folder `tests/acceptance/postcode-answer/`, and its runner script SHALL stand in that folder.
 3. THE Postcode_Report SHALL NOT write `accept-result.json`.
 4. WHEN Daniel accepts the tests of `tests/acceptance/postcode-answer/`, THE folder SHALL be frozen as the working agreement says.
 5. THE System SHALL NOT change the exit code of `npm run accept` because of the Postcode_Report.
-6. THE way the Postcode_Report is joined to `npm run accept` is an open point, to be decided by Daniel before the tasks are written: either he unlocks `scripts/accept.mjs` for one change, or the report is a separate script that the npm script `accept` chains after the existing runner. Until he decides, this spec states no criterion for the wiring beyond criteria 1 to 5.
-7. THE test suite SHALL test criteria 3 and 5 on the report's runner with made-up inputs, and these tests SHALL run in `npm test`.
+6. THE Postcode_Report SHALL be a script of its own in `tests/acceptance/postcode-answer/`.
+7. THE npm script `accept` in `package.json` SHALL run the Postcode_Report after the existing runner, joined by `&&`.
+8. THE System SHALL leave `scripts/accept.mjs` unchanged.
+9. IF a check of `account-join` fails, THEN `npm run accept` SHALL fail.
+10. THE test suite SHALL test criteria 3 and 5 on the report's runner with made-up inputs, and criterion 7 on the text of a made-up `package.json`, and these tests SHALL run in `npm test`.
