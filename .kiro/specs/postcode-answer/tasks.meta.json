@@ -1,5 +1,10 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "3.3 Write property test in `tests/great-circle.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796223125212
+    }
+  },
   "executionHistory": {
     "1. Update `structure.md` for the new layout": [
       {
@@ -11,6 +16,473 @@
         "executionId": "7dccf159-b9c5-4382-b2b9-cda55f825094",
         "chatSessionId": "sess_56306946-a937-428a-adbf-2af9a8ed4fe1",
         "timestamp": 1796221234928
+      }
+    ],
+    "2.1 Write example tests in `tests/read-offices.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222124423
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222155595
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222389262
+      }
+    ],
+    "2.2 Implement `parseOffices(json)`, `parseOfficesNote(json)`, `COUNTED_SERVTYPES`, and the types `Office`, `OfficesReadResult`, `OfficesNote`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222125033
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222462112
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222840845
+      }
+    ],
+    "2.3 Write property test in `tests/read-offices.property.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222125466
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222905410
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796223787934
+      }
+    ],
+    "3.1 Write example tests in `tests/great-circle.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222125947
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222156222
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222390209
+      }
+    ],
+    "3.2 Implement `distanceKm(a, b)` and `EARTH_RADIUS_KM`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222126757
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222463464
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222841837
+      }
+    ],
+    "3.3 Write property test in `tests/great-circle.property.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222127266
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222906991
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796223790515
+      }
+    ],
+    "4.1 Write example tests in `tests/fetch-offices.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222127808
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222156943
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222391016
+      }
+    ],
+    "4.2 Implement `scripts/fetch-offices.mjs` and add `\"fetch:offices\": \"node scripts/fetch-offices.mjs\"` to `package.json` scripts": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222128391
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222464433
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222842953
+      }
+    ],
+    "4.3 Write round-trip property test in `tests/fetch-offices.property.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222128920
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222908015
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796223792660
+      }
+    ],
+    "5.1 Write example tests in `tests/fetch-gazetteer.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222129398
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222157834
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222391757
+      }
+    ],
+    "5.2 Implement `scripts/fetch-gazetteer.mjs` and add `\"fetch:gazetteer\": \"node scripts/fetch-gazetteer.mjs\"` to `package.json` scripts": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222129890
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222908990
+      },
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796223794857
+      }
+    ],
+    "7. Set the gazetteer's source address": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222130407
+      }
+    ],
+    "9. Take the gazetteer's column names from the saved file": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222131222
+      }
+    ],
+    "10.1 Write example tests in `tests/read-gazetteer.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222131827
+      }
+    ],
+    "10.2 Implement `parseGazetteer(text)`, `parseGazetteerNote(json)` and the types `GazetteerReadResult`, `GazetteerNote`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222132370
+      }
+    ],
+    "10.3 Write property test in `tests/read-gazetteer.property.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222132856
+      }
+    ],
+    "11.1 Write `tests/acceptance/postcode-answer/answer.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222133347
+      }
+    ],
+    "12.1 Write example tests in `tests/answer-validate.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222133856
+      }
+    ],
+    "12.2 Implement `validateReach`, `validatePostcodeText`, `RejectedRequest` and the rejection step of `computeAnswer`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222134319
+      }
+    ],
+    "13.1 Write example tests in `tests/answer.test.ts`, and the shared generators in `tests/answer-generators.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222134797
+      }
+    ],
+    "13.2 Implement `computeAnswer(postcodeText, reach, gazetteer, joinResults, offices, rows, sourceDates, leftOut)`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222135331
+      }
+    ],
+    "14.1 Write `tests/answer-reach.property.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222135845
+      }
+    ],
+    "14.2 Write `tests/answer-bounds.property.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222136365
+      }
+    ],
+    "14.3 Write `tests/answer-order.property.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222136893
+      }
+    ],
+    "14.4 Write `tests/answer-confluence.property.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222137444
+      }
+    ],
+    "14.5 Write `tests/answer-idempotent.property.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222137988
+      }
+    ],
+    "14.6 Write `tests/answer-offices.property.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222138606
+      }
+    ],
+    "14.7 Write `tests/answer-tied-rows.property.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222139160
+      }
+    ],
+    "14.8 Write `tests/answer-outcomes.property.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222139801
+      }
+    ],
+    "14.9 Write `tests/answer-no-keys.property.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222140765
+      }
+    ],
+    "14.10 Write `tests/answer-nearest.property.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222141539
+      }
+    ],
+    "15.1 Write `tests/answer-wording.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222142193
+      }
+    ],
+    "15.2 Write `tests/answer-speed.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222142872
+      }
+    ],
+    "16. Keep bank names out of the new source files": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222143402
+      }
+    ],
+    "17.1 Write example tests for the log in `tests/postcode-report-log.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222143949
+      }
+    ],
+    "17.2 Implement the log functions in `tests/acceptance/postcode-answer/run.mjs`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222144491
+      }
+    ],
+    "17.3 Write example tests for the counts in `tests/postcode-report-counts.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222144953
+      }
+    ],
+    "17.4 Implement the counting and printing in `tests/acceptance/postcode-answer/run.mjs`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222145560
+      }
+    ],
+    "17.5 Write property test in `tests/postcode-report.property.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222146136
+      }
+    ],
+    "17.6 Write the exit-code tests in `tests/postcode-report-exit.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222146654
+      }
+    ],
+    "17.7 Add the top-level guard to `run.mjs`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222147169
+      }
+    ],
+    "18.1 Write `tests/package-scripts.test.ts`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222147706
+      }
+    ],
+    "18.2 Change `package.json`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222148212
+      }
+    ],
+    "19. Integration test on the real saved copies (`tests/answer.integration.test.ts`)": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222148683
+      }
+    ],
+    "20.1 Run `npm run check` and `npm test`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222149171
+      }
+    ],
+    "20.2 Check the locked files with `git status`": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222149703
+      }
+    ],
+    "21. Run `npm run accept` and record the result": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796222150246
+      }
+    ],
+    "2. Read the offices (`src/offices/read-offices.ts`)": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796223788842
+      }
+    ],
+    "3. Measure distance (`src/distance/great-circle.ts`)": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796223791164
+      }
+    ],
+    "4. Fetch the offices (`scripts/fetch-offices.mjs`)": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796223793426
+      }
+    ],
+    "5. Fetch the gazetteer (`scripts/fetch-gazetteer.mjs`), without its source address": [
+      {
+        "executionId": "3a67b8c3-eeec-4f78-825d-24a5ed387fba",
+        "chatSessionId": "sess_10e3ceea-210f-4ecc-af6c-eb4cec5cdb88",
+        "timestamp": 1796223795788
       }
     ]
   }
