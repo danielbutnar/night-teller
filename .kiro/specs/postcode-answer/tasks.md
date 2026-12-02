@@ -111,6 +111,7 @@ Choices the design leaves open, made here:
   - Only after Daniel's step above. Ask Daniel before opening the page. Open that one page and the pages it links on `census.gov`. Never fetch by script.
   - Take the address of the ZIP Code Tabulation Areas file from its link on that page, as text. If the page's text does not show the link address, stop and say so. Do not fill it from memory or from search.
   - Set `SOURCE_URL` in `scripts/fetch-gazetteer.mjs` to that address. Do not run the script.
+  - Replace the placeholder `ADDRESS_TBD_FROM_CENSUS_PAGE` in `.kiro/specs/postcode-answer/design.md` with the same address, so that the design says what the code does. This edit of `design.md` is done by this task when it runs, and changes nothing else in that file.
   - Add to `tests/fetch-gazetteer.test.ts` a test "`SOURCE_URL` is an `https` address on `census.gov` or `www2.census.gov`, and `main` no longer stops for a missing address": Requirements 12.3, 12.14. The test checks the shape of the value only and asks nothing of the network.
   - Report the address and the date read to Daniel, to enter in `docs/kiro/data-terms.md` himself. The agent does not write that file.
   - _Requirements: 12.3, 12.14_
@@ -120,7 +121,8 @@ Choices the design leaves open, made here:
 - [ ] 9. Take the gazetteer's column names from the saved file
   - Read only the header line (and the first data line) of `data/cache/census-gazetteer.txt`, which Daniel committed. If the file or its note is missing, stop and say so. Do not fetch it, do not recreate it.
   - Report to Daniel the names of the column for the five-digit postcode area, the latitude and the longitude, exactly as the header line spells them, and whether the file has a header and uses the pipe as delimiter. Take no name from memory or from `docs/research/postcodes-nevada.json` (the research's 2010 names are not assumed).
-  - Write no file. The names go into the reader and its tests (task 10) as the header line gives them. Tell Daniel that the design's marked placeholders `COLUMN_NAME_TBD_*` are now known, so that he can update the design.
+  - This task writes nothing but the three names: it replaces the design's placeholders `COLUMN_NAME_TBD_ZCTA`, `COLUMN_NAME_TBD_LAT` and `COLUMN_NAME_TBD_LON` in `.kiro/specs/postcode-answer/design.md` with the names as the header line spells them. This edit is done when the task runs. No other file or text is changed by this task. The names are taken from the header line of the saved file, never from memory.
+  - The names then go into the reader and its tests (task 10) as the header line gives them.
   - _Requirements: 13.3, 13.10_
 
 - [ ] 10. Read the gazetteer (`src/gazetteer/read-gazetteer.ts`)
@@ -151,7 +153,9 @@ Choices the design leaves open, made here:
     - Test "the reach and the postcode are checked before any answer": 1.6, 2.5, 2.8.
     - No row, bank name or figure of the real tables is written in the file.
     - _Requirements: 1.1, 1.2, 1.3, 1.6, 2.2, 2.5, 2.8, 4.1, 4.2, 5.2, 5.3, 5.6, 5.7, 7.1, 7.2, 7.3, 8.1, 8.2, 8.3, 8.4, 8.6, 8.7_
-  - Tell Daniel when this is written. **He accepts it before any task from 12 on starts**, and after that the file is frozen: no later task writes it. `run.mjs` is not a test; task 17 adds it to the same folder, so Daniel must either allow that or accept only `answer.test.ts` and say so. Until he accepts, tests 12 to 19 are not started. The file fails until `computeAnswer` exists (task 13); that is expected.
+  - Tell Daniel when this is written. **He accepts it before any task from 12 on starts**, and after that `answer.test.ts` is locked: no later task writes it. Only that one file is locked at this point, so that task 17 can still write `run.mjs` beside it. Until he accepts, tasks 12 to 19 are not started. The file fails until `computeAnswer` exists (task 13); that is expected.
+
+**Daniel's step: the agent does not run this.** Accept `tests/acceptance/postcode-answer/answer.test.ts` and lock that one file, in your own commit that says why. Do not lock the folder: task 17 writes `run.mjs` there. Tasks 12 and later start only after this step.
 
 - [ ] 12. Validate the request (`src/answer/answer.ts`, first part)
   - [ ] 12.1 Write example tests in `tests/answer-validate.test.ts`
@@ -247,7 +251,7 @@ Choices the design leaves open, made here:
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.9, 15.10, 15.12, 15.13, 15.14, 15.15_
   - [ ] 17.2 Implement the log functions in `tests/acceptance/postcode-answer/run.mjs`
     - Exported pure functions: read the last Recorded_Run, compare counts, find Change_Lines, format the Recorded_Run line. The report never writes the log.
-    - Needs Daniel's leave to add this file to the acceptance folder (task 11).
+    - Writes this file to `tests/acceptance/postcode-answer/`, beside `answer.test.ts`, which is already locked (Daniel's step after task 11). The rest of the folder (`run.mjs` and its tests) is locked after task 18.
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.8, 15.9, 15.10, 15.12, 15.15, 16.2, 16.6_
   - [ ] 17.3 Write example tests for the counts in `tests/postcode-report-counts.test.ts`
     - Made-up copies, a made-up Accounts_Table, a made-up Test_Postcodes list passed in as values or temporary paths.
@@ -281,11 +285,12 @@ Choices the design leaves open, made here:
     - Reads the repository's own `package.json`.
     - Test "the `accept` script is exactly `node scripts/accept.mjs && node tests/acceptance/postcode-answer/run.mjs`": Requirements 16.7, 16.10.
     - Test "the scripts `fetch:offices` and `fetch:gazetteer` exist and run the two fetch scripts": 11.1, 12.1.
-    - Test "no dependency was added: the dependency lists equal the lists the file held for account-join (`vitest`, `fast-check`, `@types/node`, `typescript` as they stand); the test reads the names, not versions": 12.15.
-    - _Requirements: 11.1, 12.1, 12.15, 16.7, 16.10_
+    - _Requirements: 11.1, 12.1, 16.7, 16.10_
   - [ ] 18.2 Change `package.json`
     - Set `"accept"` to `node scripts/accept.mjs && node tests/acceptance/postcode-answer/run.mjs`. Change no other script apart from the two added in tasks 4.2 and 5.2. Leave `scripts/accept.mjs` unchanged.
     - _Requirements: 16.1, 16.7, 16.8, 16.9_
+
+**Daniel's step: the agent does not run this.** After task 18, lock the whole folder `tests/acceptance/postcode-answer/` (`answer.test.ts` already locked, plus `run.mjs`), in your own commit that says why. No later task writes there.
 
 - [ ] 19. Integration test on the real saved copies (`tests/answer.integration.test.ts`)
   - Only after Daniel's commit of the saved copies and task 13.
@@ -315,6 +320,7 @@ Choices the design leaves open, made here:
 - Daniel makes every commit. No task runs `git commit` or `git push`. No task runs a fetch script. The two Daniel's steps are not tasks.
 - Task 8 and task 6 are not numbered tasks: the numbers 6 and 8 are left for Daniel's steps, which stand between tasks 5 and 7 and between 7 and 9.
 - Requirements 4.8, 4.9 and 12.11 name test sets covered by the sub-tasks above that cite them.
+- Daniel's steps, unnumbered, stand outside the dependency graph: the Census page leave (before task 7), the fetch and commit (before task 9), locking `answer.test.ts` (after task 11, before task 12) and locking the whole `tests/acceptance/postcode-answer/` folder (after task 18, before task 20).
 - The design's open point 4 (how `run.mjs` loads the TypeScript hook) is settled in task 17.4 as the dynamic-import pattern of `scripts/accept.mjs`.
 
 ## Task Dependency Graph
