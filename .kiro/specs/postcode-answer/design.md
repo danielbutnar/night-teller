@@ -366,7 +366,7 @@ export async function saveCopy(dir, result, now): Promise<Note>;  // Requirement
 
 ```ts
 // scripts/fetch-gazetteer.mjs — Requirement 12
-export const SOURCE_URL = 'ADDRESS_TBD_FROM_CENSUS_PAGE';  // marked placeholder: the address of the ZIP Code Tabulation Areas zip, taken from its link on the Census page after Daniel allows opening that page again (Requirement 12.14)
+export const SOURCE_URL = 'https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip';  // marked placeholder: the address of the ZIP Code Tabulation Areas zip, taken from its link on the Census page after Daniel allows opening that page again (Requirement 12.14)
 export function unzipSingleFile(zipBytes): { name: string; bytes: Uint8Array };
 // Decision F: reads the zip with Node's own zlib (inflateRaw for deflate; stored is copied), no package
 // (Requirement 12.15). Fails plainly, saying which, and saves nothing, when the zip holds more than one

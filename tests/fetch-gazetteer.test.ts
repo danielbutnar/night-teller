@@ -6,6 +6,7 @@ import { crc32, deflateRawSync } from 'node:zlib';
 import {
   DATA_FILE,
   NOTE_FILE,
+  SOURCE_URL,
   fetchAll,
   main,
   saveCopy,
@@ -291,6 +292,24 @@ describe('fetch-gazetteer: no source address', () => {
     await expect(main({ sourceUrl: UNSET_URL, fetchFn: fn, dir })).rejects.toThrow(/not set/i);
     expect(asked).toEqual([]);
     expect(await readdir(dir)).toEqual([]);
+  });
+});
+
+describe('fetch-gazetteer: the source address', () => {
+  it('SOURCE_URL is the address Daniel read on 2 December 2026, https, on www2.census.gov', () => {
+    expect(SOURCE_URL).toBe(
+      'https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip',
+    );
+    const url = new URL(SOURCE_URL);
+    expect(url.protocol).toBe('https:');
+    expect(url.host).toBe('www2.census.gov');
+  });
+
+  it('main no longer stops for a missing address: it asks SOURCE_URL once', async () => {
+    const dir = await tempDir();
+    const census = fakeCensus(zipOf(8));
+    await main({ fetchFn: census.fn, dir, now: new Date('2026-12-03T10:07:00Z') });
+    expect(census.asked).toEqual([SOURCE_URL]);
   });
 });
 

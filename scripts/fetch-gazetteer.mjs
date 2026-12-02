@@ -8,7 +8,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, inflateRawSync } from 'node:zlib';
 
-export const SOURCE_URL = 'ADDRESS_TBD_FROM_CENSUS_PAGE';
+export const SOURCE_URL =
+  'https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip';
 export const DATA_FILE = 'census-gazetteer.txt';
 export const NOTE_FILE = 'census-gazetteer.note.json';
 

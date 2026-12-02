@@ -121,3 +121,6 @@
 {"time":"2026-12-02T15:05:19.280Z","hook":"Tests after task","task":"3.3","passed":false,"testsPassed":263,"testsFailed":2}
 {"time":"2026-12-02T15:05:26.056Z","hook":"Tests after task","task":"4.3","passed":false,"testsPassed":261,"testsFailed":4}
 {"time":"2026-12-02T15:05:30.552Z","hook":"Tests after task","task":"5.2","passed":false,"testsPassed":262,"testsFailed":3}
+{"time":"2026-12-02T15:11:27.619Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-02T15:11:38.170Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-02T15:16:04.769Z","hook":"Tests after task","task":"7","passed":true,"testsPassed":674,"testsFailed":0}

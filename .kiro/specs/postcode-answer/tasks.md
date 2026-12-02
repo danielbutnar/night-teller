@@ -107,7 +107,7 @@ Choices the design leaves open, made here:
 
 **Daniel's step: the agent does not run this.** Allow the Census page to be opened. Tell the agent, in a chat of your own, that it may open `https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html` again (Requirement 12.14). Task 7 starts only after you say so. The agent asks you again before it opens the page. No other address is opened for the script.
 
-- [~] 7. Set the gazetteer's source address
+- [x] 7. Set the gazetteer's source address
   - Only after Daniel's step above. Ask Daniel before opening the page. Open that one page and the pages it links on `census.gov`. Never fetch by script.
   - Take the address of the ZIP Code Tabulation Areas file from its link on that page, as text. If the page's text does not show the link address, stop and say so. Do not fill it from memory or from search.
   - Set `SOURCE_URL` in `scripts/fetch-gazetteer.mjs` to that address. Do not run the script.
