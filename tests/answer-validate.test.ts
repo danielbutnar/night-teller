@@ -3,6 +3,8 @@ import {
   validateReach,
   validatePostcodeText,
   computeAnswer,
+  INVALID_REACH_MESSAGE,
+  INVALID_POSTCODE_MESSAGE,
   type SourceDates,
   type LeftOutCounts,
 } from '../src/answer/answer';
@@ -70,11 +72,10 @@ describe('request validation', () => {
 
   it("a rejected request names the exact sentences 'the Reach must be a number greater than zero' and 'a five-digit postcode is needed'", () => {
     // Requirements 1.6, 2.5
-    const badReach = run('12345', NaN) as { kind: string; message: string };
-    expect(badReach.kind).toBe('invalid-reach');
-    expect(badReach.message).toBe('the Reach must be a number greater than zero');
-    const badPostcode = run('1234', 10) as { kind: string; message: string };
-    expect(badPostcode.kind).toBe('invalid-postcode');
-    expect(badPostcode.message).toBe('a five-digit postcode is needed');
+    // Design: RejectedRequest is its kind alone; the caller says the sentence.
+    expect(run('12345', NaN)).toEqual({ kind: 'invalid-reach' });
+    expect(run('1234', 10)).toEqual({ kind: 'invalid-postcode' });
+    expect(INVALID_REACH_MESSAGE).toBe('the Reach must be a number greater than zero');
+    expect(INVALID_POSTCODE_MESSAGE).toBe('a five-digit postcode is needed');
   });
 });

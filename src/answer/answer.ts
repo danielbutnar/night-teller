@@ -62,7 +62,6 @@ export type Answer =
 
 export type RejectedRequest = {
   kind: 'invalid-reach' | 'invalid-postcode';
-  message: string;
 };
 
 export const INVALID_REACH_MESSAGE = 'the Reach must be a number greater than zero';
@@ -88,10 +87,10 @@ export function computeAnswer(
 ): Answer | RejectedRequest {
   // Step 1: the postcode text is checked first, then the Reach.
   if (!validatePostcodeText(postcodeText)) {
-    return { kind: 'invalid-postcode', message: INVALID_POSTCODE_MESSAGE };
+    return { kind: 'invalid-postcode' };
   }
   if (!validateReach(reach)) {
-    return { kind: 'invalid-reach', message: INVALID_REACH_MESSAGE };
+    return { kind: 'invalid-reach' };
   }
 
   // Step 2: the Centre comes from the gazetteer only, by the exact five-character text.
