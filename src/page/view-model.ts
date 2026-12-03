@@ -6,7 +6,7 @@ import { RULE_HEADING } from './rule.js';
 export const EMPTY_CELL_TEXT = "not stated on the bank's page";
 export const DISCLAIMER = 'This app is not endorsed by, sponsored by or affiliated with any bank it names.';
 export const WHO_HEADING = "Who may open it, as the bank's page says";
-// Heading of the Standards_Cell (account-terms). Not run: not seen in a browser.
+// Heading of the Standards_Cell (account-terms). Run: seen in the Walk and the Hand_Check, 3 December 2026.
 export const STANDARDS_HEADING =
   "Does the bank's page say this low-cost account meets the national account standards?";
 // Text shown in place of the terms cells of an Unread_Row (account-terms). Not run: not seen in a browser.
@@ -25,7 +25,8 @@ export interface ListedAccountView {
   branchAddress: { street: string; city: string; zip: string };
   bankDistanceKm: string;
   // Spec account-terms tasks 3.6 and 4.3. An Unread_Row carries only the fixed text.
-  // The Standards_Cell and the Terms_Not_Read_Text are not run: not seen in a browser.
+  // The Standards_Cell is run: seen in the Walk and the Hand_Check, 3 December 2026.
+  // The Terms_Not_Read_Text is not run: not seen in a browser on real data.
   terms:
     | {
         unread: false;
@@ -110,7 +111,7 @@ export function buildViewModel(
             openingDeposit: shownCell("opening deposit, as the bank's own website says", r.openingDeposit),
             overdraftRule: shownCell("overdraft rule, as the bank's own website says", r.overdraftRule),
             whoMayOpen: shownCell(WHO_HEADING, r.whoMayOpenOnPage),
-            // Not run. legalNameOnPage is still never read here.
+            // Run: seen in the Walk and the Hand_Check, 3 December 2026. legalNameOnPage is still never read here.
             standards: shownCell(STANDARDS_HEADING, r.pageSaysMeetsStandards),
           },
       pageAddress: shownCell("the address of the low-cost account's page", r.pageAddress),

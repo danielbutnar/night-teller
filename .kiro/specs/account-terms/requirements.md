@@ -12,7 +12,7 @@ The accounts are the rows of the Accounts_Table. The certified accounts list is 
 
 **Out of scope, left to later specs:** the designed screen (design, map, printable sheet), the bus trip, closed branches struck out, the refresh of the saved copies, publishing the page. The Page's existing facts and layout are unchanged except as Requirement 9 states.
 
-**Status: not run.** The new cell and the new text have not been seen in a browser. Every text that this spec causes the System to write about them, outside the tests, says "not run" until the Walk and the Hand_Check of Requirement 10 are both recorded in `docs/kiro/log.md`.
+**Status: partly run.** The Standards_Heading and the Standards_Cell were seen in a real browser on real data, for the Postcode 89169 with the Reach 10, in the Walk and the Hand_Check of 3 December 2026 (`docs/kiro/log.md`). The Terms_Not_Read_Text is still not run: no Unread_Row occurred on real data, so it was not seen in a browser on real data.
 
 **Test set, measure and pass line.** The test set is made-up files (a made-up Accounts_Table, Register, Offices_Copy, Gazetteer_Copy, Trade_Names_Table and Rule_File, held in memory or written under a temporary path, never under `data/`), a made-up document, and the Page's modules and the Build's output in the temporary folder of the build test of `plain-screen` (Requirement 13.13), run by Vitest. The measure is the result of the named tests, one or more for each acceptance criterion that a test can check. The pass line is that `npm test` passes with every one of those tests. The Walk and the Hand_Check are reported and are not a gate of `npm test`. No test runs a browser (`plain-screen` Requirement 14.5 stands).
 

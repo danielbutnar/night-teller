@@ -6,7 +6,7 @@ This design adds one cell, `page_says_meets_standards` (the Standards_Cell), to 
 
 The first task of this spec (Requirement 9) edits `plain-screen`'s own `requirements.md` and `design.md` to the exact wording Requirement 9 gives, before any test or code of this spec is written. That edit is out of scope for this design document, which describes the state of the system *after* that first task has run — i.e., the state in which `plain-screen` Requirement 3.4 already names `page_says_meets_standards` as a Shown_Cell. This design does not re-decide or restate those wording changes; it builds on them.
 
-**Status: not run.** The Standards_Cell and the Terms_Not_Read_Text have not been seen in a browser. Every text this spec causes the System to write about them, outside the tests, says "not run" until the Walk and the Hand_Check of Requirement 10 are both recorded in `docs/kiro/log.md`.
+**Status: partly run.** The Standards_Heading and the Standards_Cell were seen in a real browser on real data, for the Postcode 89169 with the Reach 10, in the Walk and the Hand_Check of 3 December 2026 (`docs/kiro/log.md`). The Terms_Not_Read_Text is still not run: no Unread_Row occurred on real data, so it was not seen in a browser on real data.
 
 ### Why no new component
 

@@ -188,7 +188,7 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
   - The Walk is not a gate of `npm test`. Say "not run" if the Dev_Server is down.
   - _Requirements: 10.2, 10.4, 10.5, 10.6_
 
-- [ ] 10. Stop for the Hand_Check
+- [x] 10. Stop for the Hand_Check
   - Stop. The Hand_Check is made after the Walk, in a browser outside Kiro and its tests, on the real saved files through the Dev_Server, for the Postcode 89169 with the Reach 10. The Walk and the Hand_Check are recorded in `docs/kiro/log.md` with the counts of task 9. The agent writes nothing and does not call the cell working.
   - Until both are recorded, every text says the Standards_Cell, the Standards_Heading and the Terms_Not_Read_Text are "not run". Set no time limit and test no time.
   - _Requirements: 10.1, 10.3, 10.4, 10.5, 10.6, 10.8_
