@@ -81,6 +81,13 @@ describe('index.html', () => {
     }
   });
 
+  it('Req 12.11, 12.12: neither input has a name attribute, so a submit without the script sends nothing typed', () => {
+    expect(inputs().length).toBe(2);
+    for (const t of inputs()) {
+      expect(hasAttr(t, 'name'), `name on ${t}`).toBe(false);
+    }
+  });
+
   it('Req 1.5, 6.2, 6.3: no anchor, href, img, iframe, link, foreign style or script, no form action leaving the origin', () => {
     expect(tags('a')).toEqual([]);
     expect(/\shref\s*=/i.test(html)).toBe(false);
