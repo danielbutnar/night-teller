@@ -9,20 +9,10 @@ import { readFileSync } from 'node:fs';
 import { computeAnswer } from '../src/answer/answer.js';
 import { FILE_ORDER, firstFailure } from '../src/page/loading.js';
 import { RULE_HEADING } from '../src/page/rule.js';
-import { buildViewModel, DISCLAIMER, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, WHO_HEADING } from '../src/page/view-model.js';
+import { buildViewModel, DISCLAIMER, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, STANDARDS_HEADING, TERMS_NOT_READ_TEXT, WHO_HEADING } from '../src/page/view-model.js';
 import type { ShownCell } from '../src/page/view-model.js';
-import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb } from './page-generators.js';
-
-// Every "account" or "accounts" word must have "low-cost " right before it.
-function bare(s: string): string[] {
-  const out: string[] = [];
-  const re = /\baccounts?\b/gi;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(s)) !== null) {
-    if (s.slice(Math.max(0, m.index - 9), m.index).toLowerCase() !== 'low-cost ') out.push(s);
-  }
-  return out;
-}
+import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeListed, makeListedAnswer, makeRow, normalRowArb, normalTerms, unreadRowArb } from './page-generators.js';
+import { bare } from './page-words.js';
 
 // Paths are not scanned: remove them from a message before checking it.
 function withoutPaths(s: string): string {
@@ -31,10 +21,20 @@ function withoutPaths(s: string): string {
   return t;
 }
 
+// Collects the label of every shown cell on the account, and of those inside `terms` (account-terms).
 function labels(a: object): string[] {
-  return Object.values(a as Record<string, unknown>)
-    .filter((v): v is ShownCell => typeof v === 'object' && v !== null && 'label' in v)
-    .map((c) => c.label);
+  const isCell = (v: unknown): v is ShownCell => typeof v === 'object' && v !== null && 'label' in v;
+  const out: string[] = [];
+  for (const v of Object.values(a as Record<string, unknown>)) {
+    if (isCell(v)) out.push(v.label);
+  }
+  const terms = (a as { terms?: unknown }).terms;
+  if (typeof terms === 'object' && terms !== null) {
+    for (const v of Object.values(terms as Record<string, unknown>)) {
+      if (isCell(v)) out.push(v.label);
+    }
+  }
+  return out;
 }
 
 function buttonLabel(): string {
@@ -51,8 +51,23 @@ describe('Property 17: "account" is always preceded by "low-cost "', () => {
     expect(bare('the low-cost account and low-cost accounts')).toEqual([]);
   });
 
-  it('Req 11.11: constants, the heading and the button label hold no bare "account"', () => {
-    for (const s of [DISCLAIMER, WHO_HEADING, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, RULE_HEADING, buttonLabel()]) {
+  it('account-terms Req 5.3, 5.4: the Standards_Heading passes the bare-"account" check', () => {
+    expect(bare(STANDARDS_HEADING), STANDARDS_HEADING).toEqual([]);
+  });
+
+  it('account-terms Req 5.3, 5.4: the phrase `national account standards` plus a separate bare "account" still fails', () => {
+    expect(bare('Is the national account standards met by this account?')).toHaveLength(1);
+  });
+
+  it('account-terms Req 5.3, 5.4: only `national account` or only `account standards` still fails', () => {
+    expect(bare('the national account')).toHaveLength(1);
+    expect(bare('the account standards')).toHaveLength(1);
+  });
+
+  it('Req 11.11, account-terms Req 5.3, 5.4, 5.6: constants, the two new strings, the heading and the button label hold no bare "account"', () => {
+    for (const s of [
+      DISCLAIMER, WHO_HEADING, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, RULE_HEADING, STANDARDS_HEADING, TERMS_NOT_READ_TEXT, buttonLabel(),
+    ]) {
       expect(bare(s), s).toEqual([]);
     }
   });
@@ -67,6 +82,46 @@ describe('Property 17: "account" is always preceded by "low-cost "', () => {
       }),
       { numRuns: 100 },
     );
+  });
+
+  it('account-terms Req 5.3, 5.5, 5.6, 9.13: every label and fixed text of generated normal and Unread_Row views holds no bare "account"', () => {
+    const mixedArb = fc
+      .tuple(fc.array(fc.boolean(), { minLength: 1, maxLength: 5 }))
+      .chain(([flags]) =>
+        fc.tuple(...flags.map((unread, i) => (unread ? unreadRowArb(i + 1) : normalRowArb(i + 1)))),
+      );
+    fc.assert(
+      fc.property(mixedArb, (rows) => {
+        const vm = buildViewModel(makeListedAnswer(rows.map((r, i) => makeListed(r, i))), rows, 'rule', 'p', 'r');
+        expect(vm.kind).toBe('listed');
+        if (vm.kind !== 'listed') return;
+        vm.accounts.forEach((a, i) => {
+          for (const l of labels(a)) expect(bare(l), l).toEqual([]);
+          if (a.terms.unread) expect(bare(a.terms.termsNotReadText), a.terms.termsNotReadText).toEqual([]);
+          else expect(labels(a)).toHaveLength(10);
+          expect(a.terms.unread).toBe(rows[i].pageAddress.trim() === '' || rows[i].dateRead.trim() === '');
+        });
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  it('account-terms Req 9.17: the label walk reaches every label of a normal row, the terms labels included', () => {
+    const row = makeRow(1);
+    const vm = buildViewModel(makeListedAnswer([makeListed(row, 1)]), [row], 'rule', 'p', 'r');
+    expect(vm.kind).toBe('listed');
+    if (vm.kind !== 'listed') return;
+    const a = vm.accounts[0];
+    const t = normalTerms(a);
+    expect(t).toBeDefined();
+    // The nine cells of plain-screen, found by name, plus the Standards_Cell of account-terms.
+    const expected = [
+      a.bankName, a.accountName, t!.monthlyFee, t!.feeWaivedHow, t!.openingDeposit, t!.overdraftRule,
+      t!.whoMayOpen, a.pageAddress, a.dateRead, t!.standards,
+    ].map((c) => c.label);
+    const walked = labels(a);
+    expect(walked).toHaveLength(10);
+    for (const l of expected) expect(walked).toContain(l);
   });
 
   it('Req 11.12: the two postcode-answer statements, as computeAnswer gives them, hold no bare "account"', () => {

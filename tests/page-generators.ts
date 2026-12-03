@@ -55,12 +55,49 @@ export function makeListedAnswer(listed: ListedAccount[]): Answer {
   return { kind: 'listed', listed, sourceDates: PAGE_DATES, leftOut: PAGE_LEFT_OUT };
 }
 
+// Hostile text: URL-shaped, angle brackets and ampersands, script-shaped. Always holds a non-blank character.
+export const hostileArb: fc.Arbitrary<string> = fc
+  .tuple(
+    fc.string({ maxLength: 6 }),
+    fc.constantFrom(
+      'https://madeup.example/a?b=1&c=2',
+      'http://madeup.example',
+      'www.madeup.example/terms',
+      'madeup.example/terms',
+      'ftp://madeup.example/x',
+      'javascript:alert(1)',
+      '//madeup.example/x',
+      '<a href="https://madeup.example">x</a>',
+      '<img src=x onerror=alert(1)>',
+      '<iframe src="https://madeup.example"></iframe>',
+      '<link rel="stylesheet" href="https://madeup.example/s.css">',
+      '<script>alert(1)</script>',
+      '<script src="https://madeup.example/s.js"></script>',
+      '</div><b>',
+      '&lt;b&gt;',
+      '&amp;',
+      '&#60;script&#62;',
+      '<',
+      '>',
+      '&',
+      '<<&>>',
+    ),
+    fc.string({ maxLength: 6 }),
+  )
+  .map(([a, b, c]) => a + b + c);
+
 // Cell texts: empty, whitespace only, ordinary, and awkward (spaces at the ends, markup, dollars).
 export const wsOnlyArb = fc.array(fc.constantFrom(' ', '\t', '\n', '\r\n'), { minLength: 1, maxLength: 5 }).map((a) => a.join(''));
 export const contentCellArb = fc
   .tuple(fc.string({ maxLength: 8 }), fc.constantFrom('x', 'Y', '$5 or $0', '<b>&', 'free'), fc.string({ maxLength: 8 }))
   .map(([a, b, c]) => a + b + c);
 export const anyCellArb = fc.oneof(fc.constant(''), wsOnlyArb, contentCellArb);
+
+// The Standards_Cell: "yes", "no", end spaces, doubled spaces and mixed case on purpose (account-terms Req 1.6, 2.5).
+export const standardsCellArb = fc.oneof(
+  fc.constantFrom('yes', 'no', '  yes  ', ' no ', 'Yes,  but  NO', 'mIxEd   CaSe  text '),
+  anyCellArb,
+);
 
 export const rowArb = (n: number): fc.Arbitrary<AccountRow> =>
   fc
@@ -72,10 +109,66 @@ export const rowArb = (n: number): fc.Arbitrary<AccountRow> =>
       feeWaivedHow: anyCellArb,
       openingDeposit: anyCellArb,
       overdraftRule: anyCellArb,
+      pageSaysMeetsStandards: standardsCellArb,
       whoMayOpenOnPage: anyCellArb,
       dateRead: anyCellArb,
     })
     .map((o) => makeRow(n, o));
+
+const blankArb = fc.oneof(fc.constant(''), wsOnlyArb);
+const nonBlankArb = contentCellArb.filter((s) => s.trim() !== '');
+
+// An Unread_Row (Req 3.6): page_address empty, date_read empty, both empty, or one whitespace-only.
+// Every other cell keeps makeRow's distinct made-up text.
+export const unreadRowArb = (n: number): fc.Arbitrary<AccountRow> =>
+  fc
+    .oneof(
+      fc.record({ pageAddress: fc.constant(''), dateRead: nonBlankArb }),
+      fc.record({ pageAddress: nonBlankArb, dateRead: fc.constant('') }),
+      fc.record({ pageAddress: fc.constant(''), dateRead: fc.constant('') }),
+      fc.record({ pageAddress: wsOnlyArb, dateRead: nonBlankArb }),
+      fc.record({ pageAddress: nonBlankArb, dateRead: wsOnlyArb }),
+    )
+    .map((o) => makeRow(n, o));
+
+// A normal row: page_address and date_read both non-blank; the other cells may be anything.
+export const normalRowArb = (n: number): fc.Arbitrary<AccountRow> =>
+  fc
+    .record({
+      bankNameOnPage: anyCellArb,
+      accountName: anyCellArb,
+      pageAddress: nonBlankArb,
+      monthlyFee: anyCellArb,
+      feeWaivedHow: anyCellArb,
+      openingDeposit: anyCellArb,
+      overdraftRule: anyCellArb,
+      pageSaysMeetsStandards: standardsCellArb,
+      whoMayOpenOnPage: anyCellArb,
+      dateRead: nonBlankArb,
+    })
+    .map((o) => makeRow(n, o));
+
+// The six terms cells of an account whose terms.unread is false; undefined for an Unread_Row.
+// Typed structurally because `terms` is added to ListedAccountView by task 3.6.
+interface ShownCellLike {
+  label: string;
+  text: string;
+}
+export interface NormalTerms {
+  monthlyFee: ShownCellLike;
+  feeWaivedHow: ShownCellLike;
+  openingDeposit: ShownCellLike;
+  overdraftRule: ShownCellLike;
+  whoMayOpen: ShownCellLike;
+  standards: ShownCellLike;
+}
+export function normalTerms(view: object): NormalTerms | undefined {
+  const terms = (view as { terms?: { unread: boolean } & Partial<NormalTerms> }).terms;
+  if (terms === undefined || terms.unread) return undefined;
+  const { monthlyFee, feeWaivedHow, openingDeposit, overdraftRule, whoMayOpen, standards } = terms;
+  if (!monthlyFee || !feeWaivedHow || !openingDeposit || !overdraftRule || !whoMayOpen || !standards) return undefined;
+  return { monthlyFee, feeWaivedHow, openingDeposit, overdraftRule, whoMayOpen, standards };
+}
 
 // One to five rows with generated cells, and a listed Answer over them with generated distances.
 export const listedCaseArb: fc.Arbitrary<{ rows: AccountRow[]; answer: Answer }> = fc

@@ -28,3 +28,15 @@ date,surface,model,what,credits,minutes
 2026-12-03,Kiro IDE,auto,plain-screen page-submit-private gets its own 30 s timeout,2.83,
 2026-12-03,Kiro IDE,auto,plain-screen /close-spec to the review stop (reviewer sub-agent),16.55,
 2026-12-03,Kiro IDE,auto,plain-screen /close-spec steps 5 to 7 (task check; log and ledger),1.20,
+2026-12-03,Kiro IDE,auto,"account-terms task 3 continued in arm A's chat after experiment 3, outside the experiment: the Standards_Phrase strip moved into 3.6 (example cases seen failing first), Property 3's 189 s run cut to 1.9 s by building its marker arbitraries once (1,000 cases and 30 s limit kept), 3.7 written; chat estimate 8.72",8.73,31
+2026-12-03,Kiro IDE,auto,"account-terms task 3, second part in arm A's chat, outside the experiment: the same Standards_Phrase strip in tests/page-view-model.test.ts (systemStrings() takes every CELLS label; the heading seen failing first), 5.6 on 3.6's Requirements line, 5.3 shortened; chat estimate 4.16",4.19,13
+2026-12-03,Kiro IDE,auto,"account-terms task 4 (4.1 to 4.5): Unread_Row shown as the Terms_Not_Read_Text; Properties 19 and 22; chat estimate 14.63",14.64,36
+2026-12-03,Kiro IDE,auto,"account-terms tasks.md: 5.1's Requirements line put back at the level of the others (asked in task 4's chat before task 5); chat estimate 0.74",0.76,2
+2026-12-03,Kiro IDE,auto,"account-terms task 5 (5.0 to 5.3): tests/page-words.ts holds both claim lists; the two new strings scanned by the naming, banned-word and claim checks; then each new check shown failing on a planted made-up string and reverted, and npm test run (asked in the same chat); chat estimates 8.26 and 15.83",24.12,54
+2026-12-03,Kiro IDE,auto,"account-terms task 6 (6.1, and 6.2 written but left in progress): the Built_Page read by one build; Banned_Words and the naming rule moved into tests/page-words.ts on the spec chat's decision (9.17, 6.1 and structure.md changed first); Property 25",13.70,
+2026-12-03,Kiro IDE,auto,"account-terms task 6.2 finished in task 6's chat on the spec chat's decision: hostileArb shared from tests/page-generators.ts, Property 25 plants hostile text in every cell (9.17 and 6.2 changed first); chat estimate 3.18",3.20,10
+2026-12-03,Kiro IDE,auto,"account-terms task 7 (7.1 npm run check and npm test; 7.2 git status); chat estimate 2.65",2.66,8
+2026-12-03,Kiro IDE,auto,"account-terms task 8: npm run accept (key check PASS 9 of 9; acceptance 30 of 30; 22 postcodes, 108 pairs); chat estimate 1.22",1.23,3
+2026-12-03,Kiro IDE,auto,"account-terms task 9, the Walk (playwright, 89169 reach 10); chat estimate 3.49",3.50,9
+2026-12-03,Kiro IDE,auto,"account-terms after the Hand_Check: task 10 marked done; status texts say run for the Standards_Heading and Standards_Cell, not run for the Terms_Not_Read_Text (Default chat); chat estimate 1.14",1.15,5
+2026-12-03,Kiro IDE,auto,"account-terms /close-spec: checks and npm run accept, reviewer sub-agent (1 finding), finding 1 fixed (9.17 and the naming test, 040d06a), task check, spec row; chat estimates 14.78, 1.01 and 1.51",17.32,52

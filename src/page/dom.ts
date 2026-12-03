@@ -158,11 +158,19 @@ function accountItem(doc: Document, a: ListedAccountView): HTMLElement {
     make(doc, 'div', `Branch: ${a.branchAddress.street}, ${a.branchAddress.city} ${a.branchAddress.zip}`, 'cell'),
   );
   li.appendChild(make(doc, 'div', `Distance (km): ${a.bankDistanceKm}`, 'cell'));
-  li.appendChild(cellLine(doc, a.monthlyFee));
-  li.appendChild(cellLine(doc, a.feeWaivedHow));
-  li.appendChild(cellLine(doc, a.openingDeposit));
-  li.appendChild(cellLine(doc, a.overdraftRule));
-  li.appendChild(cellLine(doc, a.whoMayOpen));
+  // One switch on terms.unread (account-terms). Text only, no link.
+  // The Unread_Row's branch is not run: not seen in a browser on real data.
+  if (a.terms.unread) {
+    li.appendChild(make(doc, 'div', a.terms.termsNotReadText, 'terms-not-read'));
+  } else {
+    li.appendChild(cellLine(doc, a.terms.monthlyFee));
+    li.appendChild(cellLine(doc, a.terms.feeWaivedHow));
+    li.appendChild(cellLine(doc, a.terms.openingDeposit));
+    li.appendChild(cellLine(doc, a.terms.overdraftRule));
+    li.appendChild(cellLine(doc, a.terms.whoMayOpen));
+    // Standards_Cell, before the page address and date read. Run: seen in the Walk and the Hand_Check, 3 December 2026.
+    li.appendChild(cellLine(doc, a.terms.standards));
+  }
   li.appendChild(cellLine(doc, a.pageAddress));
   li.appendChild(cellLine(doc, a.dateRead));
   return li;

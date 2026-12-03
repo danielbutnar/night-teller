@@ -6,12 +6,15 @@ import {
   DISCLAIMER,
   WHO_HEADING,
   DISTANCE_SENTENCE,
+  STANDARDS_HEADING,
+  TERMS_NOT_READ_TEXT,
 } from '../src/page/view-model.js';
 import { RULE_HEADING } from '../src/page/rule.js';
 import { computeAnswer, INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE } from '../src/answer/answer.js';
 import type { Answer, RejectedRequest } from '../src/answer/answer.js';
 import type { AccountRow } from '../src/accounts/read-accounts-table.js';
-import { makeRow, makeListed, makeListedAnswer, PAGE_DATES, PAGE_LEFT_OUT } from './page-generators.js';
+import { makeRow, makeListed, makeListedAnswer, normalTerms, PAGE_DATES, PAGE_LEFT_OUT } from './page-generators.js';
+import { claims, FORBIDDEN_CLAIMS, bare } from './page-words.js';
 
 const RULE = 'made-up rule text';
 
@@ -32,7 +35,7 @@ const asListed = (vm: ReturnType<typeof buildViewModel>) => {
   return vm;
 };
 
-// Pairs of (AccountRow key, view field) for the nine Shown_Cells.
+// Pairs of (AccountRow key, view field) for the ten Shown_Cells (account-terms adds the standards pair).
 const CELLS = [
   ['bankNameOnPage', 'bankName'],
   ['accountName', 'accountName'],
@@ -40,10 +43,22 @@ const CELLS = [
   ['feeWaivedHow', 'feeWaivedHow'],
   ['openingDeposit', 'openingDeposit'],
   ['overdraftRule', 'overdraftRule'],
+  ['pageSaysMeetsStandards', 'standards'],
   ['whoMayOpenOnPage', 'whoMayOpen'],
   ['pageAddress', 'pageAddress'],
   ['dateRead', 'dateRead'],
 ] as const;
+
+// The terms cells sit under `terms` (account-terms); the others sit on the account itself.
+const TERMS_KEYS = new Set(['monthlyFee', 'feeWaivedHow', 'openingDeposit', 'overdraftRule', 'whoMayOpen', 'standards']);
+const viewCell = (account: object, key: string): { label: string; text: string } => {
+  if (TERMS_KEYS.has(key)) {
+    const t = normalTerms(account) as Record<string, { label: string; text: string }> | undefined;
+    if (t === undefined) throw new Error('expected a normal row for ' + key);
+    return t[key];
+  }
+  return (account as Record<string, { label: string; text: string }>)[key];
+};
 
 const three = (): { rows: AccountRow[]; answer: Answer } => {
   const rows = [makeRow(1), makeRow(2), makeRow(3)];
@@ -73,10 +88,10 @@ describe('page view model', () => {
     if (answer.kind !== 'listed') throw new Error();
     answer.listed.forEach((la, i) => {
       const row = rows.find((r) => r.row === la.row)!;
-      const v = vm.accounts[i] as unknown as Record<string, { label: string; text: string }>;
+      const v = vm.accounts[i];
       for (const [rowKey, viewKey] of CELLS) {
-        expect(v[viewKey].text).toBe(expectCell(row[rowKey]));
-        expect(v[viewKey].label.length).toBeGreaterThan(0);
+        expect(viewCell(v, viewKey).text).toBe(expectCell(row[rowKey]));
+        expect(viewCell(v, viewKey).label.length).toBeGreaterThan(0);
       }
       expect(vm.accounts[i].branchAddress).toEqual({
         street: la.nearestOffice.address,
@@ -84,7 +99,7 @@ describe('page view model', () => {
         zip: la.nearestOffice.zip,
       });
     });
-    const labels = vm.accounts[0] && CELLS.map(([, k]) => (vm.accounts[0] as unknown as Record<string, { label: string }>)[k].label);
+    const labels = CELLS.map(([, k]) => viewCell(vm.accounts[0], k).label);
     expect(new Set(labels).size).toBe(labels.length);
   });
 
@@ -102,6 +117,7 @@ describe('page view model', () => {
         accountName: odd[1],
         monthlyFee: odd[3],
         feeWaivedHow: odd[2],
+        pageSaysMeetsStandards: odd[1],
         openingDeposit: odd[4],
         overdraftRule: odd[5],
         whoMayOpenOnPage: odd[0],
@@ -110,8 +126,7 @@ describe('page view model', () => {
       }),
     ];
     const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
-    const v = vm.accounts[0] as unknown as Record<string, { text: string }>;
-    for (const [rowKey, viewKey] of CELLS) expect(v[viewKey].text).toBe(rows[0][rowKey]);
+    for (const [rowKey, viewKey] of CELLS) expect(viewCell(vm.accounts[0], viewKey).text).toBe(rows[0][rowKey]);
   });
 
   it('Req 3.3, 3.9: the distance is the Answer\'s own distance rounded to one decimal, in the Answer\'s order, with no "walking" or "door to door"', () => {
@@ -129,17 +144,17 @@ describe('page view model', () => {
     expect(dump(vm).split(DISTANCE_SENTENCE).length - 1).toBeLessThanOrEqual(1);
   });
 
-  it('Req 3.10, 3.11, 3.12: page_says_meets_standards, legal_name_on_page and other branch facts are not found in the view model', () => {
+  it('Req 3.10, 3.11, 3.12: page_says_meets_standards is found, legal_name_on_page and other branch facts are not found in the view model', () => {
     const { rows, answer } = three();
     const vm = asListed(buildViewModel(answer, rows, RULE, 'P', 'R'));
     const s = dump(vm);
     for (const r of rows) {
-      expect(s).not.toContain(r.pageSaysMeetsStandards);
+      expect(s).toContain(r.pageSaysMeetsStandards);
       expect(s).not.toContain(r.legalNameOnPage);
     }
     for (const n of ['424201', '987001', '36.123456', '115.654321']) expect(s).not.toContain(n);
     expect(Object.keys(vm.accounts[0]).sort()).toEqual(
-      ['accountName', 'bankDistanceKm', 'bankName', 'branchAddress', 'dateRead', 'feeWaivedHow', 'monthlyFee', 'openingDeposit', 'overdraftRule', 'pageAddress', 'whoMayOpen'].sort(),
+      ['accountName', 'bankDistanceKm', 'bankName', 'branchAddress', 'dateRead', 'pageAddress', 'terms'].sort(),
     );
     expect(Object.keys(vm.accounts[0].branchAddress).sort()).toEqual(['city', 'street', 'zip']);
   });
@@ -162,21 +177,35 @@ describe('page view model', () => {
       for (const [target] of CELLS) {
         const rows = [makeRow(1, { [target]: blank })];
         const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
-        const v = vm.accounts[0] as unknown as Record<string, { label: string; text: string }>;
+        const v = vm.accounts[0];
+        // account-terms Req 3 / 9.8: a blank pageAddress or dateRead makes the row an Unread_Row;
+        // its terms cells are not asserted here (the Terms_Not_Read_Text takes their place).
+        const isUnread = target === 'pageAddress' || target === 'dateRead';
+        expect(v.terms.unread).toBe(isUnread);
         for (const [rowKey, viewKey] of CELLS) {
+          if (isUnread && TERMS_KEYS.has(viewKey)) continue;
           if (rowKey === target) {
-            expect(v[viewKey].text).toBe(EMPTY_CELL_TEXT);
-            expect(v[viewKey].label.length).toBeGreaterThan(0);
+            expect(viewCell(v, viewKey).text).toBe(EMPTY_CELL_TEXT);
+            expect(viewCell(v, viewKey).label.length).toBeGreaterThan(0);
           } else {
-            expect(v[viewKey].text).toBe(rows[0][rowKey]);
+            expect(viewCell(v, viewKey).text).toBe(rows[0][rowKey]);
           }
         }
       }
     }
     const longer = `see: ${EMPTY_CELL_TEXT}, and more`;
+    // A longer text holding the Empty_Cell_Text is unchanged, in a terms cell, in the Standards_Cell
+    // and in the two cells that decide Unread: none of them makes the row Unread.
+    for (const target of ['overdraftRule', 'pageSaysMeetsStandards', 'pageAddress', 'dateRead'] as const) {
+      const rows = [makeRow(1, { [target]: longer })];
+      const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
+      const v = vm.accounts[0];
+      expect(v.terms.unread).toBe(false);
+      for (const [rowKey, viewKey] of CELLS) expect(viewCell(v, viewKey).text).toBe(rows[0][rowKey]);
+    }
     const rows = [makeRow(1, { overdraftRule: longer })];
     const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
-    expect(vm.accounts[0].overdraftRule.text).toBe(longer);
+    expect(normalTerms(vm.accounts[0])!.overdraftRule.text).toBe(longer);
     expect(EMPTY_CELL_TEXT).toBe("not stated on the bank's page");
     expect(shownCell('lbl', '')).toEqual({ label: 'lbl', text: EMPTY_CELL_TEXT });
     expect(shownCell('lbl', ' ')).toEqual({ label: 'lbl', text: EMPTY_CELL_TEXT });
@@ -189,8 +218,8 @@ describe('page view model', () => {
     const answer = makeListedAnswer([makeListed(rows[2], 1), makeListed(rows[1], 2), makeListed(rows[0], 3)]);
     const vm = asListed(buildViewModel(answer, rows, RULE, 'P', 'R'));
     expect(WHO_HEADING).toBe("Who may open it, as the bank's page says");
-    expect(vm.accounts.map((a) => a.whoMayOpen.label)).toEqual([WHO_HEADING, WHO_HEADING, WHO_HEADING]);
-    expect(vm.accounts.map((a) => a.whoMayOpen.text)).toEqual([whos[2], EMPTY_CELL_TEXT, whos[0]]);
+    expect(vm.accounts.map((a) => normalTerms(a)!.whoMayOpen.label)).toEqual([WHO_HEADING, WHO_HEADING, WHO_HEADING]);
+    expect(vm.accounts.map((a) => normalTerms(a)!.whoMayOpen.text)).toEqual([whos[2], EMPTY_CELL_TEXT, whos[0]]);
     expect(vm.accounts.map((a) => a.accountName.text)).toEqual([rows[2].accountName, rows[1].accountName, rows[0].accountName]);
   });
 
@@ -274,15 +303,14 @@ describe('page view model', () => {
   const systemStrings = (): string[] => {
     const { rows, answer } = three();
     const vm = asListed(buildViewModel(answer, rows, 'RULE-TEXT-MARK', 'P', 'R'));
-    const labels = CELLS.map(([, k]) => (vm.accounts[0] as unknown as Record<string, { label: string }>)[k].label);
-    const out = [DISCLAIMER, WHO_HEADING, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, RULE_HEADING, vm.ruleHeading, ...labels];
+    const labels = CELLS.map(([, k]) => viewCell(vm.accounts[0], k).label);
+    const out = [DISCLAIMER, WHO_HEADING, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, RULE_HEADING, vm.ruleHeading, STANDARDS_HEADING, TERMS_NOT_READ_TEXT, ...labels];
     for (const a of statements) if (a.kind !== 'listed') out.push(a.statement);
     return out;
   };
 
   it('Req 11.1, 11.3, 11.4, 11.5, 5.3, 9.7: System-written strings hold no Banned_Word, no "every" or "all banks", no claim of eligibility or advice', () => {
     const banned = [/\bfree\b/i, /no fee/i, /no minimum/i, /certified/i, /guaranteed/i, /every/i, /all banks/i, /door to door/i];
-    const claims = [/eligible/i, /qualif/i, /will accept/i, /you should/i, /we recommend/i, /best account/i, /asked for/i, /office(s)? (has|have) answered/i];
     for (const s of [...systemStrings(), INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE]) {
       for (const re of [...banned, ...claims]) expect(s, `"${s}" vs ${re}`).not.toMatch(re);
     }
@@ -292,18 +320,41 @@ describe('page view model', () => {
     const rows = [makeRow(1, { accountName: 'Free Checking, guaranteed', monthlyFee: 'no fee, no minimum, certified' })];
     const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
     expect(vm.accounts[0].accountName.text).toBe('Free Checking, guaranteed');
-    expect(vm.accounts[0].monthlyFee.text).toBe('no fee, no minimum, certified');
+    expect(normalTerms(vm.accounts[0])!.monthlyFee.text).toBe('no fee, no minimum, certified');
+  });
+
+  it('Req 11.2, 11.9: a made-up Standards_Cell holding Banned_Words appears unchanged', () => {
+    const text = 'free, no fee, no minimum, certified, guaranteed, will accept';
+    const rows = [makeRow(1, { pageSaysMeetsStandards: text })];
+    const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
+    expect(normalTerms(vm.accounts[0])!.standards.text).toBe(text);
+  });
+
+  it('account-terms Req 6.1, 6.2: the Standards_Heading and the Terms_Not_Read_Text say nothing of eligibility, acceptance, advice, safety, approval or guarantee, for every kind of Answer and message', () => {
+    const { rows, answer } = three();
+    const strings = [STANDARDS_HEADING, TERMS_NOT_READ_TEXT, INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE];
+    for (const a of [answer, ...statements, ...rejects]) {
+      const vm = buildViewModel(a, rows, RULE, INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE);
+      if (vm.kind === 'statement') strings.push(vm.statement);
+      if (vm.kind === 'rejected') strings.push(vm.message);
+    }
+    const unreadRows = [makeRow(7, { pageAddress: '' })];
+    const unread = asListed(buildViewModel(makeListedAnswer([makeListed(unreadRows[0], 1)]), unreadRows, RULE, 'P', 'R'));
+    const t = unread.accounts[0].terms;
+    expect(t.unread).toBe(true);
+    if (t.unread) strings.push(t.termsNotReadText);
+    for (const s of strings) {
+      for (const re of [...claims, ...FORBIDDEN_CLAIMS, /guarantee/i, /approv/i, /\bsafe/i, /accept/i, /advice|advise/i]) {
+        expect(s, `"${s}" vs ${re}`).not.toMatch(re);
+      }
+    }
   });
 
   it('Req 11.11, 11.12: every "account" the System writes has "low-cost " before it, and the scan fails without it', () => {
-    const bad = (s: string): boolean => {
-      for (const m of s.matchAll(/\baccounts?\b/gi)) {
-        if (!s.slice(0, m.index).endsWith('low-cost ')) return true;
-      }
-      return false;
-    };
+    const bad = (s: string): boolean => bare(s).length > 0;
     expect(bad("the account's name")).toBe(true);
     expect(bad("the low-cost account's name")).toBe(false);
+    expect(bad('is the national account standards met by this account?')).toBe(true);
     for (const s of systemStrings()) expect(bad(s), s).toBe(false);
     const { rows, answer } = three();
     const vm = asListed(buildViewModel(answer, rows, RULE, 'P', 'R'));
@@ -314,8 +365,8 @@ describe('page view model', () => {
   it('Req 3.8: a made-up fee $5 and deposit $25 are shown as typed, with nothing added or classified', () => {
     const rows = [makeRow(1, { monthlyFee: '$5', openingDeposit: '$25' })];
     const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
-    expect(vm.accounts[0].monthlyFee.text).toBe('$5');
-    expect(vm.accounts[0].openingDeposit.text).toBe('$25');
+    expect(normalTerms(vm.accounts[0])!.monthlyFee.text).toBe('$5');
+    expect(normalTerms(vm.accounts[0])!.openingDeposit.text).toBe('$25');
     expect(dump(vm)).not.toContain('$30');
     expect(dump(vm)).not.toMatch(/\$(?!5\b|25\b)\d+/);
   });
