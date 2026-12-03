@@ -192,7 +192,7 @@ Choices the design leaves open, made here:
     - **Requirement 2.6 model property: for any made-up Accounts_Table, Register, Offices_Copy, Gazetteer_Copy, Postcode and Reach, the entries the page shows are, in the same order, those of the Listed_Accounts of `computeAnswer` for the same inputs.** At least 100 cases. The expected entries come from calling `computeAnswer` on the generated inputs, never from the page's own output.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 
-- [ ] 9. Wire the submit (`src/page/dom.ts`, last part)
+- [x] 9. Wire the submit (`src/page/dom.ts`, last part)
   - [x] 9.1 Write example tests in `tests/page-submit.test.ts`
     - Uses the made-up document, a made-up `fetch`, a made-up storage object and a made-up `location` and `history` that each fail the test when the typed text appears in a call.
     - Test "Req 1.8: a submit event calls `preventDefault`, shows the Answer for the two boxes' values at that moment, and leaves `location` and `history` untouched": 1.8, 12.6.
@@ -207,15 +207,15 @@ Choices the design leaves open, made here:
     - Start-up: `removeDiskNotice`, then one `loadAllFiles`, then `buildPageState`, then `wireSubmit`. The handler calls `preventDefault`, reads the boxes, calls `answerFor`, `buildViewModel` and `render`. No cookies, no storage, no address-bar write.
     - Demo path: step 2 and part of step 6. After tasks 9, 10 and 11, the page is opened by hand outside the tasks and noted in the build log. Not run until the Hand_Check.
     - _Requirements: 1.1, 1.4, 1.8, 9.10, 12.1, 12.2, 12.6, 12.9_
-  - [~] 9.3 Write `tests/page-submit-private.property.test.ts`
+  - [x] 9.3 Write `tests/page-submit-private.property.test.ts`
     - **Property 12: The typed postcode and reach never reach a storage call, a request or the address bar.** At least 100 cases. The typed texts carry a marker that no fixed address or argument holds. Validates 12.1, 12.2, 12.6.
     - _Requirements: 12.1, 12.2, 12.6_
-  - [~] 9.4 Write `tests/page-requests.property.test.ts`
+  - [x] 9.4 Write `tests/page-requests.property.test.ts`
     - **Property 13: The set of requested files never grows beyond the fixed list and never varies with the boxes.** At least 100 cases. Generated submit sequences with valid, invalid and empty boxes. Validates 12.3, 12.4, 12.5, 12.7, 12.9.
     - _Requirements: 12.3, 12.4, 12.5, 12.7, 12.9_
 
 - [ ] 10. The page (`index.html`)
-  - [~] 10.1 Write example tests in `tests/page-index.test.ts`
+  - [x] 10.1 Write example tests in `tests/page-index.test.ts`
     - Reads the repository's own `index.html` as text, and no other file. Written before task 10.2.
     - Test "Req 1.1, 1.2, 1.6: one text input and one number input, each with a `label for`, the reach labelled 'kilometres'": 1.1, 1.2, 1.6.
     - Test "Req 1.3: the Reach_Box holds the value 10": 1.3.
@@ -225,7 +225,7 @@ Choices the design leaves open, made here:
     - Test "Req 13.14, 13.15, 13.16: the script source is `./dist/page/dom.js` and no address in the file begins with a slash or names a scheme or a host": 13.14, 13.15, 13.16, 13.17.
     - Test "Req 13.11: the element `disk-notice` holds the plain sentence that the page needs the Dev_Server": 13.11.
     - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 6.2, 6.3, 9.10, 11.11, 13.11, 13.14, 13.15, 13.16, 13.17, 14.8_
-  - [~] 10.2 Write `index.html` at the root of the repository
+  - [-] 10.2 Write `index.html` at the root of the repository
     - As the design gives it. Holds none of the Rule_Text's words and no bank name. Uses only relative addresses.
     - Demo path: step 2 and part of step 6. After this task and tasks 9 and 11, the page is built with `npm run build`, served with `npm run dev` and opened by hand, outside the tasks, and noted in the build log. Not run until the Hand_Check.
     - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 6.2, 6.3, 9.10, 11.7, 13.11, 13.14, 13.15, 14.1, 15.5_
@@ -234,7 +234,7 @@ Choices the design leaves open, made here:
     - _Requirements: 11.11, 11.12_
 
 - [ ] 11. The Dev_Server (`scripts/dev-server.mjs`)
-  - [~] 11.1 Write example tests in `tests/dev-server.test.ts`
+  - [x] 11.1 Write example tests in `tests/dev-server.test.ts`
     - Starts `createServer` on a free loopback port with a made-up root under a temporary path: a made-up `keys.csv`, `accounts.csv`, `trade-names.csv`, `low-cost-rule.txt`, `index.html`, a file under `dist/` and a file under `data/cache/`. It never reads the repository's `data/`, the real Rule_File or the real Keys_File, and makes no call to any other site.
     - Test "Req 13.3: the page, a `dist/` file, a `data/cache/` file and the three named `data/accounts/` files are served": 13.3.
     - Test "Req 13.5, 13.18: the made-up `keys.csv` and another file of `data/accounts/` are answered as not found, and the made-up `low-cost-rule.txt` is served": 13.5, 13.18.
@@ -242,7 +242,7 @@ Choices the design leaves open, made here:
     - Test "Req 13.6: the server listens on `127.0.0.1` only": 13.6.
     - Test "Req 13.4: the script imports only `node:` modules": 13.4.
     - _Requirements: 13.3, 13.4, 13.5, 13.6, 13.12, 13.18, 14.8_
-  - [~] 11.2 Implement `SERVED`, `resolveServedPath`, `createServer` and `main` in `scripts/dev-server.mjs`
+  - [-] 11.2 Implement `SERVED`, `resolveServedPath`, `createServer` and `main` in `scripts/dev-server.mjs`
     - Node's `http` only. The whitelist is fixed. `main` uses port 5173 unless `PORT` is set, stops with a plain message when the port is taken, and runs only when the file is the entry point. Never started by a test against the repository's `data/`.
     - Demo path: serves step 2 and part of step 6. Not run until the Hand_Check.
     - _Requirements: 13.3, 13.4, 13.5, 13.6, 13.7_
