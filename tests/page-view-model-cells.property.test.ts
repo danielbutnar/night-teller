@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { buildViewModel, shownCell, EMPTY_CELL_TEXT, WHO_HEADING } from '../src/page/view-model.js';
 import type { AccountRow } from '../src/accounts/read-accounts-table.js';
-import { anyCellArb, listedCaseArb, normalTerms } from './page-generators.js';
+import { anyCellArb, listedCaseArb, normalTerms, normalRowArb, unreadRowArb, makeListed, makeListedAnswer } from './page-generators.js';
 
 const RUNS = { numRuns: 1000 };
 // The wording is fixed by the requirements, so it is written here, not read from the code under test.
@@ -52,8 +52,9 @@ describe('page view model cells (property)', () => {
         if (vm.kind !== 'listed') return;
         expect(vm.accounts.length).toBe(rows.length);
         vm.accounts.forEach((acc, i) => {
-          // Only normal rows here; Unread_Rows (blank page address or date read) come in task 4.1.
+          // Only normal rows here; an Unread_Row (blank page address or date read) is covered by Property 19.
           if (rows[i].pageAddress.trim() === '' || rows[i].dateRead.trim() === '') return;
+          expect(acc.terms.unread).toBe(false);
           const terms = normalTerms(acc);
           expect(terms).toBeDefined();
           for (const [viewKey, rowKey] of SOURCE) {
@@ -63,6 +64,39 @@ describe('page view model cells (property)', () => {
             expect(cell.text).toBe(expectedText(rows[i][rowKey] as string));
           }
           expect(terms!.whoMayOpen.label).toBe(WHO_HEADING);
+        });
+      }),
+      RUNS,
+    );
+  });
+
+  it('Req 2.1, 3.2, 9.7, 9.8: in a mix of normal rows and Unread_Rows, a normal row has terms.unread false and its cells as the row holds them; an Unread_Row is skipped here (Property 19) but still shows its page address and date read', () => {
+    const mixArb = fc.integer({ min: 1, max: 5 }).chain((count) =>
+      fc.tuple(
+        ...Array.from({ length: count }, (_, i) =>
+          fc.oneof(
+            normalRowArb(i + 1).map((r) => ({ r, unread: false })),
+            unreadRowArb(i + 1).map((r) => ({ r, unread: true })),
+          ),
+        ),
+      ),
+    );
+    fc.assert(
+      fc.property(mixArb, (items) => {
+        const rows = items.map((x) => x.r);
+        const answer = makeListedAnswer(rows.map((r, i) => makeListed(r, i + 1)));
+        const vm = buildViewModel(answer, rows, 'RULE', 'bad postcode', 'bad reach');
+        expect(vm.kind).toBe('listed');
+        if (vm.kind !== 'listed') return;
+        vm.accounts.forEach((acc, i) => {
+          expect(acc.pageAddress.text).toBe(expectedText(rows[i].pageAddress));
+          expect(acc.dateRead.text).toBe(expectedText(rows[i].dateRead));
+          if (items[i].unread) return;
+          expect(acc.terms.unread).toBe(false);
+          const terms = normalTerms(acc);
+          expect(terms).toBeDefined();
+          expect(terms!.standards.text).toBe(expectedText(rows[i].pageSaysMeetsStandards));
+          expect(terms!.monthlyFee.text).toBe(expectedText(rows[i].monthlyFee));
         });
       }),
       RUNS,

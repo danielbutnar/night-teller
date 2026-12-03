@@ -3,6 +3,14 @@
     "3.7 Write `tests/account-terms-standards.property.test.ts`": {
       "status": "passed",
       "lastRunTimestamp": 1796313207446
+    },
+    "4.4 Write `tests/account-terms-unread.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796315992238
+    },
+    "4.5 Add Property 22 to `tests/account-terms-unread.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796316442957
     }
   },
   "executionHistory": {
@@ -160,6 +168,73 @@
         "executionId": "bd54e7f9-3d1f-4624-b19f-9ef7ef1050d0",
         "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
         "timestamp": 1796313495666
+      }
+    ],
+    "4.1 Change the `plain-screen` tests that meet an Unread_Row": [
+      {
+        "executionId": "72b3cabc-45fb-4e3c-ba58-a79186c13321",
+        "chatSessionId": "sess_0fe0f669-1ee9-415a-9631-e896bc10ff75",
+        "timestamp": 1796314853683
+      },
+      {
+        "executionId": "72b3cabc-45fb-4e3c-ba58-a79186c13321",
+        "chatSessionId": "sess_0fe0f669-1ee9-415a-9631-e896bc10ff75",
+        "timestamp": 1796315286627
+      }
+    ],
+    "4.2 Write `tests/account-terms-unread.test.ts`": [
+      {
+        "executionId": "72b3cabc-45fb-4e3c-ba58-a79186c13321",
+        "chatSessionId": "sess_0fe0f669-1ee9-415a-9631-e896bc10ff75",
+        "timestamp": 1796314854814
+      },
+      {
+        "executionId": "72b3cabc-45fb-4e3c-ba58-a79186c13321",
+        "chatSessionId": "sess_0fe0f669-1ee9-415a-9631-e896bc10ff75",
+        "timestamp": 1796315288368
+      }
+    ],
+    "4.3 Implement the Unread_Row in `src/page/view-model.ts` and `src/page/dom.ts`": [
+      {
+        "executionId": "72b3cabc-45fb-4e3c-ba58-a79186c13321",
+        "chatSessionId": "sess_0fe0f669-1ee9-415a-9631-e896bc10ff75",
+        "timestamp": 1796315290566
+      },
+      {
+        "executionId": "72b3cabc-45fb-4e3c-ba58-a79186c13321",
+        "chatSessionId": "sess_0fe0f669-1ee9-415a-9631-e896bc10ff75",
+        "timestamp": 1796315797738
+      }
+    ],
+    "4.4 Write `tests/account-terms-unread.property.test.ts`": [
+      {
+        "executionId": "72b3cabc-45fb-4e3c-ba58-a79186c13321",
+        "chatSessionId": "sess_0fe0f669-1ee9-415a-9631-e896bc10ff75",
+        "timestamp": 1796315798809
+      },
+      {
+        "executionId": "72b3cabc-45fb-4e3c-ba58-a79186c13321",
+        "chatSessionId": "sess_0fe0f669-1ee9-415a-9631-e896bc10ff75",
+        "timestamp": 1796316248586
+      }
+    ],
+    "4.5 Add Property 22 to `tests/account-terms-unread.property.test.ts`": [
+      {
+        "executionId": "72b3cabc-45fb-4e3c-ba58-a79186c13321",
+        "chatSessionId": "sess_0fe0f669-1ee9-415a-9631-e896bc10ff75",
+        "timestamp": 1796316250642
+      },
+      {
+        "executionId": "72b3cabc-45fb-4e3c-ba58-a79186c13321",
+        "chatSessionId": "sess_0fe0f669-1ee9-415a-9631-e896bc10ff75",
+        "timestamp": 1796316858098
+      }
+    ],
+    "4. Show an Unread_Row as \"terms not read\" (`view-model.ts`, `dom.ts`)": [
+      {
+        "executionId": "72b3cabc-45fb-4e3c-ba58-a79186c13321",
+        "chatSessionId": "sess_0fe0f669-1ee9-415a-9631-e896bc10ff75",
+        "timestamp": 1796316858951
       }
     ]
   }

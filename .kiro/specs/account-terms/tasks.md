@@ -103,13 +103,13 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Property 20 is `plain-screen`'s Property 3 as task 3.1 changes it, and its extra case (the markers of rows not listed are looked for and not found) is already in it. This task holds Property 18 only.
     - _Requirements: 1.3, 2.1, 2.2, 2.3_
 
-- [ ] 4. Show an Unread_Row as "terms not read" (`view-model.ts`, `dom.ts`)
-  - [ ] 4.1 Change the `plain-screen` tests that meet an Unread_Row
+- [x] 4. Show an Unread_Row as "terms not read" (`view-model.ts`, `dom.ts`)
+  - [x] 4.1 Change the `plain-screen` tests that meet an Unread_Row
     - `tests/page-view-model.test.ts`: the test "Req 4.1, 4.2, 4.3, 4.5, 4.6" (criterion 8): where the target cell is `pageAddress` or `dateRead` the row is an Unread_Row, so the other cells keep their assertions and the terms cells are not asserted; for every other target the assertions stay. Include `pageSaysMeetsStandards` as a target. Add the whitespace-only case and the longer-text case.
     - `tests/page-view-model-cells.property.test.ts`: for each generated row, a normal row has `terms.unread === false` and the old assertions; an Unread_Row is skipped here and covered by Property 19.
     - Run them and see them fail on the code of task 3.6. Report the failing output.
     - _Requirements: 2.1, 3.2, 9.7, 9.8, 9.17, 9.19_
-  - [ ] 4.2 Write `tests/account-terms-unread.test.ts`
+  - [x] 4.2 Write `tests/account-terms-unread.test.ts`
     - Made-up rows, each unread row beside a normal row, with distinct made-up texts in the terms cells that the test looks for in the output.
     - Test "account-terms Req 3.1, 3.6: a row with an empty `page_address` shows the Terms_Not_Read_Text once, and none of its terms cells, Who_Heading or Standards_Heading; the normal row beside it shows all": 3.1, 3.6.
     - The same test body, in one test each, for an empty `date_read`, for both empty, and for a cell of whitespace only: 3.1, 3.6.
@@ -119,15 +119,15 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Test "account-terms Req 3.7: no test of this file reads a file under `data/accounts/`": 3.7.
     - Render checks use `tests/page-fake-dom.ts`. Run it and see it fail on the code of task 3.6.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
-  - [ ] 4.3 Implement the Unread_Row in `src/page/view-model.ts` and `src/page/dom.ts`
+  - [x] 4.3 Implement the Unread_Row in `src/page/view-model.ts` and `src/page/dom.ts`
     - `view-model.ts`: export `TERMS_NOT_READ_TEXT` (exactly as the Glossary gives it). Widen `terms` to the union of the design (`unread: false` with the six cells, or `unread: true` with `termsNotReadText`). Add `isUnreadRow(row)` (not exported): true when `pageAddress` or `dateRead` is empty or whitespace only. `pageAddress` and `dateRead` still go through `shownCell`.
     - `dom.ts`: `accountItem` switches once on `a.terms.unread`: the fixed text in an element of its own, or the six cells.
     - Comments say "not run". Run the tests of 3.1 to 4.2 and see them pass. Then run `npm test`.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 10.1_
-  - [ ] 4.4 Write `tests/account-terms-unread.property.test.ts`
+  - [x] 4.4 Write `tests/account-terms-unread.property.test.ts`
     - **Property 19: An Unread_Row shows the Terms_Not_Read_Text once, in place of all six terms cells and their headings; every other row shows its six; no row is dropped, reordered or shown both ways.** At least 1,000 cases. Rows from `unreadRowArb` and `normalRowArb`, any subset, any order; other fields of the view are unaffected by the row being Unread. Validates 3.1, 3.2, 3.3, 3.5.
     - _Requirements: 3.1, 3.2, 3.3, 3.5_
-  - [ ] 4.5 Add Property 22 to `tests/account-terms-unread.property.test.ts`
+  - [x] 4.5 Add Property 22 to `tests/account-terms-unread.property.test.ts`
     - **Property 22: The Disclaimer appears exactly once with a list and not otherwise, for tables that mix Unread_Rows and normal rows.** At least 100 cases. Add it to the file of task 4.4, with the same shared generators and the fake document of `tests/page-fake-dom.ts`. Do not touch `tests/page-render-disclaimer.property.test.ts`: its tests stay as they are (Requirement 9.17). Validates 7.4.
     - _Requirements: 7.4_
 

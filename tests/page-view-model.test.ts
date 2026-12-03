@@ -175,7 +175,12 @@ describe('page view model', () => {
         const rows = [makeRow(1, { [target]: blank })];
         const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
         const v = vm.accounts[0];
+        // account-terms Req 3 / 9.8: a blank pageAddress or dateRead makes the row an Unread_Row;
+        // its terms cells are not asserted here (the Terms_Not_Read_Text takes their place).
+        const isUnread = target === 'pageAddress' || target === 'dateRead';
+        expect(v.terms.unread).toBe(isUnread);
         for (const [rowKey, viewKey] of CELLS) {
+          if (isUnread && TERMS_KEYS.has(viewKey)) continue;
           if (rowKey === target) {
             expect(viewCell(v, viewKey).text).toBe(EMPTY_CELL_TEXT);
             expect(viewCell(v, viewKey).label.length).toBeGreaterThan(0);
@@ -186,6 +191,15 @@ describe('page view model', () => {
       }
     }
     const longer = `see: ${EMPTY_CELL_TEXT}, and more`;
+    // A longer text holding the Empty_Cell_Text is unchanged, in a terms cell, in the Standards_Cell
+    // and in the two cells that decide Unread: none of them makes the row Unread.
+    for (const target of ['overdraftRule', 'pageSaysMeetsStandards', 'pageAddress', 'dateRead'] as const) {
+      const rows = [makeRow(1, { [target]: longer })];
+      const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
+      const v = vm.accounts[0];
+      expect(v.terms.unread).toBe(false);
+      for (const [rowKey, viewKey] of CELLS) expect(viewCell(v, viewKey).text).toBe(rows[0][rowKey]);
+    }
     const rows = [makeRow(1, { overdraftRule: longer })];
     const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
     expect(normalTerms(vm.accounts[0])!.overdraftRule.text).toBe(longer);

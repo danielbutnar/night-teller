@@ -9,6 +9,8 @@ export const WHO_HEADING = "Who may open it, as the bank's page says";
 // Heading of the Standards_Cell (account-terms). Not run: not seen in a browser.
 export const STANDARDS_HEADING =
   "Does the bank's page say this low-cost account meets the national account standards?";
+// Text shown in place of the terms cells of an Unread_Row (account-terms). Not run: not seen in a browser.
+export const TERMS_NOT_READ_TEXT = "terms not read; see the bank's page";
 export const DISTANCE_SENTENCE =
   'Each distance is a straight line from the centre of the postcode in the Census gazetteer to the branch.';
 
@@ -22,17 +24,19 @@ export interface ListedAccountView {
   accountName: ShownCell;
   branchAddress: { street: string; city: string; zip: string };
   bankDistanceKm: string;
-  // Spec account-terms task 3.6. Only the `unread: false` branch exists so far (the other comes in task 4.3).
-  // The Standards_Cell is not run: not seen in a browser.
-  terms: {
-    unread: false;
-    monthlyFee: ShownCell;
-    feeWaivedHow: ShownCell;
-    openingDeposit: ShownCell;
-    overdraftRule: ShownCell;
-    whoMayOpen: ShownCell;
-    standards: ShownCell;
-  };
+  // Spec account-terms tasks 3.6 and 4.3. An Unread_Row carries only the fixed text.
+  // The Standards_Cell and the Terms_Not_Read_Text are not run: not seen in a browser.
+  terms:
+    | {
+        unread: false;
+        monthlyFee: ShownCell;
+        feeWaivedHow: ShownCell;
+        openingDeposit: ShownCell;
+        overdraftRule: ShownCell;
+        whoMayOpen: ShownCell;
+        standards: ShownCell;
+      }
+    | { unread: true; termsNotReadText: string };
   pageAddress: ShownCell;
   dateRead: ShownCell;
 }
@@ -59,6 +63,11 @@ export type ViewModel =
 // An empty or whitespace-only value becomes EMPTY_CELL_TEXT; anything else is kept character for character.
 export function shownCell(label: string, rawValue: string): ShownCell {
   return { label, text: /^\s*$/.test(rawValue) ? EMPTY_CELL_TEXT : rawValue };
+}
+
+// An Unread_Row: page_address or date_read is empty or whitespace only. Not run.
+function isUnreadRow(row: AccountRow): boolean {
+  return /^\s*$/.test(row.pageAddress) || /^\s*$/.test(row.dateRead);
 }
 
 export function buildViewModel(
@@ -92,16 +101,18 @@ export function buildViewModel(
       accountName: shownCell("the low-cost account's name", r.accountName),
       branchAddress: { street: la.nearestOffice.address, city: la.nearestOffice.city, zip: la.nearestOffice.zip },
       bankDistanceKm: la.bankDistanceKm.toFixed(1),
-      terms: {
-        unread: false,
-        monthlyFee: shownCell("monthly fee, as the bank's own website says", r.monthlyFee),
-        feeWaivedHow: shownCell("how the fee is waived, as the bank's own website says", r.feeWaivedHow),
-        openingDeposit: shownCell("opening deposit, as the bank's own website says", r.openingDeposit),
-        overdraftRule: shownCell("overdraft rule, as the bank's own website says", r.overdraftRule),
-        whoMayOpen: shownCell(WHO_HEADING, r.whoMayOpenOnPage),
-        // Not run. legalNameOnPage is still never read here.
-        standards: shownCell(STANDARDS_HEADING, r.pageSaysMeetsStandards),
-      },
+      terms: isUnreadRow(r)
+        ? { unread: true, termsNotReadText: TERMS_NOT_READ_TEXT }
+        : {
+            unread: false,
+            monthlyFee: shownCell("monthly fee, as the bank's own website says", r.monthlyFee),
+            feeWaivedHow: shownCell("how the fee is waived, as the bank's own website says", r.feeWaivedHow),
+            openingDeposit: shownCell("opening deposit, as the bank's own website says", r.openingDeposit),
+            overdraftRule: shownCell("overdraft rule, as the bank's own website says", r.overdraftRule),
+            whoMayOpen: shownCell(WHO_HEADING, r.whoMayOpenOnPage),
+            // Not run. legalNameOnPage is still never read here.
+            standards: shownCell(STANDARDS_HEADING, r.pageSaysMeetsStandards),
+          },
       pageAddress: shownCell("the address of the low-cost account's page", r.pageAddress),
       dateRead: shownCell('the date that page was read', r.dateRead),
     };
