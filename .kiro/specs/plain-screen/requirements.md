@@ -50,7 +50,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 
 **User Story:** As a caseworker, I want one plain page with a box for a postcode and a box for the reach, so that I can ask for the accounts near a postcode.
 
-**Source:** the brief of this spec (one plain page: a box for a postcode and, below it, the Answer). The reach of 10 kilometres is the reach that `npm run accept` uses (`postcode-answer`, Requirement 14). The plain number input in kilometres: decided in this spec's chat.
+**Source:** the brief of this spec (one plain page: a box for a postcode and, below it, the Answer). The reach of 10 kilometres is the reach that `npm run accept` uses (`postcode-answer`, Requirement 14). The plain number input in kilometres: decided in this spec's chat. The words of the Postcode_Box's label: decided in this spec's chat, after the check by hand after task 11.
 
 #### Acceptance Criteria
 
@@ -59,7 +59,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 3. WHEN the Page is first shown, THE Reach_Box SHALL hold the value 10.
 4. WHEN the user changes the value of the Reach_Box, THE Page SHALL use the new value as the Reach for the next Answer.
 5. THE Page SHALL use no interface framework, no map and no image, and SHALL load only its own modules from its own origin.
-6. THE Page SHALL give the Postcode_Box and the Reach_Box each a text label that a screen reader can read.
+6. THE Page SHALL give the Postcode_Box and the Reach_Box each a text label that a screen reader can read. THE Page SHALL label the Postcode_Box with the words "Postcode (five digits)".
 7. THE test suite SHALL test criteria 1 to 4, 6 and 8 on the Page's modules with a made-up document, and these tests SHALL run in `npm test` without a browser and without a network call.
 8. WHEN the user submits, by the Enter key in either box or by a button beside them labelled in plain words, THE Page SHALL show the Answer for the text and the value of the two boxes at that moment, without loading another page and without changing its address.
 

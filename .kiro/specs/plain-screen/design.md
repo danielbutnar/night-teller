@@ -313,7 +313,7 @@ export function removeDiskNotice(doc: Pick<Document, 'getElementById'>, loc: Pic
 
 A static, tracked file at the root of the repository (decided in this spec's chat), served by `scripts/dev-server.mjs` and copied as it stands by the publishing spec. It holds:
 
-- One `<form>` with the Postcode_Box (`<input type="text" id="postcode">` with a `<label for="postcode">`), the Reach_Box (`<input type="number" id="reach" value="10">` with a `<label for="reach">Reach (kilometres)</label>`), and a `<button type="submit">` labelled in plain words (e.g. "Show low-cost accounts").
+- One `<form>` with the Postcode_Box (`<input type="text" id="postcode">` with a `<label for="postcode">Postcode (five digits)</label>`), the Reach_Box (`<input type="number" id="reach" value="10">` with a `<label for="reach">Reach (kilometres)</label>`), and a `<button type="submit">` labelled in plain words (e.g. "Show low-cost accounts").
 - No `required`, `pattern`, `min` or other native-validation attribute on either input, so the browser's own validation never intercepts a submit before `wireSubmit`'s handler runs (Requirement 9.10).
 - A `<script type="module" src="./dist/page/dom.js">` (relative; no leading slash, Requirement 13.14/13.15) that calls `removeDiskNotice`, then starts `loadAllFiles` once, then `wireSubmit`.
 - The sentence of Requirement 13.11, in an element `id="disk-notice"`, which `dom.ts` removes when it runs from `http:`.
