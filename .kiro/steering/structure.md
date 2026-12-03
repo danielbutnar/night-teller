@@ -45,6 +45,7 @@ tests/                 Tests
   answer-generators.ts Shared generators for the answer's property tests (not a test)
   page-fake-dom.ts     Made-up document for the page's tests (not a test)
   page-generators.ts   Shared generators for the page's property tests (not a test)
+  page-words.ts        Shared claim-word lists for the page's tests (not a test)
   fixtures/            Made-up files the tests read
   hooks/               Hook tests
 accept-result.json     Written by the acceptance runner at the project root

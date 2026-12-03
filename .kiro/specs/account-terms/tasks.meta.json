@@ -236,6 +236,91 @@
         "chatSessionId": "sess_0fe0f669-1ee9-415a-9631-e896bc10ff75",
         "timestamp": 1796316858951
       }
+    ],
+    "5.0 Create `tests/page-words.ts`, the one home of the two claim lists": [
+      {
+        "executionId": "7dcb06b9-600b-4eae-a31b-ed32fc8f068f",
+        "chatSessionId": "sess_fbbb01fe-0e7b-4180-b03e-22440f8d9163",
+        "timestamp": 1796317375660
+      },
+      {
+        "executionId": "7dcb06b9-600b-4eae-a31b-ed32fc8f068f",
+        "chatSessionId": "sess_fbbb01fe-0e7b-4180-b03e-22440f8d9163",
+        "timestamp": 1796317783119
+      }
+    ],
+    "5.1 Change `tests/page-naming.property.test.ts`": [
+      {
+        "executionId": "7dcb06b9-600b-4eae-a31b-ed32fc8f068f",
+        "chatSessionId": "sess_fbbb01fe-0e7b-4180-b03e-22440f8d9163",
+        "timestamp": 1796317846566
+      },
+      {
+        "executionId": "7dcb06b9-600b-4eae-a31b-ed32fc8f068f",
+        "chatSessionId": "sess_fbbb01fe-0e7b-4180-b03e-22440f8d9163",
+        "timestamp": 1796318260536
+      },
+      {
+        "executionId": "98b77919-7713-4b3b-b5e2-35649a1eb5f0",
+        "chatSessionId": "sess_fbbb01fe-0e7b-4180-b03e-22440f8d9163",
+        "timestamp": 1796318465587
+      },
+      {
+        "executionId": "98b77919-7713-4b3b-b5e2-35649a1eb5f0",
+        "chatSessionId": "sess_fbbb01fe-0e7b-4180-b03e-22440f8d9163",
+        "timestamp": 1796320525345
+      }
+    ],
+    "5.2 Change `tests/page-view-model-banned.property.test.ts`": [
+      {
+        "executionId": "7dcb06b9-600b-4eae-a31b-ed32fc8f068f",
+        "chatSessionId": "sess_fbbb01fe-0e7b-4180-b03e-22440f8d9163",
+        "timestamp": 1796317849193
+      },
+      {
+        "executionId": "7dcb06b9-600b-4eae-a31b-ed32fc8f068f",
+        "chatSessionId": "sess_fbbb01fe-0e7b-4180-b03e-22440f8d9163",
+        "timestamp": 1796318261803
+      },
+      {
+        "executionId": "98b77919-7713-4b3b-b5e2-35649a1eb5f0",
+        "chatSessionId": "sess_fbbb01fe-0e7b-4180-b03e-22440f8d9163",
+        "timestamp": 1796318467151
+      },
+      {
+        "executionId": "98b77919-7713-4b3b-b5e2-35649a1eb5f0",
+        "chatSessionId": "sess_fbbb01fe-0e7b-4180-b03e-22440f8d9163",
+        "timestamp": 1796320526799
+      }
+    ],
+    "5.3 Change `tests/page-view-model.test.ts`": [
+      {
+        "executionId": "7dcb06b9-600b-4eae-a31b-ed32fc8f068f",
+        "chatSessionId": "sess_fbbb01fe-0e7b-4180-b03e-22440f8d9163",
+        "timestamp": 1796317850079
+      },
+      {
+        "executionId": "7dcb06b9-600b-4eae-a31b-ed32fc8f068f",
+        "chatSessionId": "sess_fbbb01fe-0e7b-4180-b03e-22440f8d9163",
+        "timestamp": 1796318262781
+      },
+      {
+        "executionId": "98b77919-7713-4b3b-b5e2-35649a1eb5f0",
+        "chatSessionId": "sess_fbbb01fe-0e7b-4180-b03e-22440f8d9163",
+        "timestamp": 1796318469284
+      },
+      {
+        "executionId": "98b77919-7713-4b3b-b5e2-35649a1eb5f0",
+        "chatSessionId": "sess_fbbb01fe-0e7b-4180-b03e-22440f8d9163",
+        "timestamp": 1796320527614
+      }
+    ],
+    "5. Hold the page's own words to the two new strings": [
+      {
+        "executionId": "7dcb06b9-600b-4eae-a31b-ed32fc8f068f",
+        "chatSessionId": "sess_fbbb01fe-0e7b-4180-b03e-22440f8d9163",
+        "timestamp": 1796318263565
+      }
     ]
   }
 }

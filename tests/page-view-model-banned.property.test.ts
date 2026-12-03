@@ -8,12 +8,20 @@ import fc from 'fast-check';
 import type { Answer } from '../src/answer/answer.js';
 import { INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE } from '../src/page/request.js';
 import { FILE_ORDER, firstFailure } from '../src/page/loading.js';
-import { buildViewModel, DISCLAIMER, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, WHO_HEADING } from '../src/page/view-model.js';
+import {
+  buildViewModel,
+  DISCLAIMER,
+  DISTANCE_SENTENCE,
+  EMPTY_CELL_TEXT,
+  STANDARDS_HEADING,
+  TERMS_NOT_READ_TEXT,
+  WHO_HEADING,
+} from '../src/page/view-model.js';
 import type { ShownCell } from '../src/page/view-model.js';
-import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeRow, normalTerms } from './page-generators.js';
+import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeListed, makeListedAnswer, makeRow, normalTerms, normalRowArb, unreadRowArb } from './page-generators.js';
+import { FORBIDDEN_CLAIMS } from './page-words.js';
 
 const BANNED_WORDS = ['free', 'no fee', 'no minimum', 'certified', 'guaranteed', 'every account', 'all banks', 'door to door'];
-const FORBIDDEN_CLAIMS: RegExp[] = [/\bevery\b/i, /eligib/i, /\bqualif/i, /recommend/i, /\bbest\b/i, /\bapproved?\b/i, /\bwalking\b/i, /\bdoor\b/i, /\bwill accept/i];
 
 function violations(s: string): string[] {
   const low = s.toLowerCase();
@@ -25,7 +33,7 @@ function violations(s: string): string[] {
 function cellLabels(a: { bankName: ShownCell; accountName: ShownCell; pageAddress: ShownCell; dateRead: ShownCell }): string[] {
   // The terms cells sit under `terms` (account-terms); an Unread_Row has none, so they are skipped there.
   const t = normalTerms(a);
-  const terms = t ? [t.monthlyFee, t.feeWaivedHow, t.openingDeposit, t.overdraftRule, t.whoMayOpen] : [];
+  const terms = t ? [t.monthlyFee, t.feeWaivedHow, t.openingDeposit, t.overdraftRule, t.whoMayOpen, t.standards] : [];
   return [a.bankName, a.accountName, ...terms, a.pageAddress, a.dateRead].map((c) => c.label);
 }
 
@@ -52,11 +60,44 @@ describe('Property 11: no Banned_Word and no forbidden claim in System-written s
         const vm = buildViewModel(c.answer, c.rows, rule, INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE);
         expect(vm.kind).toBe('listed');
         if (vm.kind !== 'listed') return;
-        const system = [DISCLAIMER, WHO_HEADING, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, vm.ruleHeading, ...vm.accounts.flatMap(cellLabels)];
+        const system = [
+          DISCLAIMER, WHO_HEADING, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, vm.ruleHeading,
+          STANDARDS_HEADING, TERMS_NOT_READ_TEXT,
+          ...vm.accounts.flatMap(cellLabels),
+        ];
         for (const s of system) expect(violations(s), s).toEqual([]);
       }),
       { numRuns: 100 },
     );
+  });
+
+  it('account-terms Req 5.1, 5.2, 6.1, 9.11: the two new strings, and the text an Unread_Row carries, hold none; rows mix Unread and normal', () => {
+    fc.assert(
+      fc.property(fc.array(fc.boolean(), { minLength: 1, maxLength: 5 }), fc.nat(1000), (flags, seed) => {
+        const rows = flags.map((unread, i) => {
+          const n = i + 1;
+          return fc.sample(unread ? unreadRowArb(n) : normalRowArb(n), { numRuns: 1, seed: seed + i })[0];
+        });
+        const answer = makeListedAnswer(rows.map((r) => makeListed(r, 1)));
+        const vm = buildViewModel(answer, rows, '', INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE);
+        expect(vm.kind).toBe('listed');
+        if (vm.kind !== 'listed') return;
+        const system = [STANDARDS_HEADING, TERMS_NOT_READ_TEXT, ...vm.accounts.flatMap(cellLabels)];
+        vm.accounts.forEach((a) => {
+          if (a.terms.unread) system.push(a.terms.termsNotReadText);
+        });
+        for (const s of system) expect(violations(s), s).toEqual([]);
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  it('account-terms Req 5.5, 6.3: violations() fails on a made-up text holding each Banned_Word and "safe"', () => {
+    for (const w of ['free', 'no fee', 'no minimum', 'certified', 'safe']) {
+      expect(violations(`made-up text with ${w} inside`), w).not.toEqual([]);
+    }
+    expect(violations(STANDARDS_HEADING)).toEqual([]);
+    expect(violations(TERMS_NOT_READ_TEXT)).toEqual([]);
   });
 
   it('Req 9.7, 11.1: the two invalid messages as passed, and the statements, hold none', () => {
@@ -99,7 +140,7 @@ describe('Property 11: no Banned_Word and no forbidden claim in System-written s
   it('Req 11.2, 11.10: cells and a Rule_Text that hold a Banned_Word appear unchanged', () => {
     fc.assert(
       fc.property(bannedCellArb, bannedCellArb, bannedCellArb, (name, fee, rule) => {
-        const row = makeRow(1, { bankNameOnPage: name, accountName: name, monthlyFee: fee, whoMayOpenOnPage: fee });
+        const row = makeRow(1, { bankNameOnPage: name, accountName: name, monthlyFee: fee, whoMayOpenOnPage: fee, pageSaysMeetsStandards: fee });
         const answer: Answer = {
           kind: 'listed',
           listed: [
@@ -120,6 +161,7 @@ describe('Property 11: no Banned_Word and no forbidden claim in System-written s
         expect(terms).toBeDefined();
         expect(terms!.monthlyFee.text).toBe(fee);
         expect(terms!.whoMayOpen.text).toBe(fee);
+        expect(terms!.standards.text).toBe(fee);
         expect(vm.ruleText).toBe(rule);
       }),
       { numRuns: 100 },

@@ -6,12 +6,15 @@ import {
   DISCLAIMER,
   WHO_HEADING,
   DISTANCE_SENTENCE,
+  STANDARDS_HEADING,
+  TERMS_NOT_READ_TEXT,
 } from '../src/page/view-model.js';
 import { RULE_HEADING } from '../src/page/rule.js';
 import { computeAnswer, INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE } from '../src/answer/answer.js';
 import type { Answer, RejectedRequest } from '../src/answer/answer.js';
 import type { AccountRow } from '../src/accounts/read-accounts-table.js';
 import { makeRow, makeListed, makeListedAnswer, normalTerms, PAGE_DATES, PAGE_LEFT_OUT } from './page-generators.js';
+import { claims, FORBIDDEN_CLAIMS } from './page-words.js';
 
 const RULE = 'made-up rule text';
 
@@ -301,14 +304,13 @@ describe('page view model', () => {
     const { rows, answer } = three();
     const vm = asListed(buildViewModel(answer, rows, 'RULE-TEXT-MARK', 'P', 'R'));
     const labels = CELLS.map(([, k]) => viewCell(vm.accounts[0], k).label);
-    const out = [DISCLAIMER, WHO_HEADING, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, RULE_HEADING, vm.ruleHeading, ...labels];
+    const out = [DISCLAIMER, WHO_HEADING, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, RULE_HEADING, vm.ruleHeading, STANDARDS_HEADING, TERMS_NOT_READ_TEXT, ...labels];
     for (const a of statements) if (a.kind !== 'listed') out.push(a.statement);
     return out;
   };
 
   it('Req 11.1, 11.3, 11.4, 11.5, 5.3, 9.7: System-written strings hold no Banned_Word, no "every" or "all banks", no claim of eligibility or advice', () => {
     const banned = [/\bfree\b/i, /no fee/i, /no minimum/i, /certified/i, /guaranteed/i, /every/i, /all banks/i, /door to door/i];
-    const claims = [/eligible/i, /qualif/i, /will accept/i, /you should/i, /we recommend/i, /best account/i, /asked for/i, /office(s)? (has|have) answered/i];
     for (const s of [...systemStrings(), INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE]) {
       for (const re of [...banned, ...claims]) expect(s, `"${s}" vs ${re}`).not.toMatch(re);
     }
@@ -319,6 +321,33 @@ describe('page view model', () => {
     const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
     expect(vm.accounts[0].accountName.text).toBe('Free Checking, guaranteed');
     expect(normalTerms(vm.accounts[0])!.monthlyFee.text).toBe('no fee, no minimum, certified');
+  });
+
+  it('Req 11.2, 11.9: a made-up Standards_Cell holding Banned_Words appears unchanged', () => {
+    const text = 'free, no fee, no minimum, certified, guaranteed, will accept';
+    const rows = [makeRow(1, { pageSaysMeetsStandards: text })];
+    const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
+    expect(normalTerms(vm.accounts[0])!.standards.text).toBe(text);
+  });
+
+  it('account-terms Req 6.1, 6.2: the Standards_Heading and the Terms_Not_Read_Text say nothing of eligibility, acceptance, advice, safety, approval or guarantee, for every kind of Answer and message', () => {
+    const { rows, answer } = three();
+    const strings = [STANDARDS_HEADING, TERMS_NOT_READ_TEXT, INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE];
+    for (const a of [answer, ...statements, ...rejects]) {
+      const vm = buildViewModel(a, rows, RULE, INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE);
+      if (vm.kind === 'statement') strings.push(vm.statement);
+      if (vm.kind === 'rejected') strings.push(vm.message);
+    }
+    const unreadRows = [makeRow(7, { pageAddress: '' })];
+    const unread = asListed(buildViewModel(makeListedAnswer([makeListed(unreadRows[0], 1)]), unreadRows, RULE, 'P', 'R'));
+    const t = unread.accounts[0].terms;
+    expect(t.unread).toBe(true);
+    if (t.unread) strings.push(t.termsNotReadText);
+    for (const s of strings) {
+      for (const re of [...claims, ...FORBIDDEN_CLAIMS, /guarantee/i, /approv/i, /\bsafe/i, /accept/i, /advice|advise/i]) {
+        expect(s, `"${s}" vs ${re}`).not.toMatch(re);
+      }
+    }
   });
 
   it('Req 11.11, 11.12: every "account" the System writes has "low-cost " before it, and the scan fails without it', () => {

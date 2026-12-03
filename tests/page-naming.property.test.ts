@@ -9,9 +9,9 @@ import { readFileSync } from 'node:fs';
 import { computeAnswer } from '../src/answer/answer.js';
 import { FILE_ORDER, firstFailure } from '../src/page/loading.js';
 import { RULE_HEADING } from '../src/page/rule.js';
-import { buildViewModel, DISCLAIMER, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, STANDARDS_HEADING, WHO_HEADING } from '../src/page/view-model.js';
+import { buildViewModel, DISCLAIMER, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, STANDARDS_HEADING, TERMS_NOT_READ_TEXT, WHO_HEADING } from '../src/page/view-model.js';
 import type { ShownCell } from '../src/page/view-model.js';
-import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeListed, makeListedAnswer, makeRow, normalTerms } from './page-generators.js';
+import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeListed, makeListedAnswer, makeRow, normalRowArb, normalTerms, unreadRowArb } from './page-generators.js';
 
 // Every "account" or "accounts" word must have "low-cost " right before it.
 // One exact occurrence of the Standards_Phrase is removed before the scan (account-terms Req 5.3, 9.14); no other rule.
@@ -76,8 +76,10 @@ describe('Property 17: "account" is always preceded by "low-cost "', () => {
     expect(bare('the account standards')).toHaveLength(1);
   });
 
-  it('Req 11.11: constants, the heading and the button label hold no bare "account"', () => {
-    for (const s of [DISCLAIMER, WHO_HEADING, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, RULE_HEADING, buttonLabel()]) {
+  it('Req 11.11, account-terms Req 5.3, 5.4, 5.6: constants, the two new strings, the heading and the button label hold no bare "account"', () => {
+    for (const s of [
+      DISCLAIMER, WHO_HEADING, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, RULE_HEADING, STANDARDS_HEADING, TERMS_NOT_READ_TEXT, buttonLabel(),
+    ]) {
       expect(bare(s), s).toEqual([]);
     }
   });
@@ -89,6 +91,28 @@ describe('Property 17: "account" is always preceded by "low-cost "', () => {
         expect(vm.kind).toBe('listed');
         if (vm.kind !== 'listed') return;
         for (const a of vm.accounts) for (const l of labels(a)) expect(bare(l), l).toEqual([]);
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  it('account-terms Req 5.3, 5.5, 5.6, 9.13: every label and fixed text of generated normal and Unread_Row views holds no bare "account"', () => {
+    const mixedArb = fc
+      .tuple(fc.array(fc.boolean(), { minLength: 1, maxLength: 5 }))
+      .chain(([flags]) =>
+        fc.tuple(...flags.map((unread, i) => (unread ? unreadRowArb(i + 1) : normalRowArb(i + 1)))),
+      );
+    fc.assert(
+      fc.property(mixedArb, (rows) => {
+        const vm = buildViewModel(makeListedAnswer(rows.map((r, i) => makeListed(r, i))), rows, 'rule', 'p', 'r');
+        expect(vm.kind).toBe('listed');
+        if (vm.kind !== 'listed') return;
+        vm.accounts.forEach((a, i) => {
+          for (const l of labels(a)) expect(bare(l), l).toEqual([]);
+          if (a.terms.unread) expect(bare(a.terms.termsNotReadText), a.terms.termsNotReadText).toEqual([]);
+          else expect(labels(a)).toHaveLength(10);
+          expect(a.terms.unread).toBe(rows[i].pageAddress.trim() === '' || rows[i].dateRead.trim() === '');
+        });
       }),
       { numRuns: 100 },
     );

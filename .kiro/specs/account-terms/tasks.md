@@ -131,23 +131,23 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - **Property 22: The Disclaimer appears exactly once with a list and not otherwise, for tables that mix Unread_Rows and normal rows.** At least 100 cases. Add it to the file of task 4.4, with the same shared generators and the fake document of `tests/page-fake-dom.ts`. Do not touch `tests/page-render-disclaimer.property.test.ts`: its tests stay as they are (Requirement 9.17). Validates 7.4.
     - _Requirements: 7.4_
 
-- [ ] 5. Hold the page's own words to the two new strings
+- [x] 5. Hold the page's own words to the two new strings
   - No production code in this task: the two strings exist after tasks 3.6 and 4.3. Each check is shown to fail on a made-up string, as the criteria require.
-  - [ ] 5.0 Create `tests/page-words.ts`, the one home of the two claim lists
+  - [x] 5.0 Create `tests/page-words.ts`, the one home of the two claim lists
     - Not a test file (Vitest runs only `tests/**/*.test.ts`). It exports `FORBIDDEN_CLAIMS`, taken word for word as it stands from `tests/page-view-model-banned.property.test.ts`, and the list `claims`, taken word for word as it stands from `tests/page-view-model.test.ts`. Read both files first and copy nothing from memory.
     - Add to `FORBIDDEN_CLAIMS` the one word "safe" (`/\bsafe\b/i`), and to no other list (Requirement 6.3).
     - Change `tests/page-view-model-banned.property.test.ts` and `tests/page-view-model.test.ts` to import the two lists from `tests/page-words.ts` in place of holding them. What those tests assert does not change (Requirement 9.17). The new tests of this spec import the lists from the same file and hold no copy (Requirement 5.5).
     - In the same change, add one line for `tests/page-words.ts` to `.kiro/steering/structure.md`, in the `tests/` block beside the lines for `answer-generators.ts`, `page-fake-dom.ts` and `page-generators.ts`, in their form: `  page-words.ts        Shared claim-word lists for the page's tests (not a test)`. Read those lines first and copy their spacing. Change no other line of `structure.md` (`plain-screen` Requirement 13.9).
     - Run `npm test` and see it pass before task 5.1 starts.
     - _Requirements: 5.5, 6.3, 9.17; `plain-screen` 13.9_
-  - [ ] 5.1 Change `tests/page-naming.property.test.ts`
+  - [x] 5.1 Change `tests/page-naming.property.test.ts`
     - **Property 24: No System-written sentence says "account" without "low-cost" before it, except the Standards_Phrase's own occurrence.** The strip and its example cases moved to 3.6. Add `STANDARDS_HEADING` and `TERMS_NOT_READ_TEXT` to the strings of the constants test, and the labels of an Unread_Row's and a normal row's view to the generated test. No second naming rule.
     - _Requirements: 5.3, 5.4, 5.5, 5.6, 9.13, 9.14_
-  - [ ] 5.2 Change `tests/page-view-model-banned.property.test.ts`
+  - [x] 5.2 Change `tests/page-view-model-banned.property.test.ts`
     - **Property 23: No System-written string, the two new strings included, holds a Banned_Word or a forbidden claim; a cell or the Rule_Text that holds one appears unchanged.** Add `STANDARDS_HEADING` and `TERMS_NOT_READ_TEXT` to the scanned strings, rows that are Unread among them. Import `FORBIDDEN_CLAIMS` from `tests/page-words.ts` (task 5.0, which holds the added `safe`). Cells holding Banned_Words, including the Standards_Cell, still appear unchanged.
     - Example cases: `violations()` fails on a made-up text holding each of `free`, `no fee`, `no minimum`, `certified`, and on one holding `safe`.
     - _Requirements: 2.4, 5.1, 5.2, 5.5, 5.7, 6.1, 6.2, 6.3, 9.11, 9.12_
-  - [ ] 5.3 Change `tests/page-view-model.test.ts`
+  - [x] 5.3 Change `tests/page-view-model.test.ts`
     - The test "Req 11.1, 11.3, 11.4, 11.5, 5.3, 9.7": `systemStrings()` also holds the two new strings; the `claims` list, imported from `tests/page-words.ts` (task 5.0), is applied to them and is not given a new word. The strip in the test "Req 11.11, 11.12" and its case moved to 3.6. The test "Req 11.2, 11.9": a made-up Standards_Cell holding Banned_Words appears unchanged.
     - Add the test "account-terms Req 6.1, 6.2: the Standards_Heading and the Terms_Not_Read_Text say nothing of eligibility, acceptance, advice, safety, approval or guarantee, for every kind of Answer and message".
     - _Requirements: 5.1, 5.2, 5.5, 6.1, 6.2, 6.3, 9.9, 9.12_
