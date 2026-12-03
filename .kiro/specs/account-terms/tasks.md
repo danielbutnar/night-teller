@@ -181,7 +181,7 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
   - Give the one-line record for `docs/kiro/log.md`: what changed and which tests cover it. The agent does not write that file.
   - _Requirements: 10.7_
 
-- [ ] 9. The Walk
+- [x] 9. The Walk
   - Kiro walks the page in a real browser through the playwright MCP server, on the Page that the Dev_Server serves for the Postcode 89169 with the Reach 10. `npm run build` and `npm run dev` are started outside the tasks; the agent does not start the Dev_Server. If it is not running, stop and say so.
   - Save the report and one screenshot under `docs/kiro/evidence/`. Change no other file. The report names no bank. It names the demo-path step it covers: part of step 6.
   - It lists the values the Standards_Cell shows, each with its count of Listed_Accounts: yes, no, "not stated on the bank's page", "other text" (counted, not copied), and "terms not read" for an Unread_Row. It states whether the page showed the Standards_Heading under each Listed_Account, the Standards_Cell as shown, the address of the account's page and the date read beside it, no link to a bank and no bank logo.

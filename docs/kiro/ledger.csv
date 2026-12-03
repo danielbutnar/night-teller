@@ -37,3 +37,4 @@ date,surface,model,what,credits,minutes
 2026-12-03,Kiro IDE,auto,"account-terms task 6.2 finished in task 6's chat on the spec chat's decision: hostileArb shared from tests/page-generators.ts, Property 25 plants hostile text in every cell (9.17 and 6.2 changed first); chat estimate 3.18",3.20,10
 2026-12-03,Kiro IDE,auto,"account-terms task 7 (7.1 npm run check and npm test; 7.2 git status); chat estimate 2.65",2.66,8
 2026-12-03,Kiro IDE,auto,"account-terms task 8: npm run accept (key check PASS 9 of 9; acceptance 30 of 30; 22 postcodes, 108 pairs); chat estimate 1.22",1.23,3
+2026-12-03,Kiro IDE,auto,"account-terms task 9, the Walk (playwright, 89169 reach 10); chat estimate 3.49",3.50,9
