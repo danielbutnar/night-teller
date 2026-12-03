@@ -286,8 +286,7 @@ describe('page view model', () => {
   const systemStrings = (): string[] => {
     const { rows, answer } = three();
     const vm = asListed(buildViewModel(answer, rows, 'RULE-TEXT-MARK', 'P', 'R'));
-    // The standards label joins this list in task 5.3, with the Standards_Phrase exception to the naming scan.
-    const labels = CELLS.filter(([, k]) => k !== 'standards').map(([, k]) => viewCell(vm.accounts[0], k).label);
+    const labels = CELLS.map(([, k]) => viewCell(vm.accounts[0], k).label);
     const out = [DISCLAIMER, WHO_HEADING, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, RULE_HEADING, vm.ruleHeading, ...labels];
     for (const a of statements) if (a.kind !== 'listed') out.push(a.statement);
     return out;
@@ -310,13 +309,15 @@ describe('page view model', () => {
 
   it('Req 11.11, 11.12: every "account" the System writes has "low-cost " before it, and the scan fails without it', () => {
     const bad = (s: string): boolean => {
-      for (const m of s.matchAll(/\baccounts?\b/gi)) {
-        if (!s.slice(0, m.index).endsWith('low-cost ')) return true;
+      const t = s.replace('national account standards', '');
+      for (const m of t.matchAll(/\baccounts?\b/gi)) {
+        if (!t.slice(0, m.index).endsWith('low-cost ')) return true;
       }
       return false;
     };
     expect(bad("the account's name")).toBe(true);
     expect(bad("the low-cost account's name")).toBe(false);
+    expect(bad('is the national account standards met by this account?')).toBe(true);
     for (const s of systemStrings()) expect(bad(s), s).toBe(false);
     const { rows, answer } = three();
     const vm = asListed(buildViewModel(answer, rows, RULE, 'P', 'R'));

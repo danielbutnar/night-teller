@@ -457,3 +457,5 @@
 {"time":"2026-12-03T15:47:05.609Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-12-03T15:52:23.001Z","hook":"Tests after task","task":"3.6","passed":true,"testsPassed":973,"testsFailed":0}
 {"time":"2026-12-03T16:00:03.655Z","hook":"Tests after task","task":"3.7","passed":true,"testsPassed":974,"testsFailed":0}
+{"time":"2026-12-03T16:03:59.206Z","hook":"Guard the keys","path":"unread","result":"refused","shape":{"session_id":{"type":"string"},"hook_event_name":{"type":"string","value":"PreToolUse"},"cwd":{"type":"string"},"tool_name":{"type":"string","value":"grep_search"},"tool_input":{"type":"object"},"tool_input.query":{"type":"string"},"tool_input.caseSensitive":{"type":"null"},"tool_input.excludePattern":{"type":"null"},"tool_input.explanation":{"type":"null"},"tool_input.includePattern":{"type":"string"}}}
+{"time":"2026-12-03T16:15:39.136Z","hook":"Tests after task","task":"3.6","passed":true,"testsPassed":974,"testsFailed":0}

@@ -29,3 +29,4 @@ date,surface,model,what,credits,minutes
 2026-12-03,Kiro IDE,auto,plain-screen /close-spec to the review stop (reviewer sub-agent),16.55,
 2026-12-03,Kiro IDE,auto,plain-screen /close-spec steps 5 to 7 (task check; log and ledger),1.20,
 2026-12-03,Kiro IDE,auto,"account-terms task 3 continued in arm A's chat after experiment 3, outside the experiment: the Standards_Phrase strip moved into 3.6 (example cases seen failing first), Property 3's 189 s run cut to 1.9 s by building its marker arbitraries once (1,000 cases and 30 s limit kept), 3.7 written; chat estimate 8.72",8.73,31
+2026-12-03,Kiro IDE,auto,"account-terms task 3, second part in arm A's chat, outside the experiment: the same Standards_Phrase strip in tests/page-view-model.test.ts (systemStrings() takes every CELLS label; the heading seen failing first), 5.6 on 3.6's Requirements line, 5.3 shortened; chat estimate 4.16",4.19,13

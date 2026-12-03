@@ -95,8 +95,9 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - `dom.ts`: `accountItem` reads the terms through `a.terms` and writes the standards line with the existing `cellLine`, before the page address and the date read. `textContent` and text nodes only.
     - Comments on the new code say "not run" (Requirement 10.1). Edit no other file of `src/`.
     - In `tests/page-naming.property.test.ts`, `bare()` strips one occurrence of the exact phrase `national account standards` before the scan, with 5.1's example cases. Moved here from 5.1: the naming test cannot pass once the Standards_Heading exists.
+    - In `tests/page-view-model.test.ts`, `systemStrings()` takes the label of every pair of `CELLS`, the standards pair included, and in the test "Req 11.11, 11.12" `bad()` strips the same phrase once, with the case that a text holding the phrase and, elsewhere, a bare "account" still fails. Moved here from 5.3, for the same reason.
     - Run the tests of 3.1 to 3.5 and see them pass. Then run `npm test`.
-    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 4.1, 4.2, 4.3, 5.3, 5.4, 7.3, 9.14, 10.1_
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 4.1, 4.2, 4.3, 5.3, 5.4, 5.6, 7.3, 9.14, 10.1_
   - [x] 3.7 Write `tests/account-terms-standards.property.test.ts`
     - **Property 18: The Standards_Cell is copied character for character, or replaced exactly when empty, for any non-Unread row.** At least 1,000 cases. Rows from `normalRowArb`; expected text from the raw cell alone. Validates 1.3, 2.1, 2.2, 2.3.
     - Property 20 is `plain-screen`'s Property 3 as task 3.1 changes it, and its extra case (the markers of rows not listed are looked for and not found) is already in it. This task holds Property 18 only.
@@ -147,7 +148,7 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Example cases: `violations()` fails on a made-up text holding each of `free`, `no fee`, `no minimum`, `certified`, and on one holding `safe`.
     - _Requirements: 2.4, 5.1, 5.2, 5.5, 5.7, 6.1, 6.2, 6.3, 9.11, 9.12_
   - [ ] 5.3 Change `tests/page-view-model.test.ts`
-    - The test "Req 11.1, 11.3, 11.4, 11.5, 5.3, 9.7": `systemStrings()` also holds the two new strings; the `claims` list, imported from `tests/page-words.ts` (task 5.0), is applied to them and is not given a new word. The test "Req 11.11, 11.12": its `bad()` strips the Standards_Phrase once, as the naming test does since 3.6, and the test shows that the phrase plus a separate bare "account" still fails. The test "Req 11.2, 11.9": a made-up Standards_Cell holding Banned_Words appears unchanged.
+    - The test "Req 11.1, 11.3, 11.4, 11.5, 5.3, 9.7": `systemStrings()` also holds the two new strings; the `claims` list, imported from `tests/page-words.ts` (task 5.0), is applied to them and is not given a new word. The strip in the test "Req 11.11, 11.12" and its case moved to 3.6. The test "Req 11.2, 11.9": a made-up Standards_Cell holding Banned_Words appears unchanged.
     - Add the test "account-terms Req 6.1, 6.2: the Standards_Heading and the Terms_Not_Read_Text say nothing of eligibility, acceptance, advice, safety, approval or guarantee, for every kind of Answer and message".
     - _Requirements: 5.1, 5.2, 5.5, 6.1, 6.2, 6.3, 9.9, 9.12_
 
