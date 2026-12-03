@@ -225,7 +225,7 @@ Choices the design leaves open, made here:
     - Test "Req 13.14, 13.15, 13.16: the script source is `./dist/page/dom.js` and no address in the file begins with a slash or names a scheme or a host": 13.14, 13.15, 13.16, 13.17.
     - Test "Req 13.11: the element `disk-notice` holds the plain sentence that the page needs the Dev_Server": 13.11.
     - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 6.2, 6.3, 9.10, 11.11, 13.11, 13.14, 13.15, 13.16, 13.17, 14.8_
-  - [-] 10.2 Write `index.html` at the root of the repository
+  - [x] 10.2 Write `index.html` at the root of the repository
     - As the design gives it. Holds none of the Rule_Text's words and no bank name. Uses only relative addresses.
     - Demo path: step 2 and part of step 6. After this task and tasks 9 and 11, the page is built with `npm run build`, served with `npm run dev` and opened by hand, outside the tasks, and noted in the build log. Not run until the Hand_Check.
     - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 6.2, 6.3, 9.10, 11.7, 13.11, 13.14, 13.15, 14.1, 15.5_
@@ -242,7 +242,7 @@ Choices the design leaves open, made here:
     - Test "Req 13.6: the server listens on `127.0.0.1` only": 13.6.
     - Test "Req 13.4: the script imports only `node:` modules": 13.4.
     - _Requirements: 13.3, 13.4, 13.5, 13.6, 13.12, 13.18, 14.8_
-  - [-] 11.2 Implement `SERVED`, `resolveServedPath`, `createServer` and `main` in `scripts/dev-server.mjs`
+  - [x] 11.2 Implement `SERVED`, `resolveServedPath`, `createServer` and `main` in `scripts/dev-server.mjs`
     - Node's `http` only. The whitelist is fixed. `main` uses port 5173 unless `PORT` is set, stops with a plain message when the port is taken, and runs only when the file is the entry point. Never started by a test against the repository's `data/`.
     - Demo path: serves step 2 and part of step 6. Not run until the Hand_Check.
     - _Requirements: 13.3, 13.4, 13.5, 13.6, 13.7_
