@@ -40,3 +40,21 @@ date,surface,model,what,credits,minutes
 2026-12-03,Kiro IDE,auto,"account-terms task 9, the Walk (playwright, 89169 reach 10); chat estimate 3.49",3.50,9
 2026-12-03,Kiro IDE,auto,"account-terms after the Hand_Check: task 10 marked done; status texts say run for the Standards_Heading and Standards_Cell, not run for the Terms_Not_Read_Text (Default chat); chat estimate 1.14",1.15,5
 2026-12-03,Kiro IDE,auto,"account-terms /close-spec: checks and npm run accept, reviewer sub-agent (1 finding), finding 1 fixed (9.17 and the naming test, 040d06a), task check, spec row; chat estimates 14.78, 1.01 and 1.51",17.32,52
+2026-12-03,Kiro IDE,auto,"account-terms requirements, first draft, after four questions decided in the spec chat (c0f4658); the chat's estimate so far",5.58,
+2026-12-03,Kiro IDE,auto,"account-terms requirements after an eleven-point review made outside Kiro (8cb39e4); that turn",4.02,
+2026-12-03,Kiro IDE,auto,"account-terms Analyze Requirements, 5 questions (fb5ed22)",1.68,12
+2026-12-03,Kiro IDE,auto,"account-terms requirements: 1.1 put back, 9.19 and 10.4 worded (2083508)",1.50,
+2026-12-03,Kiro IDE,auto,"account-terms design, first draft (ee85023); the chat's estimate",8.32,
+2026-12-03,Kiro IDE,auto,"account-terms design after a review made outside Kiro (d71c9e9); credits not read",,
+2026-12-03,Kiro IDE,auto,"account-terms tasks, first draft (e9654cf)",8.04,
+2026-12-03,Kiro IDE,auto,"account-terms tasks after a review made outside Kiro (7901af5), and 5.0's structure.md line (4d88440); credits not read",,
+2026-12-03,Kiro IDE,auto,"account-terms task 1, plain-screen's requirements and design changed first (fd00b2c)",5.96,
+2026-12-03,Kiro IDE,auto,"account-terms task 2, the shared generators extended (fae54dc); credits not read",,
+2026-12-03,Kiro IDE,auto,"experiment 3, the plan put into 3-plan.md by Kiro's file tool (4211838); credits not read",,
+2026-12-03,Kiro IDE,auto,"experiment 3, arm B's steering chat (cc10906); credits not read",,
+2026-12-03,Kiro IDE,auto,"experiment 3, arm C's steering chat (aeea3ef); credits not read",,
+2026-12-03,Kiro IDE,auto,"experiment 3, arm D's steering chat (3f84589); credits not read",,
+2026-12-03,Kiro IDE,auto,"experiment 3, arm A, task 3 (c02b79d); by the dashboard, chat estimate 14.18",14.20,37
+2026-12-03,Kiro IDE,auto,"experiment 3, arm B, task 3 (95bf2f4); by the dashboard, chat estimate 18.16",18.17,33
+2026-12-03,Kiro IDE,auto,"experiment 3, arm C, task 3 (5bec5ac); by the dashboard, chat estimate 16.24",16.26,20
+2026-12-03,Kiro IDE,auto,"experiment 3, arm D, task 3 (a1e5005); by the dashboard, chat estimate 19.69",19.71,27
