@@ -1,5 +1,5 @@
 ---
-inclusion: fileMatch
+inclusion: always
 fileMatchPattern: ["src/data/**", "scripts/fetch*", "data/**"]
 ---
 # Data sources

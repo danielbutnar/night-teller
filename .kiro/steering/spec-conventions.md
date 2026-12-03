@@ -1,5 +1,5 @@
 ---
-inclusion: auto
+inclusion: always
 name: spec-conventions
 description: How specs are written in this project. Use when creating or changing a spec, its requirements, design or tasks.
 ---

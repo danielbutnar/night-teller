@@ -1,5 +1,5 @@
 ---
-inclusion: fileMatch
+inclusion: always
 fileMatchPattern: ["**/*.test.*", "**/*.spec.*", "**/tests/**"]
 ---
 # Tests

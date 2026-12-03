@@ -1,3 +1,6 @@
+---
+inclusion: always
+---
 # Product: Night Teller
 
 Source: `docs/research/product.md` and `story.md`. Their dated notes govern. Reference only. Ask Daniel on any NOT DECIDED.

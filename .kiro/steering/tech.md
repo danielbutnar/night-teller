@@ -1,3 +1,6 @@
+---
+inclusion: always
+---
 # Tech: Night Teller
 
 Source: `docs/research/tech.md`. Its dated notes govern. Reference only. Ask Daniel on any NOT DECIDED.
