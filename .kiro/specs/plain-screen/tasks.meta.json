@@ -966,6 +966,37 @@
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796283771299
       }
+    ],
+    "17.1 Add the label test to `tests/page-index.test.ts`": [
+      {
+        "executionId": "b3309310-6bb8-4be2-958d-4e0951e08c88",
+        "chatSessionId": "sess_ae130d53-1914-431e-b5d2-7013c079ba10",
+        "timestamp": 1796284367961
+      },
+      {
+        "executionId": "b3309310-6bb8-4be2-958d-4e0951e08c88",
+        "chatSessionId": "sess_ae130d53-1914-431e-b5d2-7013c079ba10",
+        "timestamp": 1796284507825
+      }
+    ],
+    "17.2 Change the label in `index.html`": [
+      {
+        "executionId": "b3309310-6bb8-4be2-958d-4e0951e08c88",
+        "chatSessionId": "sess_ae130d53-1914-431e-b5d2-7013c079ba10",
+        "timestamp": 1796284509151
+      },
+      {
+        "executionId": "b3309310-6bb8-4be2-958d-4e0951e08c88",
+        "chatSessionId": "sess_ae130d53-1914-431e-b5d2-7013c079ba10",
+        "timestamp": 1796284638522
+      }
+    ],
+    "17.3 Run `npm run check` and `npm test`": [
+      {
+        "executionId": "b3309310-6bb8-4be2-958d-4e0951e08c88",
+        "chatSessionId": "sess_ae130d53-1914-431e-b5d2-7013c079ba10",
+        "timestamp": 1796284639623
+      }
     ]
   }
 }

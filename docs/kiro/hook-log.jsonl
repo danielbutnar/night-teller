@@ -363,3 +363,8 @@
 {"time":"2026-12-03T07:44:05.852Z","hook":"Guard the keys","path":"unread","result":"refused"}
 {"time":"2026-12-03T07:44:09.977Z","hook":"Tests after task","task":"15.2","passed":true,"testsPassed":924,"testsFailed":0}
 {"time":"2026-12-03T07:45:48.232Z","hook":"Tests after task","task":"16","passed":true,"testsPassed":924,"testsFailed":0}
+{"time":"2026-12-03T07:52:57.441Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-03T07:55:59.768Z","hook":"Tests after task","task":"17.1","passed":false,"testsPassed":513,"testsFailed":2}
+{"time":"2026-12-03T07:56:06.997Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-03T07:56:07.058Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-03T07:58:28.541Z","hook":"Tests after task","task":"17.2","passed":true,"testsPassed":925,"testsFailed":0}

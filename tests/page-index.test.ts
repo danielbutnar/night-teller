@@ -48,6 +48,10 @@ describe('index.html', () => {
     expect(reachLabel!.toLowerCase()).toContain('kilometres');
   });
 
+  it("Req 1.6: the label of the Postcode_Box reads 'Postcode (five digits)'", () => {
+    expect(labelFor('postcode')).toBe('Postcode (five digits)');
+  });
+
   it('Req 1.3: the Reach_Box holds the value 10', () => {
     const num = inputOfType('number');
     expect(num.length).toBe(1);

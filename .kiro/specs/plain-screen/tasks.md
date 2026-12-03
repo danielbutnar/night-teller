@@ -293,18 +293,18 @@ Choices the design leaves open, made here:
   - Until the Hand_Check is recorded, the record says "not run" for the page. The check by hand after task 11 is not the Hand_Check.
   - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.7, 14.9, 14.10_
 
-- [ ] 17. Correct the label of the Postcode_Box
+- [~] 17. Correct the label of the Postcode_Box
   - Finding from the check by hand after task 11: the label of the Postcode_Box did not meet Requirement 1.6. The spec changed first, decided in this spec's chat; this task brings the test and `index.html` into line with it.
   - Demo path: touches step 2 only through the label of the Postcode_Box.
-  - [ ] 17.1 Add the label test to `tests/page-index.test.ts`
+  - [x] 17.1 Add the label test to `tests/page-index.test.ts`
     - Add the test "Req 1.6: the label of the Postcode_Box reads 'Postcode (five digits)'", reading the repository's own `index.html` as text, like the other tests of that file.
     - Run it once and see it fail on the present `index.html`. Report the failing output. Do not weaken, skip or rewrite the test to make it pass.
     - _Requirements: 1.6, 14.8_
-  - [ ] 17.2 Change the label in `index.html`
+  - [x] 17.2 Change the label in `index.html`
     - Change the label of the Postcode_Box to the words "Postcode (five digits)". Change nothing else in the file.
     - Run the test of task 17.1 and see it pass.
     - _Requirements: 1.6_
-  - [ ] 17.3 Run `npm run check` and `npm test`
+  - [-] 17.3 Run `npm run check` and `npm test`
     - Claim a pass only after seeing both pass in this session. Report any failing test and its smallest counterexample; do not weaken, skip or edit a test to make it pass.
     - No task runs `git commit` or `git push`.
     - _Requirements: 1.6, 14.5_
