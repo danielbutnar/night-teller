@@ -167,11 +167,11 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - `hostileArb` of `tests/page-render-markup.property.test.ts` moves word for word into `tests/page-generators.ts` as an export; that file and `tests/page-build.test.ts` import it, and no copy stays. In each generated row, Property 25 puts hostile text from it in the Standards_Cell and the other cells, except the blank page address or date read that makes a row an Unread_Row. What every test asserts does not change (Requirement 9.17).
     - _Requirements: 7.5, 8.1, 8.2, 8.4, 9.17_
 
-- [ ] 7. Checkpoint - Ensure all tests pass
-  - [ ] 7.1 Run `npm run check` and `npm test`
+- [x] 7. Checkpoint - Ensure all tests pass
+  - [x] 7.1 Run `npm run check` and `npm test`
     - Claim a pass only after seeing both pass in this session. Report any failing test and its smallest counterexample; do not weaken, skip or edit a test to make it pass. Ask Daniel if a test fails.
     - _Requirements: 8.3, 9.19_
-  - [ ] 7.2 Check the untouched files with `git status`
+  - [x] 7.2 Check the untouched files with `git status`
     - Run `git status` only (no `git diff`, `git log` or `git show`). Report whether anything under `src/accounts/`, `src/register/`, `src/offices/`, `src/gazetteer/`, `src/join/`, `src/distance/`, `src/answer/`, `src/accept/`, `tests/acceptance/`, `scripts/accept.mjs`, `data/accounts/`, `docs/research/` or `tsconfig.json` shows a change from this spec's work. The expected changes are `src/page/view-model.ts`, `src/page/dom.ts`, the two `plain-screen` spec files of task 1, and the test files named above. Change nothing.
     - `git status` shows only what is not yet committed. The files that this spec's branch changed, by name, are listed outside the tasks and recorded in the build log (`docs/kiro/log.md`), as `plain-screen` Requirement 13.19 has it.
     - _Requirements: 8.5, 9.17_
