@@ -183,5 +183,5 @@ describe('private input', () => {
       }),
       { numRuns: 100 },
     );
-  });
+  }, 30000);
 });

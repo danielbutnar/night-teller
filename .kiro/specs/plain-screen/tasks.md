@@ -312,7 +312,7 @@ Choices the design leaves open, made here:
 - [x] 18. Keep fetch in dom.ts alone
   - Finding at the end of the run: the two account-join tests (`tests/join.test.ts` and `tests/source-hygiene.test.ts`) say that no file of `src/` calls `fetch` directly or imports a network module, and that still holds, since `dom.ts` hands the browser's `fetch` to `startPage` and calls only `fetchFn`. What nothing tests is the design's line 15, that `dom.ts` is the only code that touches `fetch`: another file of `src/` could reach `globalThis.fetch` and pass both tests. The spec changed first, decided in this spec's chat; this task brings the test and `dom.ts` into line with it.
   - Demo path: touches no step; it changes how one argument is written.
-  - [-] 18.1 Add the fetch test to `tests/source-hygiene-plain-screen.test.ts`
+  - [x] 18.1 Add the fetch test to `tests/source-hygiene-plain-screen.test.ts`
     - Add the test "Req 12.10: only src/page/dom.ts names fetch; there it is handed to startPage and never called or read as a property; no file of src/ names XMLHttpRequest, WebSocket, EventSource or sendBeacon".
     - Comments are left out of the scan, and the type `typeof fetch` is allowed.
     - Run it once and see it fail on the present line 234 of `src/page/dom.ts`. Report the failing output. Do not weaken, skip or rewrite the test to make it pass.
