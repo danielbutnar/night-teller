@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { buildViewModel, shownCell, EMPTY_CELL_TEXT, WHO_HEADING } from '../src/page/view-model.js';
 import type { AccountRow } from '../src/accounts/read-accounts-table.js';
-import { anyCellArb, listedCaseArb } from './page-generators.js';
+import { anyCellArb, listedCaseArb, normalTerms } from './page-generators.js';
 
 const RUNS = { numRuns: 1000 };
 // The wording is fixed by the requirements, so it is written here, not read from the code under test.
@@ -13,7 +13,7 @@ const EMPTY_TEXT = "not stated on the bank's page";
 // Expected text, derived from the raw cell alone.
 const expectedText = (raw: string): string => (raw.trim() === '' ? EMPTY_TEXT : raw);
 
-type CellKey = 'bankName' | 'accountName' | 'monthlyFee' | 'feeWaivedHow' | 'openingDeposit' | 'overdraftRule' | 'whoMayOpen' | 'pageAddress' | 'dateRead';
+type CellKey = 'bankName' | 'accountName' | 'monthlyFee' | 'feeWaivedHow' | 'openingDeposit' | 'overdraftRule' | 'standards' | 'whoMayOpen' | 'pageAddress' | 'dateRead';
 const SOURCE: Array<[CellKey, keyof AccountRow]> = [
   ['bankName', 'bankNameOnPage'],
   ['accountName', 'accountName'],
@@ -21,10 +21,12 @@ const SOURCE: Array<[CellKey, keyof AccountRow]> = [
   ['feeWaivedHow', 'feeWaivedHow'],
   ['openingDeposit', 'openingDeposit'],
   ['overdraftRule', 'overdraftRule'],
+  ['standards', 'pageSaysMeetsStandards'],
   ['whoMayOpen', 'whoMayOpenOnPage'],
   ['pageAddress', 'pageAddress'],
   ['dateRead', 'dateRead'],
 ];
+const TERMS_KEYS = new Set<string>(['monthlyFee', 'feeWaivedHow', 'openingDeposit', 'overdraftRule', 'whoMayOpen', 'standards']);
 
 describe('page view model cells (property)', () => {
   it('Req 4.1, 4.2, 4.3, 4.6: the Empty_Cell_Text constant is the required wording', () => {
@@ -50,10 +52,17 @@ describe('page view model cells (property)', () => {
         if (vm.kind !== 'listed') return;
         expect(vm.accounts.length).toBe(rows.length);
         vm.accounts.forEach((acc, i) => {
+          // Only normal rows here; Unread_Rows (blank page address or date read) come in task 4.1.
+          if (rows[i].pageAddress.trim() === '' || rows[i].dateRead.trim() === '') return;
+          const terms = normalTerms(acc);
+          expect(terms).toBeDefined();
           for (const [viewKey, rowKey] of SOURCE) {
-            expect(acc[viewKey].text).toBe(expectedText(rows[i][rowKey] as string));
+            const cell = TERMS_KEYS.has(viewKey)
+              ? (terms as unknown as Record<string, { text: string }>)[viewKey]
+              : (acc as unknown as Record<string, { text: string }>)[viewKey];
+            expect(cell.text).toBe(expectedText(rows[i][rowKey] as string));
           }
-          expect(acc.whoMayOpen.label).toBe(WHO_HEADING);
+          expect(terms!.whoMayOpen.label).toBe(WHO_HEADING);
         });
       }),
       RUNS,

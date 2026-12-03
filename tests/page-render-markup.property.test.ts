@@ -55,6 +55,7 @@ function rowWith(n: number, p: string[]): AccountRow {
     overdraftRule: p[6],
     whoMayOpenOnPage: p[7],
     dateRead: p[8],
+    pageSaysMeetsStandards: p[9],
   });
 }
 
@@ -78,7 +79,7 @@ describe('render: no link and no markup (Property 5)', () => {
   it('Req 6.1, 6.2, 6.4, 6.5: hostile text in every Shown_Cell and the Rule_Text of a listed page stays plain text', () => {
     fc.assert(
       fc.property(
-        fc.array(fc.array(hostileArb, { minLength: 9, maxLength: 9 }), { minLength: 1, maxLength: 5 }),
+        fc.array(fc.array(hostileArb, { minLength: 10, maxLength: 10 }), { minLength: 1, maxLength: 5 }),
         hostileArb,
         (cellSets, ruleText) => {
           const rows = cellSets.map((p, i) => rowWith(i + 1, p));

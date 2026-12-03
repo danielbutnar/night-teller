@@ -55,6 +55,73 @@
         "chatSessionId": "sess_8244446e-7c78-4485-bb20-672abb5042eb",
         "timestamp": 1796301435336
       }
+    ],
+    "3.1 Change the `plain-screen` tests of the view model that name the cell": [
+      {
+        "executionId": "2f92ce2a-dabf-48db-86df-08fe770cdb11",
+        "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
+        "timestamp": 1796302757015
+      },
+      {
+        "executionId": "2f92ce2a-dabf-48db-86df-08fe770cdb11",
+        "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
+        "timestamp": 1796303308580
+      }
+    ],
+    "3.2 Change the access path in the three other `plain-screen` tests": [
+      {
+        "executionId": "2f92ce2a-dabf-48db-86df-08fe770cdb11",
+        "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
+        "timestamp": 1796302758108
+      },
+      {
+        "executionId": "2f92ce2a-dabf-48db-86df-08fe770cdb11",
+        "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
+        "timestamp": 1796303310711
+      }
+    ],
+    "3.3 Write `tests/account-terms-standards.test.ts`": [
+      {
+        "executionId": "2f92ce2a-dabf-48db-86df-08fe770cdb11",
+        "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
+        "timestamp": 1796302761048
+      },
+      {
+        "executionId": "2f92ce2a-dabf-48db-86df-08fe770cdb11",
+        "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
+        "timestamp": 1796303312280
+      }
+    ],
+    "3.4 Write `tests/account-terms-render.test.ts`": [
+      {
+        "executionId": "2f92ce2a-dabf-48db-86df-08fe770cdb11",
+        "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
+        "timestamp": 1796302763246
+      },
+      {
+        "executionId": "2f92ce2a-dabf-48db-86df-08fe770cdb11",
+        "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
+        "timestamp": 1796303314272
+      }
+    ],
+    "3.5 Change `tests/page-render-markup.property.test.ts`": [
+      {
+        "executionId": "2f92ce2a-dabf-48db-86df-08fe770cdb11",
+        "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
+        "timestamp": 1796302764836
+      },
+      {
+        "executionId": "2f92ce2a-dabf-48db-86df-08fe770cdb11",
+        "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
+        "timestamp": 1796303315895
+      }
+    ],
+    "3.6 Implement the Standards_Cell in `src/page/view-model.ts` and `src/page/dom.ts`": [
+      {
+        "executionId": "2f92ce2a-dabf-48db-86df-08fe770cdb11",
+        "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
+        "timestamp": 1796303390648
+      }
     ]
   }
 }

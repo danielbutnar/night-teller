@@ -11,7 +11,7 @@ import { FILE_ORDER, firstFailure } from '../src/page/loading.js';
 import { RULE_HEADING } from '../src/page/rule.js';
 import { buildViewModel, DISCLAIMER, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, WHO_HEADING } from '../src/page/view-model.js';
 import type { ShownCell } from '../src/page/view-model.js';
-import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb } from './page-generators.js';
+import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeListed, makeListedAnswer, makeRow, normalTerms } from './page-generators.js';
 
 // Every "account" or "accounts" word must have "low-cost " right before it.
 function bare(s: string): string[] {
@@ -31,10 +31,20 @@ function withoutPaths(s: string): string {
   return t;
 }
 
+// Collects the label of every shown cell on the account, and of those inside `terms` (account-terms).
 function labels(a: object): string[] {
-  return Object.values(a as Record<string, unknown>)
-    .filter((v): v is ShownCell => typeof v === 'object' && v !== null && 'label' in v)
-    .map((c) => c.label);
+  const isCell = (v: unknown): v is ShownCell => typeof v === 'object' && v !== null && 'label' in v;
+  const out: string[] = [];
+  for (const v of Object.values(a as Record<string, unknown>)) {
+    if (isCell(v)) out.push(v.label);
+  }
+  const terms = (a as { terms?: unknown }).terms;
+  if (typeof terms === 'object' && terms !== null) {
+    for (const v of Object.values(terms as Record<string, unknown>)) {
+      if (isCell(v)) out.push(v.label);
+    }
+  }
+  return out;
 }
 
 function buttonLabel(): string {
@@ -67,6 +77,24 @@ describe('Property 17: "account" is always preceded by "low-cost "', () => {
       }),
       { numRuns: 100 },
     );
+  });
+
+  it('account-terms Req 9.17: the label walk reaches every label of a normal row, the terms labels included', () => {
+    const row = makeRow(1);
+    const vm = buildViewModel(makeListedAnswer([makeListed(row, 1)]), [row], 'rule', 'p', 'r');
+    expect(vm.kind).toBe('listed');
+    if (vm.kind !== 'listed') return;
+    const a = vm.accounts[0];
+    const t = normalTerms(a);
+    expect(t).toBeDefined();
+    // The nine cells of plain-screen, found by name, plus the Standards_Cell of account-terms.
+    const expected = [
+      a.bankName, a.accountName, t!.monthlyFee, t!.feeWaivedHow, t!.openingDeposit, t!.overdraftRule,
+      t!.whoMayOpen, a.pageAddress, a.dateRead, t!.standards,
+    ].map((c) => c.label);
+    const walked = labels(a);
+    expect(walked).toHaveLength(10);
+    for (const l of expected) expect(walked).toContain(l);
   });
 
   it('Req 11.12: the two postcode-answer statements, as computeAnswer gives them, hold no bare "account"', () => {
