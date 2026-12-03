@@ -162,7 +162,7 @@ export function computeAnswer(
   if (listed.length === 0) {
     return {
       kind: 'none-nearby',
-      statement: `no account of the table is at a bank with an open full-service branch within ${reach} km of ${postcodeText}, and this app holds the branches in Nevada only`,
+      statement: `no low-cost account of the table is at a bank with an open full-service branch within ${reach} km of ${postcodeText}, and this app holds the branches in Nevada only`,
       sourceDates,
       leftOut,
     };

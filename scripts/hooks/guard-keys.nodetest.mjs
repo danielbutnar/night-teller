@@ -65,17 +65,103 @@ function assertRefusedUnread(stdin) {
   const lines = r.logged.trim().split('\n');
   assert.equal(lines.length, 1, 'exactly one log line');
   const entry = JSON.parse(lines[0]);
-  assert.deepEqual(Object.keys(entry).sort(), ['hook', 'path', 'result', 'time']);
+  assert.deepEqual(Object.keys(entry).filter((k) => k !== 'shape').sort(), ['hook', 'path', 'result', 'time']);
   assert.equal(entry.hook, 'Guard the keys');
   assert.equal(entry.path, 'unread');
   assert.equal(entry.result, 'refused');
   assert.ok(!Number.isNaN(Date.parse(entry.time)), 'the time can be read');
+  return { entry, logged: r.logged };
 }
 
 test('refuses an event that cannot be read as JSON', () => assertRefusedUnread('this is not json'));
 
 test('refuses an event that holds neither a command nor a path', () =>
   assertRefusedUnread(JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'read', tool_input: {} })));
+
+// load_resource calls (tool descriptions). Made-up inputs only.
+const toolEvent = (tool_name, tool_input) =>
+  JSON.stringify({ hook_event_name: 'PreToolUse', tool_name, tool_input });
+
+test('load_resource 1: passes tool::playwright::browser_navigate', () =>
+  assertPassed(toolEvent('load_resource', { id: 'tool::playwright::browser_navigate' })));
+
+test('load_resource 2: steering::product.md, which names no tool, is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('load_resource', { id: 'steering::product.md' })));
+
+test('load_resource 3: KEYS.CSV in upper case is refused', () =>
+  assertRefusedUnread(toolEvent('load_resource', { id: 'tool::playwright::KEYS.CSV' })));
+
+test('load_resource 4: data/accounts is refused', () =>
+  assertRefusedUnread(toolEvent('load_resource', { id: 'tool::data/accounts' })));
+
+for (const [label, id] of [
+  ['%6beys', 'tool::%6beys'],
+  ['a *', 'tool::playwright::*'],
+  ['a ..', 'tool::..'],
+]) {
+  test(`load_resource 5: tool:: with ${label} is refused`, () =>
+    assertRefusedUnread(toolEvent('load_resource', { id })));
+}
+
+test('load_resource 6: a path to data/accounts/keys.csv is refused by the path check', () =>
+  assertRefused(toolEvent('load_resource', { id: 'tool::playwright::browser_navigate', path: 'data/accounts/keys.csv' }), 'read'));
+
+// tool_load calls (tool descriptions). Made-up inputs only.
+test('tool_load 1: passes two tool:: ids', () =>
+  assertPassed(toolEvent('tool_load', { tool_ids: ['tool::playwright::browser_navigate', 'tool::playwright::browser_snapshot'] })));
+
+test('tool_load 2: passes mcp_playwright_browser_navigate', () =>
+  assertPassed(toolEvent('tool_load', { tool_ids: ['mcp_playwright_browser_navigate'] })));
+
+test('tool_load 3: KEYS.CSV in upper case is refused', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: ['tool::x::KEYS.CSV'] })));
+
+for (const [label, id] of [
+  ['data/accounts', 'tool::data/accounts'],
+  ['%6beys', 'tool::%6beys'],
+  ['a *', 'tool::x::*'],
+  ['a ?', 'tool::x::y?'],
+  ['a ..', 'tool::..'],
+]) {
+  test(`tool_load 4: a member with ${label} is refused`, () =>
+    assertRefusedUnread(toolEvent('tool_load', { tool_ids: [id] })));
+}
+
+test('tool_load 5: a member with file:: is refused', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: ['file::x'] })));
+
+test('tool_load 6: an empty list is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: [] })));
+
+test('tool_load 7a: a member that is a number is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: [5] })));
+
+test('tool_load 7b: a member that is an object is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: [{ a: 'b' }] })));
+
+test('tool_load 8: another key beside tool_ids is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: ['tool::x::y'], extra: 'x' })));
+
+test('tool_load 9: mcp_x_tool_load with the input of case 1 is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('mcp_x_tool_load', { tool_ids: ['tool::playwright::browser_navigate', 'tool::playwright::browser_snapshot'] })));
+
+test('tool_load 10a: a member of 201 characters is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: ['t'.repeat(201)] })));
+
+test('tool_load 10b: a member of 200 characters passes', () =>
+  assertPassed(toolEvent('tool_load', { tool_ids: ['t'.repeat(200)] })));
+
+test('tool_load 10c: an empty member is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: [''] })));
+
+test('7: an event with no tool name, no path and no command is refused as unreadable', () =>
+  assertRefusedUnread(JSON.stringify({ hook_event_name: 'PreToolUse', tool_input: {} })));
+
+test('8: grep_search with no path is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('grep_search', { query: 'foo' })));
+
+test('9: mcp_x_load_resource with the input of case 1 is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('mcp_x_load_resource', { id: 'tool::playwright::browser_navigate' })));
 
 const outsideDir = join(tmpdir(), 'somewhere-else');
 
@@ -144,4 +230,50 @@ test('passes a read of a source file of this repository by its full path', () =>
 
 test('passes a read of a file outside this repository', () => {
   assertPassed(readEvent(join(outsideDir, 'notes.txt')));
+});
+
+// The shape of an unreadable event.
+test('shape 1: toolName and toolInput show types, and the value only of toolName', () => {
+  const { entry } = assertRefusedUnread(JSON.stringify({ toolName: 'load_resource', toolInput: { id: 'tool::x::y' } }));
+  assert.deepEqual(entry.shape, {
+    toolName: { type: 'string', value: 'load_resource' },
+    toolInput: { type: 'object' },
+    'toolInput.id': { type: 'string' },
+  });
+  assert.ok(!JSON.stringify(entry).includes('tool::x::y'));
+});
+
+test('shape 2: a value under a key that does not end in name is never logged', () => {
+  const { entry, logged } = assertRefusedUnread(JSON.stringify({ tool_input: { id: 'MARKER-7f3a-value' } }));
+  assert.equal(entry.shape['tool_input.id'].type, 'string');
+  assert.ok(!logged.includes('MARKER-7f3a'), 'the marker is not in the log');
+});
+
+test('shape 3: a key ending in name, in any case, logs its value up to 64 characters and not 65', () => {
+  const long = 'x'.repeat(65);
+  const a = assertRefusedUnread(JSON.stringify({ toolName: long }));
+  assert.deepEqual(a.entry.shape, { toolName: { type: 'string' } });
+  assert.ok(!a.logged.includes(long));
+  const ok = 'y'.repeat(64);
+  const b = assertRefusedUnread(JSON.stringify({ TOOLNAME: ok, count: 3, flag: true, none: null, list: [] }));
+  assert.deepEqual(b.entry.shape, {
+    TOOLNAME: { type: 'string', value: ok },
+    count: { type: 'number' },
+    flag: { type: 'boolean' },
+    none: { type: 'null' },
+    list: { type: 'array' },
+  });
+});
+
+test('shape 3b: key paths stop at three levels, and a name key holding a number has no value', () => {
+  const { entry } = assertRefusedUnread(JSON.stringify({ a: { b: { c: { d: 1 } } }, aName: 5 }));
+  assert.deepEqual(Object.keys(entry.shape).sort(), ['a', 'a.b', 'a.b.c', 'aName']);
+  assert.deepEqual(entry.shape.aName, { type: 'number' });
+});
+
+test('shape 4: input that is not JSON logs json false and its length, and none of its text', () => {
+  const text = 'not json MARKER-7f3a here';
+  const { entry, logged } = assertRefusedUnread(text);
+  assert.deepEqual(entry.shape, { json: false, length: text.length });
+  assert.ok(!logged.includes('MARKER-7f3a'), 'the marker is not in the log');
 });

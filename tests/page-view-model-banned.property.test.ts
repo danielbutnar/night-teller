@@ -1,0 +1,126 @@
+// Feature: plain-screen, Property 11: No Banned_Word and no forbidden claim in any System-written string.
+// Validates: Requirements 5.3, 9.7, 11.1, 11.2, 11.10.
+// Scanned: what the System writes (disclaimer, headings, labels, distance sentence, empty-cell text, the two
+// invalid messages as passed, the statements, load-error messages from firstFailure). Not scanned: Shown_Cell
+// texts and the Rule_Text, which are shown unchanged even when they hold a Banned_Word.
+import { describe, it, expect } from 'vitest';
+import fc from 'fast-check';
+import type { Answer } from '../src/answer/answer.js';
+import { INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE } from '../src/page/request.js';
+import { FILE_ORDER, firstFailure } from '../src/page/loading.js';
+import { buildViewModel, DISCLAIMER, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, WHO_HEADING } from '../src/page/view-model.js';
+import type { ShownCell } from '../src/page/view-model.js';
+import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeRow } from './page-generators.js';
+
+const BANNED_WORDS = ['free', 'no fee', 'no minimum', 'certified', 'guaranteed', 'every account', 'all banks', 'door to door'];
+const FORBIDDEN_CLAIMS: RegExp[] = [/\bevery\b/i, /eligib/i, /\bqualif/i, /recommend/i, /\bbest\b/i, /\bapproved?\b/i, /\bwalking\b/i, /\bdoor\b/i, /\bwill accept/i];
+
+function violations(s: string): string[] {
+  const low = s.toLowerCase();
+  const out = BANNED_WORDS.filter((w) => low.includes(w));
+  for (const re of FORBIDDEN_CLAIMS) if (re.test(s)) out.push(String(re));
+  return out;
+}
+
+function cellLabels(a: {
+  bankName: ShownCell; accountName: ShownCell; monthlyFee: ShownCell; feeWaivedHow: ShownCell;
+  openingDeposit: ShownCell; overdraftRule: ShownCell; whoMayOpen: ShownCell; pageAddress: ShownCell; dateRead: ShownCell;
+}): string[] {
+  return [a.bankName, a.accountName, a.monthlyFee, a.feeWaivedHow, a.openingDeposit, a.overdraftRule, a.whoMayOpen, a.pageAddress, a.dateRead].map((c) => c.label);
+}
+
+const bannedCellArb = fc
+  .tuple(fc.string({ maxLength: 6 }), fc.constantFrom(...BANNED_WORDS, 'FREE', 'Certified'), fc.string({ maxLength: 6 }))
+  .map(([a, b, c]) => a + b + c);
+
+const statementArb = fc
+  .tuple(fc.stringMatching(/^[0-9]{5}$/), fc.integer({ min: 1, max: 500 }), fc.stringMatching(/^[0-9-]{10}$/))
+  .chain(([zip, reach, date]) =>
+    fc.constantFrom(
+      {
+        kind: 'none-nearby' as const,
+        statement: `no low-cost account of the table is at a bank with an open full-service branch within ${reach} km of ${zip}, and this app holds the branches in Nevada only`,
+      },
+      { kind: 'postcode-not-in-gazetteer' as const, statement: `${zip} is not in the Census gazetteer this app holds (read ${date})` },
+    ),
+  );
+
+describe('Property 11: no Banned_Word and no forbidden claim in System-written strings', () => {
+  it('Req 11.1, 5.3: the fixed constants and every label of a listed view hold none', () => {
+    fc.assert(
+      fc.property(listedCaseArb, fc.string({ maxLength: 30 }), (c, rule) => {
+        const vm = buildViewModel(c.answer, c.rows, rule, INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE);
+        expect(vm.kind).toBe('listed');
+        if (vm.kind !== 'listed') return;
+        const system = [DISCLAIMER, WHO_HEADING, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, vm.ruleHeading, ...vm.accounts.flatMap(cellLabels)];
+        for (const s of system) expect(violations(s), s).toEqual([]);
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  it('Req 9.7, 11.1: the two invalid messages as passed, and the statements, hold none', () => {
+    fc.assert(
+      fc.property(statementArb, (st) => {
+        const answer: Answer = { kind: st.kind, statement: st.statement, sourceDates: PAGE_DATES, leftOut: PAGE_LEFT_OUT };
+        const vm = buildViewModel(answer, [], '', INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE);
+        expect(vm.kind).toBe('statement');
+        if (vm.kind === 'statement') expect(violations(vm.statement), vm.statement).toEqual([]);
+        for (const kind of ['invalid-postcode', 'invalid-reach'] as const) {
+          const r = buildViewModel({ kind }, [], '', INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE);
+          if (r.kind === 'rejected') expect(violations(r.message), r.message).toEqual([]);
+        }
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  it('Req 11.1: every load-error message of firstFailure, for any failing subset, holds none', () => {
+    fc.assert(
+      fc.property(
+        fc.array(fc.boolean(), { minLength: FILE_ORDER.length, maxLength: FILE_ORDER.length }).filter((a) => a.includes(false)),
+        fc.constantFrom('', '  \n', 'refused'),
+        (okFlags, badText) => {
+          const attempts = new Map<string, string | Error>();
+          FILE_ORDER.forEach((p, i) => {
+            if (okFlags[i]) attempts.set(p, 'some text');
+            else if (badText === 'refused' || !p.endsWith('low-cost-rule.txt')) attempts.set(p, new Error('refused'));
+            else attempts.set(p, badText);
+          });
+          const r = firstFailure(attempts);
+          expect(r.ok).toBe(false);
+          if (!r.ok) expect(violations(r.message), r.message).toEqual([]);
+        },
+      ),
+      { numRuns: 100 },
+    );
+  });
+
+  it('Req 11.2, 11.10: cells and a Rule_Text that hold a Banned_Word appear unchanged', () => {
+    fc.assert(
+      fc.property(bannedCellArb, bannedCellArb, bannedCellArb, (name, fee, rule) => {
+        const row = makeRow(1, { bankNameOnPage: name, accountName: name, monthlyFee: fee, whoMayOpenOnPage: fee });
+        const answer: Answer = {
+          kind: 'listed',
+          listed: [
+            {
+              row: 1, cert: 1, bankDistanceKm: 1,
+              nearestOffice: { officeNumber: 1, address: 'a', city: 'b', zip: 'c', lat: 0, lon: 0 },
+              bankNameOnPage: name, accountName: name, pageAddress: row.pageAddress, dateRead: row.dateRead,
+            },
+          ],
+          sourceDates: PAGE_DATES,
+          leftOut: PAGE_LEFT_OUT,
+        };
+        const vm = buildViewModel(answer, [row], rule, INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE);
+        expect(vm.kind).toBe('listed');
+        if (vm.kind !== 'listed') return;
+        expect(vm.accounts[0].accountName.text).toBe(name);
+        expect(vm.accounts[0].monthlyFee.text).toBe(fee);
+        expect(vm.accounts[0].whoMayOpen.text).toBe(fee);
+        expect(vm.ruleText).toBe(rule);
+      }),
+      { numRuns: 100 },
+    );
+  });
+});

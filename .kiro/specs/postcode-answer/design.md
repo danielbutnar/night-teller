@@ -423,7 +423,7 @@ The Gazetteer_Copy is the 2026 edition of the ZCTA file (based on 2020 Census bl
 
 - Invalid reach: `'the Reach must be a number greater than zero'` (fixed verbatim by Requirement 1.6).
 - Invalid postcode: `"a five-digit postcode is needed"` (Requirement 2.5).
-- None nearby: `"no account of the table is at a bank with an open full-service branch within {reach} km of {postcode}, and this app holds the branches in Nevada only"` (Requirements 7.1, 7.2). It holds none of "free", "no fee", "no minimum", "certified", "guaranteed", "every account", "all banks" (9.1, 7.4). It says no account of the table is within the Reach (7.1) and that the app holds the branches in Nevada only (7.2). No conflict with a requirement was found.
+- None nearby: `"no low-cost account of the table is at a bank with an open full-service branch within {reach} km of {postcode}, and this app holds the branches in Nevada only"` (Requirements 7.1, 7.2). The plain-screen spec changed this wording on 3 December 2026 (it said "no account of the table" before), by Daniel's allowance under its Requirement 13.10. It holds none of "free", "no fee", "no minimum", "certified", "guaranteed", "every account", "all banks" (9.1, 7.4). It says no low-cost account of the table is within the Reach (Requirement 7.1 says, in its own words, that no account of the table is within the Reach, which stays true) and that the app holds the branches in Nevada only (7.2). No conflict with a requirement was found.
 - Not in gazetteer: `"{postcode} is not in the Census gazetteer this app holds (read {gazetteerReadAt})"` (Requirements 2.2, 8.6).
 
 ## Correctness Properties

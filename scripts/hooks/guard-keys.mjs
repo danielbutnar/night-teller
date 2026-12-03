@@ -156,13 +156,61 @@ function logRefusal(tool) {
   }
 }
 
-function logUnread() {
+const SHAPE_DEPTH = 3;
+const SHAPE_VALUE_MAX = 64;
+
+function jsonType(v) {
+  if (v === null) return 'null';
+  if (Array.isArray(v)) return 'array';
+  return typeof v === 'object' ? 'object' : typeof v;
+}
+
+/**
+ * The shape of a parsed event: each key path down to three levels, with its
+ * JSON type. The value is written only for a key whose name ends in "name"
+ * (any letter case) and whose value is a string of at most 64 characters.
+ * Arrays add no level; the keys of their members are listed under the array's path.
+ */
+export function shapeOf(event) {
+  const shape = Object.create(null);
+  const seen = new Set();
+  const walk = (v, prefix, depth) => {
+    if (v === null || typeof v !== 'object' || depth > SHAPE_DEPTH || seen.has(v)) return;
+    seen.add(v);
+    if (Array.isArray(v)) {
+      for (const x of v) walk(x, prefix, depth);
+    } else {
+      for (const [k, x] of Object.entries(v)) {
+        const path = prefix === '' ? k : `${prefix}.${k}`;
+        const entry = { type: jsonType(x) };
+        if (/name$/i.test(k) && typeof x === 'string' && x.length <= SHAPE_VALUE_MAX) entry.value = x;
+        if (!(path in shape)) shape[path] = entry;
+        walk(x, path, depth + 1);
+      }
+    }
+    seen.delete(v);
+  };
+  walk(event, '', 1);
+  return { ...shape };
+}
+
+/** unreadInput: { text } when standard input was not JSON, else { event }. */
+function logUnread(unreadInput) {
   const file = process.env.HOOK_LOG || join(REPO_ROOT, 'docs', 'kiro', 'hook-log.jsonl');
+  let shape;
+  try {
+    shape = 'event' in unreadInput
+      ? shapeOf(unreadInput.event)
+      : { json: false, length: unreadInput.text.length };
+  } catch {
+    shape = undefined;
+  }
   const line = JSON.stringify({
     time: new Date().toISOString(),
     hook: HOOK_NAME,
     path: 'unread',
     result: 'refused',
+    shape,
   });
   try {
     mkdirSync(dirname(file), { recursive: true });
@@ -172,15 +220,62 @@ function logUnread() {
   }
 }
 
+const TOOL_LOAD_BARRED = ['keys', 'accounts', '%', '*', '?', '..', 'file:'];
+
+/**
+ * True for a call of the tool named exactly load_resource that names no path,
+ * holds the text tool:: and none of the barred texts, in any letter case.
+ * Such a call loads a tool's description and reads no file.
+ */
+export function isToolDescriptionLoad(event) {
+  if (event === null || typeof event !== 'object' || event.tool_name !== 'load_resource') return false;
+  const input = event.tool_input;
+  if (input === null || typeof input !== 'object') return false;
+  if (pathsOf(input).length > 0 || commandOf(input) !== null) return false;
+  const text = JSON.stringify(input).toLowerCase();
+  if (!text.includes('tool::')) return false;
+  return !TOOL_LOAD_BARRED.some((s) => text.includes(s));
+}
+
+const TOOL_LOAD_MEMBER_MAX = 200;
+
+/**
+ * True for a call of the tool named exactly tool_load whose input is an object
+ * with the single key tool_ids: a non-empty array of strings of 1 to 200
+ * characters, none holding a barred text, in any letter case. Such a call
+ * loads tool descriptions and reads no file.
+ */
+export function isToolIdsLoad(event) {
+  if (event === null || typeof event !== 'object' || event.tool_name !== 'tool_load') return false;
+  const input = event.tool_input;
+  if (input === null || typeof input !== 'object' || Array.isArray(input)) return false;
+  const keys = Object.keys(input);
+  if (keys.length !== 1 || keys[0] !== 'tool_ids') return false;
+  const ids = input.tool_ids;
+  if (!Array.isArray(ids) || ids.length === 0) return false;
+  return ids.every((id) => {
+    if (typeof id !== 'string' || id.length < 1 || id.length > TOOL_LOAD_MEMBER_MAX) return false;
+    const t = id.toLowerCase();
+    return !TOOL_LOAD_BARRED.some((s) => t.includes(s));
+  });
+}
+
 function main() {
   let event = null;
+  let text = '';
+  let parsed = false;
   try {
-    event = JSON.parse(readFileSync(0, 'utf8'));
+    text = readFileSync(0, 'utf8');
+    event = JSON.parse(text);
+    parsed = true;
   } catch {
     event = null;
   }
-  if (event === null || (commandOf(event) === null && pathsOf(event).length === 0)) {
-    logUnread();
+  if (
+    event === null ||
+    (commandOf(event) === null && pathsOf(event).length === 0 && !isToolDescriptionLoad(event) && !isToolIdsLoad(event))
+  ) {
+    logUnread(parsed ? { event } : { text });
     process.stderr.write(`${HOOK_NAME}: the guard could not read the event\n`);
     process.exit(2);
   }
