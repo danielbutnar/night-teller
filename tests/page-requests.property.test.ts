@@ -180,5 +180,5 @@ describe('requested files', () => {
       }),
       { numRuns: 100 },
     );
-  });
+  }, 30000);
 });

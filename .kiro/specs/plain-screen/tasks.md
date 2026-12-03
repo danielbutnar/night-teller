@@ -277,14 +277,14 @@ Choices the design leaves open, made here:
     - _Requirements: 11.6, 11.7, 11.8, 12.4, 12.5, 14.8_
 
 - [ ] 15. Checkpoint - Ensure all tests pass
-  - [-] 15.1 Run `npm run check` and `npm test`
+  - [x] 15.1 Run `npm run check` and `npm test`
     - Claim a pass only after seeing both pass in this session. Report any failing test and its smallest counterexample; do not weaken, skip or edit a test to make it pass. Ask Daniel if a test fails.
     - _Requirements: 13.12, 14.5, 14.6_
-  - [~] 15.2 Check the untouched files with `git status`
+  - [ ] 15.2 Check the untouched files with `git status`
     - Run `git status` only (no `git diff`, `git log` or `git show`). Report whether anything under `src/accounts/`, `src/register/`, `src/offices/`, `src/gazetteer/`, `src/join/`, `src/distance/`, `src/answer/`, `src/accept/`, `tests/acceptance/`, `scripts/accept.mjs`, `data/accounts/`, `docs/research/` or `tsconfig.json` shows a change from this spec's work. Change nothing.
     - _Requirements: 13.7, 13.10_
 
-- [~] 16. Run `npm run accept`, record the result, and stop for the Walk and the Hand_Check
+- [ ] 16. Run `npm run accept`, record the result, and stop for the Walk and the Hand_Check
   - Run `npm run accept`. If it prints `keys file missing`, report that and change nothing. Do not create, copy or fake a keys file. Do not open it. If it runs, report only what it prints.
   - Give the one-line record for `docs/kiro/log.md`: what changed and which tests cover it. The agent does not write that file.
   - Then stop. The page is "not run" in every text. The agent does not start the Dev_Server and does not call the page working.
