@@ -237,6 +237,29 @@ export function isToolDescriptionLoad(event) {
   return !TOOL_LOAD_BARRED.some((s) => text.includes(s));
 }
 
+const TOOL_LOAD_MEMBER_MAX = 200;
+
+/**
+ * True for a call of the tool named exactly tool_load whose input is an object
+ * with the single key tool_ids: a non-empty array of strings of 1 to 200
+ * characters, none holding a barred text, in any letter case. Such a call
+ * loads tool descriptions and reads no file.
+ */
+export function isToolIdsLoad(event) {
+  if (event === null || typeof event !== 'object' || event.tool_name !== 'tool_load') return false;
+  const input = event.tool_input;
+  if (input === null || typeof input !== 'object' || Array.isArray(input)) return false;
+  const keys = Object.keys(input);
+  if (keys.length !== 1 || keys[0] !== 'tool_ids') return false;
+  const ids = input.tool_ids;
+  if (!Array.isArray(ids) || ids.length === 0) return false;
+  return ids.every((id) => {
+    if (typeof id !== 'string' || id.length < 1 || id.length > TOOL_LOAD_MEMBER_MAX) return false;
+    const t = id.toLowerCase();
+    return !TOOL_LOAD_BARRED.some((s) => t.includes(s));
+  });
+}
+
 function main() {
   let event = null;
   let text = '';
@@ -250,7 +273,7 @@ function main() {
   }
   if (
     event === null ||
-    (commandOf(event) === null && pathsOf(event).length === 0 && !isToolDescriptionLoad(event))
+    (commandOf(event) === null && pathsOf(event).length === 0 && !isToolDescriptionLoad(event) && !isToolIdsLoad(event))
   ) {
     logUnread(parsed ? { event } : { text });
     process.stderr.write(`${HOOK_NAME}: the guard could not read the event\n`);

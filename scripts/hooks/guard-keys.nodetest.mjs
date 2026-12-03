@@ -106,6 +106,54 @@ for (const [label, id] of [
 test('load_resource 6: a path to data/accounts/keys.csv is refused by the path check', () =>
   assertRefused(toolEvent('load_resource', { id: 'tool::playwright::browser_navigate', path: 'data/accounts/keys.csv' }), 'read'));
 
+// tool_load calls (tool descriptions). Made-up inputs only.
+test('tool_load 1: passes two tool:: ids', () =>
+  assertPassed(toolEvent('tool_load', { tool_ids: ['tool::playwright::browser_navigate', 'tool::playwright::browser_snapshot'] })));
+
+test('tool_load 2: passes mcp_playwright_browser_navigate', () =>
+  assertPassed(toolEvent('tool_load', { tool_ids: ['mcp_playwright_browser_navigate'] })));
+
+test('tool_load 3: KEYS.CSV in upper case is refused', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: ['tool::x::KEYS.CSV'] })));
+
+for (const [label, id] of [
+  ['data/accounts', 'tool::data/accounts'],
+  ['%6beys', 'tool::%6beys'],
+  ['a *', 'tool::x::*'],
+  ['a ?', 'tool::x::y?'],
+  ['a ..', 'tool::..'],
+]) {
+  test(`tool_load 4: a member with ${label} is refused`, () =>
+    assertRefusedUnread(toolEvent('tool_load', { tool_ids: [id] })));
+}
+
+test('tool_load 5: a member with file:: is refused', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: ['file::x'] })));
+
+test('tool_load 6: an empty list is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: [] })));
+
+test('tool_load 7a: a member that is a number is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: [5] })));
+
+test('tool_load 7b: a member that is an object is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: [{ a: 'b' }] })));
+
+test('tool_load 8: another key beside tool_ids is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: ['tool::x::y'], extra: 'x' })));
+
+test('tool_load 9: mcp_x_tool_load with the input of case 1 is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('mcp_x_tool_load', { tool_ids: ['tool::playwright::browser_navigate', 'tool::playwright::browser_snapshot'] })));
+
+test('tool_load 10a: a member of 201 characters is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: ['t'.repeat(201)] })));
+
+test('tool_load 10b: a member of 200 characters passes', () =>
+  assertPassed(toolEvent('tool_load', { tool_ids: ['t'.repeat(200)] })));
+
+test('tool_load 10c: an empty member is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('tool_load', { tool_ids: [''] })));
+
 test('7: an event with no tool name, no path and no command is refused as unreadable', () =>
   assertRefusedUnread(JSON.stringify({ hook_event_name: 'PreToolUse', tool_input: {} })));
 
