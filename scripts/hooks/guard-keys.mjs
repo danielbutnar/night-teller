@@ -172,6 +172,23 @@ function logUnread() {
   }
 }
 
+const TOOL_LOAD_BARRED = ['keys', 'accounts', '%', '*', '?', '..', 'file:'];
+
+/**
+ * True for a call of the tool named exactly load_resource that names no path,
+ * holds the text tool:: and none of the barred texts, in any letter case.
+ * Such a call loads a tool's description and reads no file.
+ */
+export function isToolDescriptionLoad(event) {
+  if (event === null || typeof event !== 'object' || event.tool_name !== 'load_resource') return false;
+  const input = event.tool_input;
+  if (input === null || typeof input !== 'object') return false;
+  if (pathsOf(input).length > 0 || commandOf(input) !== null) return false;
+  const text = JSON.stringify(input).toLowerCase();
+  if (!text.includes('tool::')) return false;
+  return !TOOL_LOAD_BARRED.some((s) => text.includes(s));
+}
+
 function main() {
   let event = null;
   try {
@@ -179,7 +196,10 @@ function main() {
   } catch {
     event = null;
   }
-  if (event === null || (commandOf(event) === null && pathsOf(event).length === 0)) {
+  if (
+    event === null ||
+    (commandOf(event) === null && pathsOf(event).length === 0 && !isToolDescriptionLoad(event))
+  ) {
     logUnread();
     process.stderr.write(`${HOOK_NAME}: the guard could not read the event\n`);
     process.exit(2);

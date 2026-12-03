@@ -77,6 +77,43 @@ test('refuses an event that cannot be read as JSON', () => assertRefusedUnread('
 test('refuses an event that holds neither a command nor a path', () =>
   assertRefusedUnread(JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'read', tool_input: {} })));
 
+// load_resource calls (tool descriptions). Made-up inputs only.
+const toolEvent = (tool_name, tool_input) =>
+  JSON.stringify({ hook_event_name: 'PreToolUse', tool_name, tool_input });
+
+test('load_resource 1: passes tool::playwright::browser_navigate', () =>
+  assertPassed(toolEvent('load_resource', { id: 'tool::playwright::browser_navigate' })));
+
+test('load_resource 2: steering::product.md, which names no tool, is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('load_resource', { id: 'steering::product.md' })));
+
+test('load_resource 3: KEYS.CSV in upper case is refused', () =>
+  assertRefusedUnread(toolEvent('load_resource', { id: 'tool::playwright::KEYS.CSV' })));
+
+test('load_resource 4: data/accounts is refused', () =>
+  assertRefusedUnread(toolEvent('load_resource', { id: 'tool::data/accounts' })));
+
+for (const [label, id] of [
+  ['%6beys', 'tool::%6beys'],
+  ['a *', 'tool::playwright::*'],
+  ['a ..', 'tool::..'],
+]) {
+  test(`load_resource 5: tool:: with ${label} is refused`, () =>
+    assertRefusedUnread(toolEvent('load_resource', { id })));
+}
+
+test('load_resource 6: a path to data/accounts/keys.csv is refused by the path check', () =>
+  assertRefused(toolEvent('load_resource', { id: 'tool::playwright::browser_navigate', path: 'data/accounts/keys.csv' }), 'read'));
+
+test('7: an event with no tool name, no path and no command is refused as unreadable', () =>
+  assertRefusedUnread(JSON.stringify({ hook_event_name: 'PreToolUse', tool_input: {} })));
+
+test('8: grep_search with no path is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('grep_search', { query: 'foo' })));
+
+test('9: mcp_x_load_resource with the input of case 1 is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('mcp_x_load_resource', { id: 'tool::playwright::browser_navigate' })));
+
 const outsideDir = join(tmpdir(), 'somewhere-else');
 
 const refusedReads = [
