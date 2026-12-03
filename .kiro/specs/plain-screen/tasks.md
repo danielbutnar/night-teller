@@ -281,8 +281,8 @@ Choices the design leaves open, made here:
     - Claim a pass only after seeing both pass in this session. Report any failing test and its smallest counterexample; do not weaken, skip or edit a test to make it pass. Ask Daniel if a test fails.
     - _Requirements: 13.12, 14.5, 14.6_
   - [x] 15.2 Check the untouched files with `git status`
-    - Run `git status` only (no `git diff`, `git log` or `git show`). Report whether anything under `src/accounts/`, `src/register/`, `src/offices/`, `src/gazetteer/`, `src/join/`, `src/distance/`, `src/answer/`, `src/accept/`, `tests/acceptance/`, `scripts/accept.mjs`, `data/accounts/`, `docs/research/` or `tsconfig.json` shows a change from this spec's work. Change nothing.
-    - _Requirements: 13.7, 13.10_
+    - Run `git status` only (no `git diff`, `git log` or `git show`). Report whether anything under `src/accounts/`, `src/register/`, `src/offices/`, `src/gazetteer/`, `src/join/`, `src/distance/`, `src/answer/`, `src/accept/`, `tests/acceptance/`, `scripts/accept.mjs`, `data/accounts/`, `docs/research/` or `tsconfig.json` shows a change from this spec's work. Change nothing. `git status` shows only what is not committed; criterion 10 is checked outside the tasks by the list that the build log records (criterion 19).
+    - _Requirements: 13.7, 13.10, 13.19_
 
 - [x] 16. Run `npm run accept`, record the result, and stop for the Walk and the Hand_Check
   - Run `npm run accept`. If it prints `keys file missing`, report that and change nothing. Do not create, copy or fake a keys file. Do not open it. If it runs, report only what it prints.

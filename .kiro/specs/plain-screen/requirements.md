@@ -257,7 +257,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 
 **User Story:** As Daniel, I want the page built by the compiler already in the project and served by Node's own module, so that no new package enters the project.
 
-**Source:** decided in this spec's chat. `.kiro/steering/tech.md`, "Stack and versions" (no new dependency without asking) and "Commands" (`npm run build`, `npm run dev`). `.kiro/steering/structure.md` (the structure file lists every folder and script).
+**Source:** decided in this spec's chat. `.kiro/steering/tech.md`, "Stack and versions" (no new dependency without asking) and "Commands" (`npm run build`, `npm run dev`). `.kiro/steering/structure.md` (the structure file lists every folder and script). Criterion 19: decided in this spec's chat, after the review at the close of the spec; a test holding the hashes of those files would fail each time a later spec changes them with Daniel's leave, and this project's hooks let no task run git log, so criterion 10 is checked by the recorded list.
 
 #### Acceptance Criteria
 
@@ -280,6 +280,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 17. THE requirement of criterion 16 SHALL be only that the test suite contains and performs the described check; whether no address begins with a slash or names a scheme or a host is governed by criteria 14 and 15, and not by criterion 16.
 
 18. THE test suite SHALL test, on the Dev_Server of criterion 12 with a made-up root folder that holds a made-up `low-cost-rule.txt` and a made-up `keys.csv`, that the Dev_Server serves the made-up `low-cost-rule.txt` and still answers that the made-up `keys.csv` is not found, and SHALL NOT read the real Rule_File or the real Keys_File.
+19. THE check of criterion 10 SHALL be made outside the tasks, by a list, by name only, of the files of src/accounts, src/register, src/offices, src/gazetteer, src/join, src/distance, src/answer and src/accept that this spec's branch changed since the commit it began from, and the list SHALL be recorded in the build log.
 
 ### Requirement 14: Say "not run" until the page has been checked in a browser on real data
 
