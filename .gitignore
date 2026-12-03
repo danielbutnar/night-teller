@@ -3,3 +3,4 @@ data/derived/
 node_modules/
 accept-result.json
 dist/
+.playwright-mcp/
