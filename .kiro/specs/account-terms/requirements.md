@@ -6,7 +6,7 @@ This spec adds one cell to the plain page and holds the page to its own voice. T
 
 The accounts are the rows of the Accounts_Table. The certified accounts list is not used. The dated notes at the top of `docs/research/acceptance.md` and `docs/research/tech.md` govern. Their requirement sentences 4 and 5 are read here for the rows of the table: sentence 4 (what an account's certification guarantees, in the certifier's own words, never "free") is read as Requirements 1, 2 and 5 of this spec; sentence 5 (a page that could not be read: say its terms were not read) is read as Requirement 3.
 
-**What this spec changes in `plain-screen`.** `plain-screen` Requirement 3.10 keeps `page_says_meets_standards` off the page "until this spec", and its test of 3.12 looks for that cell and must not find it. Both change. The cell `legal_name_on_page` stays off the page. Requirement 9 of this spec lists the exact new wording of every `plain-screen` criterion that must change. The change goes first, then the tests, then the code. This spec does not edit `.kiro/specs/plain-screen/requirements.md`; Daniel applies the changes there ("Sync Files").
+**What this spec changes in `plain-screen`.** `plain-screen` Requirement 3.10 keeps `page_says_meets_standards` off the page "until this spec", and its test of 3.12 looks for that cell and must not find it. Both change. The cell `legal_name_on_page` stays off the page. Requirement 9 of this spec lists the exact new wording of every `plain-screen` criterion that must change. The change goes first, then the tests, then the code. The first task of this spec applies these changes to plain-screen's files; the tests and the code come after it.
 
 **What this spec extends and does not repeat.** Where `plain-screen` already holds a rule and a test (Requirement 3.7 and 3.8 on cells as the bank's words, Requirement 4 on empty cells, Requirement 5 on who may open, Requirement 6 on links, Requirement 11 on the Banned_Words and the naming rule), this spec extends that rule and its test to the new cell and the new text. It writes no second list of banned words and no second naming rule.
 
@@ -14,7 +14,7 @@ The accounts are the rows of the Accounts_Table. The certified accounts list is 
 
 **Status: not run.** The new cell and the new text have not been seen in a browser. Every text that this spec causes the System to write about them, outside the tests, says "not run" until the Walk and the Hand_Check of Requirement 10 are both recorded in `docs/kiro/log.md`.
 
-**Test set, measure and pass line.** The test set is made-up files (a made-up Accounts_Table, Register, Offices_Copy, Gazetteer_Copy, Trade_Names_Table and Rule_File, held in memory or written under a temporary path, never under `data/`), a made-up document, and the Page's modules and the Build's output in a temporary folder, run by Vitest. The measure is the result of the named tests, one or more for each acceptance criterion that a test can check. The pass line is that `npm test` passes with every one of those tests. The Walk and the Hand_Check are reported and are not a gate of `npm test`. No test runs a browser (`plain-screen` Requirement 14.5 stands).
+**Test set, measure and pass line.** The test set is made-up files (a made-up Accounts_Table, Register, Offices_Copy, Gazetteer_Copy, Trade_Names_Table and Rule_File, held in memory or written under a temporary path, never under `data/`), a made-up document, and the Page's modules and the Build's output in the temporary folder of the build test of `plain-screen` (Requirement 13.13), run by Vitest. The measure is the result of the named tests, one or more for each acceptance criterion that a test can check. The pass line is that `npm test` passes with every one of those tests. The Walk and the Hand_Check are reported and are not a gate of `npm test`. No test runs a browser (`plain-screen` Requirement 14.5 stands).
 
 **Decided in this spec's chat.** The Standards_Heading words; the reading of an empty cell and of "no"; the Terms_Not_Read rule and its words; the exemption of the cells and the Rule_Text from the word test; the one exception to the naming rule; the static check of the built page; the Walk and the Hand_Check.
 
@@ -29,7 +29,7 @@ The accounts are the rows of the Accounts_Table. The certified accounts list is 
 - **Terms_Cells**: the Shown_Cells `monthly_fee`, `fee_waived_how`, `opening_deposit`, `overdraft_rule`, `who_may_open_on_page` and the Standards_Cell.
 - **Unread_Row**: a row of the Accounts_Table of a Listed_Account whose cell `page_address` or whose cell `date_read` is an Empty_Cell.
 - **System_Text**: every sentence, label and heading that the System itself writes into the Page, that is, all text of the Page other than the Shown_Cells and the Rule_Text.
-- **Built_Page**: `index.html` and the compiled modules that the Build writes into a temporary folder that the test passes in, with the output of those modules for a made-up document.
+- **Built_Page**: `index.html` and the compiled modules that the Build writes into the temporary folder of the build test of `plain-screen` (Requirement 13.13), with the output of those modules for a made-up document.
 
 ## Requirements
 
@@ -87,7 +87,7 @@ The accounts are the rows of the Accounts_Table. The certified accounts list is 
 
 #### Acceptance Criteria
 
-1. THE Page SHALL show each Shown_Cell and the Standards_Cell under its own heading, as the Accounts_Table holds it, even when the cell holds a word of the Banned_Words, a web address, markup, or a sentence that says or suggests that a bank will accept a person.
+1. THE Page SHALL show each Shown_Cell and the Standards_Cell under its own heading, as the Accounts_Table holds it, except the Terms_Cells of an Unread_Row, which Requirement 3 replaces with the Terms_Not_Read_Text, even when the cell holds a word of the Banned_Words, a web address, markup, or a sentence that says or suggests that a bank will accept a person.
 2. THE Page SHALL NOT change, filter, refuse or flag a cell because of what it says.
 3. THE Page SHALL insert the Standards_Cell into the Page as text and never as markup, so that a cell that holds an angle bracket or an ampersand appears as the characters it holds.
 4. THE test suite SHALL test criteria 1 to 3 with a made-up Accounts_Table in which a cell of each Terms_Cell, in turn, holds each of: "free", "no fee", "no minimum", "certified", a made-up web address, a text with angle brackets and an ampersand, and the made-up sentence "you will be accepted", and SHALL find each unchanged in the output under its heading.
@@ -118,7 +118,7 @@ The accounts are the rows of the Accounts_Table. The certified accounts list is 
 
 1. THE System SHALL NOT write any System_Text that says or suggests that a bank will accept the person who asks, that the person is eligible, that the person qualifies, or that the person should open a particular account.
 2. THE Standards_Heading and the Terms_Not_Read_Text SHALL NOT say or suggest that the account is safe, approved, recommended or guaranteed.
-3. THE test suite SHALL test criteria 1 and 2 on every System_Text for every kind of Answer and for every message, including the Standards_Heading and the Terms_Not_Read_Text, with one check apart from the System's own words: a made-up list of phrases of acceptance, eligibility and advice ("will be accepted", "you qualify", "you are eligible", "we recommend", "open this", "approved", "safe", "guaranteed"), each of which the test must fail on when placed in a made-up System_Text, and none of which the real System_Text may hold.
+3. THE test suite SHALL test criteria 1 and 2 on every System_Text for every kind of Answer and for every message, including the Standards_Heading and the Terms_Not_Read_Text, with the two lists of `plain-screen` and with no list of its own: FORBIDDEN_CLAIMS in `tests/page-view-model-banned.property.test.ts` (line 16) and the list `claims` in `tests/page-view-model.test.ts` (line 285); THE test suite SHALL add to FORBIDDEN_CLAIMS only the one word that criterion 2 names and neither list holds, "safe" ("guaranteed" is a Banned_Word already), and SHALL show that the check fails on a made-up System_Text that holds "safe".
 
 ### Requirement 7: Show no bank logo and no link that leads to a bank's site
 
@@ -143,7 +143,7 @@ The accounts are the rows of the Accounts_Table. The certified accounts list is 
 
 #### Acceptance Criteria
 
-1. THE test suite SHALL run the Build into a temporary folder that the test passes in, SHALL read `index.html` and the compiled modules of that folder as text, and SHALL render the Page with a made-up document, and SHALL NOT write to the Build_Folder of the repository.
+1. THE test suite SHALL extend the build test of `plain-screen` (Requirement 13.13), which runs the Build into a temporary folder that the test passes in, so that the test reads `index.html` and the compiled modules of that folder as text and renders the Page with a made-up document, and SHALL run no second Build and SHALL NOT write to the Build_Folder of the repository.
 2. THE test suite SHALL check on that Built_Page that the Standards_Heading and the Terms_Not_Read_Text are present in the output for a made-up Answer that lists a normal row and an Unread_Row, and that the checks of Requirements 5, 6 and 7 hold on it.
 3. THE test suite SHALL run no browser and no headless browser, SHALL add no package, and SHALL make no network call.
 4. THE name of each test of this spec SHALL carry the number of the Requirement and of the criterion that the test checks (`plain-screen` Requirement 14.8).
@@ -153,7 +153,7 @@ The accounts are the rows of the Accounts_Table. The certified accounts list is 
 
 **User Story:** As Daniel, I want the changes to `plain-screen` listed in one place and made before the tests and the code, so that no code runs against a spec that still says the opposite.
 
-**Source:** decided in this spec's chat. `.kiro/steering/spec-conventions.md`, "When the plan changes" (change the requirement first, then the design and tasks, then the code). This spec does not edit `plain-screen`'s requirements; Daniel applies the changes below ("Sync Files"), and the tasks of this spec begin after he has.
+**Source:** decided in this spec's chat. `.kiro/steering/spec-conventions.md`, "When the plan changes" (change the requirement first, then the design and tasks, then the code). The first task of this spec applies these changes to plain-screen's files; the tests and the code come after it.
 
 #### Acceptance Criteria
 
@@ -165,16 +165,17 @@ The accounts are the rows of the Accounts_Table. The certified accounts list is 
 6. THE change to `plain-screen` Requirement 3.12 SHALL be: "THE test suite SHALL test criteria 1 to 11 on a made-up Accounts_Table in which every Shown_Cell holds a distinct made-up text, and in which the cell `legal_name_on_page` holds a made-up text that the test then looks for in the Page's output and must not find."
 7. THE change to `plain-screen` Requirement 4.1 SHALL read: "IF a Shown_Cell of a Listed_Account is an Empty_Cell, THEN THE Page SHALL show the Empty_Cell_Text in the place of that cell, under the label of that cell, except for a row to which Requirement 3 of `account-terms` applies."
 8. THE change to `plain-screen` Requirement 4.5 SHALL be: "THE test suite SHALL test criteria 1 to 3 with a made-up Accounts_Table in which each Shown_Cell in turn, including `page_says_meets_standards`, is empty and in which one is whitespace only, and in which one cell holds a text that contains the Empty_Cell_Text as part of a longer text."
-9. THE change to `plain-screen` Requirement 5.1 SHALL be unchanged in wording, and `plain-screen` Requirement 5.5 SHALL read: "... and SHALL test criterion 3 on the sentences that the System itself writes for every kind of Answer, including the Standards_Heading and the Terms_Not_Read_Text of `account-terms`."
+9. THE change to `plain-screen` Requirement 5.5 SHALL read: "... and SHALL test criterion 3 on the sentences that the System itself writes for every kind of Answer, including the Standards_Heading and the Terms_Not_Read_Text of `account-terms`."
 10. THE change to `plain-screen` Requirement 6.7 SHALL add the Shown_Cell `page_says_meets_standards` to the cells that hold a web address, angle brackets with an ampersand, and a text that looks like a script element.
 11. THE change to `plain-screen` Requirement 11.1 SHALL read: "THE Page SHALL NOT use any of the Banned_Words in any sentence, label or heading that the System itself writes, including the Standards_Heading and the Terms_Not_Read_Text of `account-terms`."
 12. THE change to `plain-screen` Requirement 11.9 SHALL read, after its existing text: "... and SHALL include the Standards_Heading and the Terms_Not_Read_Text in the sentences, labels and headings that it checks, and SHALL test criterion 2 with a made-up Standards_Cell that holds words of the Banned_Words."
 13. THE change to `plain-screen` Requirement 11.11 SHALL add, after its first sentence: "The one exception is the Standards_Phrase `national account standards` of the Standards_Heading, which names a standard and not the accounts that the Page lists."
 14. THE change to `plain-screen` Requirement 11.12 SHALL add: "THE test SHALL show that the Standards_Heading passes, and that a System_Text that holds the Standards_Phrase and, elsewhere in the same text, the word 'account' with no 'low-cost' before it still fails."
 15. THE change to the Introduction of `plain-screen` SHALL replace the sentence that leaves the column `page_says_meets_standards` to "the account-terms spec" with the statement that `account-terms` has added it, and SHALL leave its other out-of-scope items unchanged.
-16. THE changes of `plain-screen` Requirements 3.1 to 3.3, 3.6, 3.7, 3.9, 3.11, 3.13 to 3.15 and the Requirements 1, 2, 7, 8, 9, 10, 12, 13, 14 and 15 SHALL NOT be made, and the tests that already check them SHALL stay unchanged except where criteria 6 and 8 name a test.
-17. THE tests of `plain-screen` that look for the cell `page_says_meets_standards` and must not find it SHALL be changed, in the same change as the code, to look for it and find it, and no test of `plain-screen` SHALL be weakened, skipped or deleted to pass (`.kiro/steering/working-agreement.md`, "Tests").
-18. THE order of work SHALL be: the requirements of `plain-screen` as criteria 1 to 15 state, then the tests of this spec and the changed tests of `plain-screen`, then the code.
+16. THE change to the design of `plain-screen` (`.kiro/specs/plain-screen/design.md`) SHALL be made in the same first task, as a dated note in each of three lines (date: 3 December 2026), in the way that the design of `postcode-answer` notes the change of its none-nearby statement, in the line itself, with the date and the name of the spec that changed it: line 148 (the comment on the view's type, which says the view never carries `page_says_meets_standards`) SHALL say that the view carries it since `account-terms` and never carries `legal_name_on_page`; line 420 (Property 3) SHALL no longer name the `pageSaysMeetsStandards` cell among the values that the view model must not hold, and line 544 (the test of Property 3) SHALL no longer generate a marker for that cell as a value to look for and not find.
+17. Every criterion of `plain-screen` that criteria 1 to 15 do not name stays as it is, and so do its tests, except the tests that criteria 6, 8 and 18 name.
+18. THE tests of `plain-screen` that look for the cell `page_says_meets_standards` and must not find it SHALL be changed before the code, to look for it and find it, and SHALL fail until the code shows it; no test of `plain-screen` SHALL be weakened, skipped or deleted to pass (`.kiro/steering/working-agreement.md`, "Tests").
+19. THE order of work SHALL be: first, the first task applies the changes of criteria 1 to 16 to the requirements and the design of `plain-screen`, with the agent's file tool; then the tests of this spec and the changed tests of criteria 6, 8 and 18; then the code.
 
 ### Requirement 10: Say "not run" until the Walk and the Hand_Check are recorded
 
@@ -186,8 +187,8 @@ The accounts are the rows of the Accounts_Table. The certified accounts list is 
 
 1. THE System SHALL describe the Standards_Cell, the Standards_Heading and the Terms_Not_Read_Text of the Page, in every text it writes outside the tests, as "not run" until the Walk and the Hand_Check of this spec are both recorded.
 2. THE Walk SHALL be made first, in a real browser through the playwright MCP server, on the Page that the Dev_Server serves, for the Postcode 89169 with the Reach 10, and SHALL save its report and a screenshot under `docs/kiro/evidence/`.
-3. THE Hand_Check SHALL be made after the Walk, by Daniel in a browser outside Kiro, on the real saved files through the Dev_Server, for the Postcode 89169 with the Reach 10.
-4. THE Walk and THE Hand_Check SHALL each record in `docs/kiro/log.md` what the Page showed: the Standards_Heading under each Listed_Account, the Standards_Cell as shown, the address of the account's page and the date read beside it, the absence of any link to a bank, and the absence of any bank logo.
+3. THE Hand_Check SHALL be made after the Walk, in a browser, outside Kiro and its tests, on the real saved files through the Dev_Server, for the Postcode 89169 with the Reach 10.
+4. THE Walk and THE Hand_Check SHALL each be recorded in `docs/kiro/log.md` (the build log), because the Walk writes its report under `docs/kiro/evidence/` and changes no other file; the record SHALL name no bank, SHALL give how many Listed_Accounts show each value of the Standards_Cell, and SHALL state what the Page showed: the Standards_Heading under each Listed_Account, the Standards_Cell as shown, the address of the account's page and the date read beside it, the absence of any link to a bank, and the absence of any bank logo.
 5. THE Walk and THE Hand_Check SHALL name the step of `.kiro/steering/demo-path.md` that they cover: part of step 6.
 6. THE Walk and THE Hand_Check SHALL NOT be a gate of `npm test`, and the test suite SHALL run no browser.
 7. THE last task of this spec SHALL run `npm run accept`, record the result, and stop for the Walk and the Hand_Check; IF `npm run accept` says `keys file missing`, THEN THE System SHALL report it and change nothing.
