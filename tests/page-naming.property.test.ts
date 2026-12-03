@@ -11,7 +11,7 @@ import { FILE_ORDER, firstFailure } from '../src/page/loading.js';
 import { RULE_HEADING } from '../src/page/rule.js';
 import { buildViewModel, DISCLAIMER, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, WHO_HEADING } from '../src/page/view-model.js';
 import type { ShownCell } from '../src/page/view-model.js';
-import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb } from './page-generators.js';
+import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeListed, makeListedAnswer, makeRow, normalTerms } from './page-generators.js';
 
 // Every "account" or "accounts" word must have "low-cost " right before it.
 function bare(s: string): string[] {
@@ -31,10 +31,15 @@ function withoutPaths(s: string): string {
   return t;
 }
 
+// Collects the label of every cell on the account and inside its `terms` (an Unread_Row has no cell there).
 function labels(a: object): string[] {
-  return Object.values(a as Record<string, unknown>)
-    .filter((v): v is ShownCell => typeof v === 'object' && v !== null && 'label' in v)
-    .map((c) => c.label);
+  const out: string[] = [];
+  for (const v of Object.values(a as Record<string, unknown>)) {
+    if (typeof v !== 'object' || v === null) continue;
+    if ('label' in v) out.push((v as ShownCell).label);
+    else if ('unread' in v) out.push(...labels(v));
+  }
+  return out;
 }
 
 function buttonLabel(): string {
@@ -67,6 +72,23 @@ describe('Property 17: "account" is always preceded by "low-cost "', () => {
       }),
       { numRuns: 100 },
     );
+  });
+
+  it('Req 9.17: the label walk reaches all nine labels of a normal row, so none is skipped without a failure', () => {
+    const row = makeRow(1);
+    const vm = buildViewModel(makeListedAnswer([makeListed(row, 1)]), [row], 'rule', 'p', 'r');
+    expect(vm.kind).toBe('listed');
+    if (vm.kind !== 'listed') return;
+    const a = vm.accounts[0];
+    const t = normalTerms(a);
+    expect(t, 'a normal row has its terms cells').toBeDefined();
+    const expected = [
+      a.bankName, a.accountName, t!.monthlyFee, t!.feeWaivedHow, t!.openingDeposit,
+      t!.overdraftRule, t!.whoMayOpen, a.pageAddress, a.dateRead,
+    ].map((c) => c.label);
+    expect(new Set(expected).size).toBe(9);
+    const walked = labels(a);
+    for (const l of expected) expect(walked, l).toContain(l);
   });
 
   it('Req 11.12: the two postcode-answer statements, as computeAnswer gives them, hold no bare "account"', () => {

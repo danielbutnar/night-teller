@@ -6,6 +6,9 @@ import { RULE_HEADING } from './rule.js';
 export const EMPTY_CELL_TEXT = "not stated on the bank's page";
 export const DISCLAIMER = 'This app is not endorsed by, sponsored by or affiliated with any bank it names.';
 export const WHO_HEADING = "Who may open it, as the bank's page says";
+// The Standards_Cell heading, exactly as the Glossary gives it. Status: not run (not seen in a browser).
+export const STANDARDS_HEADING =
+  "Does the bank's page say this low-cost account meets the national account standards?";
 export const DISTANCE_SENTENCE =
   'Each distance is a straight line from the centre of the postcode in the Census gazetteer to the branch.';
 
@@ -19,11 +22,16 @@ export interface ListedAccountView {
   accountName: ShownCell;
   branchAddress: { street: string; city: string; zip: string };
   bankDistanceKm: string;
-  monthlyFee: ShownCell;
-  feeWaivedHow: ShownCell;
-  openingDeposit: ShownCell;
-  overdraftRule: ShownCell;
-  whoMayOpen: ShownCell;
+  // Not run: the terms and the Standards_Cell sit under `terms`. Only the unread: false branch exists so far.
+  terms: {
+    unread: false;
+    monthlyFee: ShownCell;
+    feeWaivedHow: ShownCell;
+    openingDeposit: ShownCell;
+    overdraftRule: ShownCell;
+    whoMayOpen: ShownCell;
+    standards: ShownCell;
+  };
   pageAddress: ShownCell;
   dateRead: ShownCell;
 }
@@ -83,11 +91,16 @@ export function buildViewModel(
       accountName: shownCell("the low-cost account's name", r.accountName),
       branchAddress: { street: la.nearestOffice.address, city: la.nearestOffice.city, zip: la.nearestOffice.zip },
       bankDistanceKm: la.bankDistanceKm.toFixed(1),
-      monthlyFee: shownCell("monthly fee, as the bank's own website says", r.monthlyFee),
-      feeWaivedHow: shownCell("how the fee is waived, as the bank's own website says", r.feeWaivedHow),
-      openingDeposit: shownCell("opening deposit, as the bank's own website says", r.openingDeposit),
-      overdraftRule: shownCell("overdraft rule, as the bank's own website says", r.overdraftRule),
-      whoMayOpen: shownCell(WHO_HEADING, r.whoMayOpenOnPage),
+      // Not run: the standards cell is copied unchanged, or becomes EMPTY_CELL_TEXT when empty.
+      terms: {
+        unread: false,
+        monthlyFee: shownCell("monthly fee, as the bank's own website says", r.monthlyFee),
+        feeWaivedHow: shownCell("how the fee is waived, as the bank's own website says", r.feeWaivedHow),
+        openingDeposit: shownCell("opening deposit, as the bank's own website says", r.openingDeposit),
+        overdraftRule: shownCell("overdraft rule, as the bank's own website says", r.overdraftRule),
+        whoMayOpen: shownCell(WHO_HEADING, r.whoMayOpenOnPage),
+        standards: shownCell(STANDARDS_HEADING, r.pageSaysMeetsStandards),
+      },
       pageAddress: shownCell("the address of the low-cost account's page", r.pageAddress),
       dateRead: shownCell('the date that page was read', r.dateRead),
     };

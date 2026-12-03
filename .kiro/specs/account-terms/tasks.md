@@ -56,20 +56,20 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Make-up data only: no bank name, no real figure. Do not edit `tests/answer-generators.ts`.
     - _Requirements: 1.6, 2.5, 3.6, 9.17_
 
-- [ ] 3. Show the Standards_Cell on a normal row (`view-model.ts`, `dom.ts`)
-  - [ ] 3.1 Change the `plain-screen` tests of the view model that name the cell
+- [x] 3. Show the Standards_Cell on a normal row (`view-model.ts`, `dom.ts`)
+  - [x] 3.1 Change the `plain-screen` tests of the view model that name the cell
     - `tests/page-view-model.test.ts`: change the test "Req 3.10, 3.11, 3.12" so it finds each row's `pageSaysMeetsStandards` text and does not find `legalNameOnPage` (criterion 6); the key list becomes `accountName`, `bankDistanceKm`, `bankName`, `branchAddress`, `dateRead`, `pageAddress`, `terms`. Change the other tests of the file only by their access path (`terms.monthlyFee` etc., through `normalTerms`) and let `CELLS` hold the standards pair.
     - `tests/page-view-model-cells.property.test.ts`: add `['standards', 'pageSaysMeetsStandards']` to `SOURCE`; reach the terms cells through `normalTerms` and compare only normal rows (Unread_Rows come in task 4.1).
     - `tests/page-view-model-excluded.property.test.ts`: Property 3 now finds the `meets` markers of the listed rows and does not find the `legal` markers, the extra rows' markers or the left-out counts (criterion 18). The last line (`XQZ-EXCL-` found nowhere) stops holding for the `meets` markers: narrow it to the markers that must not appear.
     - Run them and see them fail on the present code. Report the failing output. Do not weaken, skip or rewrite a test to make it pass.
     - _Requirements: 1.1, 1.3, 1.5, 9.6, 9.17, 9.18, 9.19_
-  - [ ] 3.2 Change the access path in the three other `plain-screen` tests
+  - [x] 3.2 Change the access path in the three other `plain-screen` tests
     - `tests/page-view-model-banned.property.test.ts`: `cellLabels` and the test "Req 11.2, 11.10" read the terms cells through `normalTerms`.
     - `tests/page-view-model-distance.property.test.ts`: the label list of the second test does the same.
     - `tests/page-naming.property.test.ts`: `labels()` also collects the labels inside `terms`, so no terms label is skipped. Add a check that its label walk reaches all nine labels of a normal row, so that a later change cannot make it skip them without a failure (Requirement 9.17).
     - What the tests assert does not change. Run them and see them fail on the present code.
     - _Requirements: 9.17, 9.19_
-  - [ ] 3.3 Write `tests/account-terms-standards.test.ts`
+  - [x] 3.3 Write `tests/account-terms-standards.test.ts`
     - Made-up tables only; expected entries are derived from the inputs by a separate calculation (Requirement 1.7).
     - Test "account-terms Req 1.1, 1.2: the Standards_Heading stands exactly once under each normal account, with the page address and the date read, and is exactly `Does the bank's page say this low-cost account meets the national account standards?`": 1.1, 1.2.
     - Test "account-terms Req 1.3, 1.6: a Standards_Cell of yes, no, end spaces, doubled spaces and mixed case is shown character for character": 1.3, 1.6.
@@ -79,35 +79,35 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Test "account-terms Req 2.3, 2.4, 2.5: a cell of no is shown as no and no System sentence says the account does or does not meet the standards": 2.3, 2.4, 2.5.
     - Run it and see it fail on the present code.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 2.1, 2.2, 2.3, 2.4, 2.5_
-  - [ ] 3.4 Write `tests/account-terms-render.test.ts`
+  - [x] 3.4 Write `tests/account-terms-render.test.ts`
     - Uses `tests/page-fake-dom.ts`. Made-up data only.
     - Test "account-terms Req 4.1, 4.2, 4.4: each terms cell in turn holding free, no fee, no minimum, certified, a made-up web address, angle brackets with an ampersand, or the sentence you will be accepted appears unchanged under its own label, with no flag": 4.1, 4.2, 4.4.
     - Test "account-terms Req 4.3, 7.3: the Standards_Cell holding a web address, angle brackets, an ampersand or a script-shaped text is plain text, in no link, and `innerHTML` is never set": 4.3, 7.3.
     - Test "account-terms Req 1.1: the Standards_Heading and its cell render in the same entry as the page address and the date read": 1.1.
     - Run it and see it fail on the present code.
     - _Requirements: 1.1, 4.1, 4.2, 4.3, 4.4, 7.3_
-  - [ ] 3.5 Change `tests/page-render-markup.property.test.ts`
+  - [x] 3.5 Change `tests/page-render-markup.property.test.ts`
     - Criterion 10: `rowWith` also plants a hostile text in `pageSaysMeetsStandards` (a tenth cell, `p[9]`), the generator arrays grow to ten, and the text check covers it. Keep `normalRowArb`-like rows by the non-blank `pageAddress` and `dateRead` that `hostileArb` already gives.
     - Run it and see it fail on the present code. Do not loosen the property.
     - _Requirements: 4.3, 7.3, 9.10, 9.17, 9.19_
-  - [ ] 3.6 Implement the Standards_Cell in `src/page/view-model.ts` and `src/page/dom.ts`
+  - [x] 3.6 Implement the Standards_Cell in `src/page/view-model.ts` and `src/page/dom.ts`
     - `view-model.ts`: export `STANDARDS_HEADING` (exactly as the Glossary gives it). Change `ListedAccountView`: the five terms cells and `whoMayOpen` move under `terms: { unread: false; monthlyFee; feeWaivedHow; openingDeposit; overdraftRule; whoMayOpen; standards }`, with `standards` from `shownCell(STANDARDS_HEADING, r.pageSaysMeetsStandards)`. Only the `unread: false` branch exists in this task; task 4.3 adds the other. `legalNameOnPage` stays unread by `src/page/`.
     - `dom.ts`: `accountItem` reads the terms through `a.terms` and writes the standards line with the existing `cellLine`, before the page address and the date read. `textContent` and text nodes only.
     - Comments on the new code say "not run" (Requirement 10.1). Edit no other file of `src/`.
     - Run the tests of 3.1 to 3.5 and see them pass. Then run `npm test`.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 4.1, 4.2, 4.3, 7.3, 10.1_
-  - [ ] 3.7 Write `tests/account-terms-standards.property.test.ts`
+  - [x] 3.7 Write `tests/account-terms-standards.property.test.ts`
     - **Property 18: The Standards_Cell is copied character for character, or replaced exactly when empty, for any non-Unread row.** At least 1,000 cases. Rows from `normalRowArb`; expected text from the raw cell alone. Validates 1.3, 2.1, 2.2, 2.3.
     - Property 20 is `plain-screen`'s Property 3 as task 3.1 changes it, and its extra case (the markers of rows not listed are looked for and not found) is already in it. This task holds Property 18 only.
     - _Requirements: 1.3, 2.1, 2.2, 2.3_
 
 - [ ] 4. Show an Unread_Row as "terms not read" (`view-model.ts`, `dom.ts`)
-  - [ ] 4.1 Change the `plain-screen` tests that meet an Unread_Row
+  - [~] 4.1 Change the `plain-screen` tests that meet an Unread_Row
     - `tests/page-view-model.test.ts`: the test "Req 4.1, 4.2, 4.3, 4.5, 4.6" (criterion 8): where the target cell is `pageAddress` or `dateRead` the row is an Unread_Row, so the other cells keep their assertions and the terms cells are not asserted; for every other target the assertions stay. Include `pageSaysMeetsStandards` as a target. Add the whitespace-only case and the longer-text case.
     - `tests/page-view-model-cells.property.test.ts`: for each generated row, a normal row has `terms.unread === false` and the old assertions; an Unread_Row is skipped here and covered by Property 19.
     - Run them and see them fail on the code of task 3.6. Report the failing output.
     - _Requirements: 2.1, 3.2, 9.7, 9.8, 9.17, 9.19_
-  - [ ] 4.2 Write `tests/account-terms-unread.test.ts`
+  - [~] 4.2 Write `tests/account-terms-unread.test.ts`
     - Made-up rows, each unread row beside a normal row, with distinct made-up texts in the terms cells that the test looks for in the output.
     - Test "account-terms Req 3.1, 3.6: a row with an empty `page_address` shows the Terms_Not_Read_Text once, and none of its terms cells, Who_Heading or Standards_Heading; the normal row beside it shows all": 3.1, 3.6.
     - The same test body, in one test each, for an empty `date_read`, for both empty, and for a cell of whitespace only: 3.1, 3.6.
@@ -117,42 +117,42 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Test "account-terms Req 3.7: no test of this file reads a file under `data/accounts/`": 3.7.
     - Render checks use `tests/page-fake-dom.ts`. Run it and see it fail on the code of task 3.6.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
-  - [ ] 4.3 Implement the Unread_Row in `src/page/view-model.ts` and `src/page/dom.ts`
+  - [~] 4.3 Implement the Unread_Row in `src/page/view-model.ts` and `src/page/dom.ts`
     - `view-model.ts`: export `TERMS_NOT_READ_TEXT` (exactly as the Glossary gives it). Widen `terms` to the union of the design (`unread: false` with the six cells, or `unread: true` with `termsNotReadText`). Add `isUnreadRow(row)` (not exported): true when `pageAddress` or `dateRead` is empty or whitespace only. `pageAddress` and `dateRead` still go through `shownCell`.
     - `dom.ts`: `accountItem` switches once on `a.terms.unread`: the fixed text in an element of its own, or the six cells.
     - Comments say "not run". Run the tests of 3.1 to 4.2 and see them pass. Then run `npm test`.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 10.1_
-  - [ ] 4.4 Write `tests/account-terms-unread.property.test.ts`
+  - [~] 4.4 Write `tests/account-terms-unread.property.test.ts`
     - **Property 19: An Unread_Row shows the Terms_Not_Read_Text once, in place of all six terms cells and their headings; every other row shows its six; no row is dropped, reordered or shown both ways.** At least 1,000 cases. Rows from `unreadRowArb` and `normalRowArb`, any subset, any order; other fields of the view are unaffected by the row being Unread. Validates 3.1, 3.2, 3.3, 3.5.
     - _Requirements: 3.1, 3.2, 3.3, 3.5_
-  - [ ] 4.5 Add Property 22 to `tests/account-terms-unread.property.test.ts`
+  - [~] 4.5 Add Property 22 to `tests/account-terms-unread.property.test.ts`
     - **Property 22: The Disclaimer appears exactly once with a list and not otherwise, for tables that mix Unread_Rows and normal rows.** At least 100 cases. Add it to the file of task 4.4, with the same shared generators and the fake document of `tests/page-fake-dom.ts`. Do not touch `tests/page-render-disclaimer.property.test.ts`: its tests stay as they are (Requirement 9.17). Validates 7.4.
     - _Requirements: 7.4_
 
 - [ ] 5. Hold the page's own words to the two new strings
   - No production code in this task: the two strings exist after tasks 3.6 and 4.3. Each check is shown to fail on a made-up string, as the criteria require.
-  - [ ] 5.0 Create `tests/page-words.ts`, the one home of the two claim lists
+  - [~] 5.0 Create `tests/page-words.ts`, the one home of the two claim lists
     - Not a test file (Vitest runs only `tests/**/*.test.ts`). It exports `FORBIDDEN_CLAIMS`, taken word for word as it stands from `tests/page-view-model-banned.property.test.ts`, and the list `claims`, taken word for word as it stands from `tests/page-view-model.test.ts`. Read both files first and copy nothing from memory.
     - Add to `FORBIDDEN_CLAIMS` the one word "safe" (`/\bsafe\b/i`), and to no other list (Requirement 6.3).
     - Change `tests/page-view-model-banned.property.test.ts` and `tests/page-view-model.test.ts` to import the two lists from `tests/page-words.ts` in place of holding them. What those tests assert does not change (Requirement 9.17). The new tests of this spec import the lists from the same file and hold no copy (Requirement 5.5).
     - In the same change, add one line for `tests/page-words.ts` to `.kiro/steering/structure.md`, in the `tests/` block beside the lines for `answer-generators.ts`, `page-fake-dom.ts` and `page-generators.ts`, in their form: `  page-words.ts        Shared claim-word lists for the page's tests (not a test)`. Read those lines first and copy their spacing. Change no other line of `structure.md` (`plain-screen` Requirement 13.9).
     - Run `npm test` and see it pass before task 5.1 starts.
     - _Requirements: 5.5, 6.3, 9.17; `plain-screen` 13.9_
-  - [ ] 5.1 Change `tests/page-naming.property.test.ts`
+  - [~] 5.1 Change `tests/page-naming.property.test.ts`
     - **Property 24: No System-written sentence says "account" without "low-cost" before it, except the Standards_Phrase's own occurrence.** In the file's `bare()` strip one occurrence of the exact phrase `national account standards` before the scan. Add `STANDARDS_HEADING` and `TERMS_NOT_READ_TEXT` to the strings of the constants test, and the labels of an Unread_Row's and a normal row's view to the generated test. No second naming rule.
     - Example cases in the same file: the Standards_Heading passes; a text holding the phrase and, elsewhere, a bare "account" fails; a text holding only `national account` or only `account standards` fails.
     - _Requirements: 5.3, 5.4, 5.5, 5.6, 9.13, 9.14_
-  - [ ] 5.2 Change `tests/page-view-model-banned.property.test.ts`
+  - [~] 5.2 Change `tests/page-view-model-banned.property.test.ts`
     - **Property 23: No System-written string, the two new strings included, holds a Banned_Word or a forbidden claim; a cell or the Rule_Text that holds one appears unchanged.** Add `STANDARDS_HEADING` and `TERMS_NOT_READ_TEXT` to the scanned strings, rows that are Unread among them. Import `FORBIDDEN_CLAIMS` from `tests/page-words.ts` (task 5.0, which holds the added `safe`). Cells holding Banned_Words, including the Standards_Cell, still appear unchanged.
     - Example cases: `violations()` fails on a made-up text holding each of `free`, `no fee`, `no minimum`, `certified`, and on one holding `safe`.
     - _Requirements: 2.4, 5.1, 5.2, 5.5, 5.7, 6.1, 6.2, 6.3, 9.11, 9.12_
-  - [ ] 5.3 Change `tests/page-view-model.test.ts`
+  - [~] 5.3 Change `tests/page-view-model.test.ts`
     - The test "Req 11.1, 11.3, 11.4, 11.5, 5.3, 9.7": `systemStrings()` also holds the two new strings; the `claims` list, imported from `tests/page-words.ts` (task 5.0), is applied to them and is not given a new word. The test "Req 11.11, 11.12": its `bad()` strips the Standards_Phrase once, as 5.1 does, and the test shows that the phrase plus a separate bare "account" still fails. The test "Req 11.2, 11.9": a made-up Standards_Cell holding Banned_Words appears unchanged.
     - Add the test "account-terms Req 6.1, 6.2: the Standards_Heading and the Terms_Not_Read_Text say nothing of eligibility, acceptance, advice, safety, approval or guarantee, for every kind of Answer and message".
     - _Requirements: 5.1, 5.2, 5.5, 6.1, 6.2, 6.3, 9.9, 9.12_
 
 - [ ] 6. Read the Built_Page
-  - [ ] 6.1 Extend `tests/page-build.test.ts`
+  - [~] 6.1 Extend `tests/page-build.test.ts`
     - Reuse the one build of its `beforeAll` (a temporary `--outDir`); run no second build; write nothing to the repository's `dist/` (Requirement 8.1). Import the built `view-model.js` and `dom.js` from the temporary folder by file URL and render with the made-up document of `tests/page-fake-dom.ts`. The test makes no network call and runs no browser.
     - Test "account-terms Req 7.1, 7.2: `index.html` and the built modules hold no anchor, no `href`, no image element, no icon `link`, no reference to an image file, no `src` or `action` that names a scheme or a host, and no style that loads an address": 7.1, 7.2.
     - Test "account-terms Req 7.3, 7.5: a made-up table whose cells hold a web address, angle brackets with an ampersand and a script-shaped text renders the Standards_Cell as plain text with no link": 7.3, 7.5.
@@ -161,32 +161,32 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Test "account-terms Req 7.6, 8.3, 8.5: none of the above is skipped or guarded; no test of the file writes under `data/` or opens the keys file": 7.6, 8.3, 8.5.
     - The word lists are not copied (Requirement 5.5): import them from `tests/page-words.ts` (task 5.0).
     - _Requirements: 5.1, 5.3, 6.1, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 8.1, 8.2, 8.3, 8.4, 8.5_
-  - [ ] 6.2 Add Property 25 to `tests/page-build.test.ts`
+  - [~] 6.2 Add Property 25 to `tests/page-build.test.ts`
     - **Property 25: Every check made on the fake-DOM render also holds on the Built_Page.** At least 100 cases. Generated hostile cells in the Standards_Cell and the other cells, rows mixing normal and Unread; the checks of Properties 21, 22, 23 and 24 on the built modules' output. The same build as 6.1. The property stays in `tests/page-build.test.ts`, with the one build of Requirement 8.1. A comment there says it is a property test kept beside that build for Requirement 8.1's sake.
     - _Requirements: 7.5, 8.1, 8.2, 8.4_
 
 - [ ] 7. Checkpoint - Ensure all tests pass
-  - [ ] 7.1 Run `npm run check` and `npm test`
+  - [~] 7.1 Run `npm run check` and `npm test`
     - Claim a pass only after seeing both pass in this session. Report any failing test and its smallest counterexample; do not weaken, skip or edit a test to make it pass. Ask Daniel if a test fails.
     - _Requirements: 8.3, 9.19_
-  - [ ] 7.2 Check the untouched files with `git status`
+  - [~] 7.2 Check the untouched files with `git status`
     - Run `git status` only (no `git diff`, `git log` or `git show`). Report whether anything under `src/accounts/`, `src/register/`, `src/offices/`, `src/gazetteer/`, `src/join/`, `src/distance/`, `src/answer/`, `src/accept/`, `tests/acceptance/`, `scripts/accept.mjs`, `data/accounts/`, `docs/research/` or `tsconfig.json` shows a change from this spec's work. The expected changes are `src/page/view-model.ts`, `src/page/dom.ts`, the two `plain-screen` spec files of task 1, and the test files named above. Change nothing.
     - `git status` shows only what is not yet committed. The files that this spec's branch changed, by name, are listed outside the tasks and recorded in the build log (`docs/kiro/log.md`), as `plain-screen` Requirement 13.19 has it.
     - _Requirements: 8.5, 9.17_
 
-- [ ] 8. Run `npm run accept` and record the result
+- [~] 8. Run `npm run accept` and record the result
   - Run `npm run accept`. If it prints `keys file missing`, report that and change nothing. Do not create, copy or fake a keys file. Do not open it. If it runs, report only what it prints.
   - Give the one-line record for `docs/kiro/log.md`: what changed and which tests cover it. The agent does not write that file.
   - _Requirements: 10.7_
 
-- [ ] 9. The Walk
+- [~] 9. The Walk
   - Kiro walks the page in a real browser through the playwright MCP server, on the Page that the Dev_Server serves for the Postcode 89169 with the Reach 10. `npm run build` and `npm run dev` are started outside the tasks; the agent does not start the Dev_Server. If it is not running, stop and say so.
   - Save the report and one screenshot under `docs/kiro/evidence/`. Change no other file. The report names no bank. It names the demo-path step it covers: part of step 6.
   - It lists the values the Standards_Cell shows, each with its count of Listed_Accounts: yes, no, "not stated on the bank's page", "other text" (counted, not copied), and "terms not read" for an Unread_Row. It states whether the page showed the Standards_Heading under each Listed_Account, the Standards_Cell as shown, the address of the account's page and the date read beside it, no link to a bank and no bank logo.
   - The Walk is not a gate of `npm test`. Say "not run" if the Dev_Server is down.
   - _Requirements: 10.2, 10.4, 10.5, 10.6_
 
-- [ ] 10. Stop for the Hand_Check
+- [~] 10. Stop for the Hand_Check
   - Stop. The Hand_Check is made after the Walk, in a browser outside Kiro and its tests, on the real saved files through the Dev_Server, for the Postcode 89169 with the Reach 10. The Walk and the Hand_Check are recorded in `docs/kiro/log.md` with the counts of task 9. The agent writes nothing and does not call the cell working.
   - Until both are recorded, every text says the Standards_Cell, the Standards_Heading and the Terms_Not_Read_Text are "not run". Set no time limit and test no time.
   - _Requirements: 10.1, 10.3, 10.4, 10.5, 10.6, 10.8_
