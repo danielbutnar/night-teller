@@ -1,42 +1,46 @@
 # Night Teller
 
-A lookup tool built for households without a bank account or a car, matching low-cost bank accounts with branches reachable on foot or by public transit.
+For a household with no bank account, Night Teller lists low-cost bank accounts at banks with an open branch near a postcode, and shows what each bank's own page says about each account.
 
-## Input
+The page: https://danielbutnar.github.io/night-teller/
 
-Provide a US ZIP code.
+## What it does today
 
-The included demo uses two Las Vegas ZIP codes: `89169` and `89115`.
+Type a five-digit postcode and a reach in kilometres, then press "Show low-cost accounts". The page lists up to five low-cost accounts from the accounts table whose bank has an open full-service branch within that reach, nearest first. For each account it shows:
 
-## What It Shows
+- the bank, the account's name, and the branch with its distance: a straight line from the centre of the postcode in the Census gazetteer to the branch;
+- what the bank's own page says, in its own words: the monthly fee and how it is waived, the opening deposit, the overdraft rule, who may open it, and whether the page says the account meets the national account standards; where the page says nothing, "not stated on the bank's page";
+- the address of the account's page, as text and never as a link, and the date it was read.
 
-For the entered ZIP code, the tool outputs:
+If nothing is in reach, the page says so plainly. It holds the branches of Nevada only. The demonstration postcodes are 89169 and 89115, in Las Vegas.
 
-- **Reachable low-cost accounts:** Low-cost bank accounts offered at branches you can walk to or reach by bus.
-- **Bank-stated details:** What each bank publishes on its own page for that account, with the page's address, shown as text, and the date the page was read.
-- **Trip to the branch:** Which bus to take, or the walk to get there.
-- **Closed branches:** Branches that have shut down appear ~~struck out~~.
+## Not built yet
 
-## Data Sources
+- The trip to the branch, on foot or by bus, from the city's timetable.
+- Closed branches, struck out with the date the register gives.
+- The printed sheet.
 
-The tool joins four sources together:
+## Data sources
 
-- **Bank account table:** Account information compiled directly from each bank's own web pages.
-- **Federal bank branch register:** Official listing of bank branches.
-- **ZIP code gazetteer:** Geographic reference data for US ZIP codes.
-- **City bus timetable:** Local bus schedule data for one city.
+- The accounts table, `data/accounts/accounts.csv`: each row holds what was read on that bank's own website, with the page's address and the date it was read.
+- The FDIC's register of banks and their branches, from its public API, saved with its date under `data/cache/`.
+- The U.S. Census Bureau's Gazetteer Files, for the centre of each postcode.
 
-## Tests
+## How to run it
 
-The tests run with `npm test`, and the acceptance tests run with `npm run accept`.
+1. Clone the repository into a new folder.
+2. `npm install`
+3. `npm test` runs the tests; `npm run accept` runs the acceptance tests.
+4. `npm run build`, then `npm run dev`, and open http://127.0.0.1:5173/. The page needs this local server; opening the file from disk does not work.
+
+The app does not use a timetable yet. When the trip is built, it will need the bus timetable that the Regional Transportation Commission of Southern Nevada (RTC) publishes for developers. It is not in this repository: download it yourself from the RTC's [page for developers](https://www.rtcsnv.com/ways-to-travel/transit-services/for-developers/) and put it in `data/timetables/rtcsnv/`. It is never committed. This app is unofficial and is not endorsed by, sponsored by or affiliated with the RTC.
 
 ## Sources and credits
 
 - Postcode areas: U.S. Census Bureau, U.S. Gazetteer Files; for Nevada also the Census Bureau's 2010 relationship file of postcode areas to counties.
+- Bank branches: the FDIC's BankFind register.
 - Accounts: the facts were read by the author on each bank's own website, on the dates that `docs/kiro/data-terms.md`, section 6, gives. Banks are named in plain text only. This app is not endorsed by, sponsored by or affiliated with any bank it names.
 - No bank's site is linked. Two banks' terms forbid linking to any part of their sites for a public purpose without written consent, so one rule holds for every bank: each fact names its source as the bank's own website, with the page's address as text and the date it was read.
-
-Bus times are computed from the timetable data that the [Regional Transportation Commission of Southern Nevada (RTC)](https://www.rtcsnv.com/) provides for developers. This app is unofficial and is not endorsed by, sponsored by or affiliated with the RTC.
 
 The terms of every source, and the date each was read, are in `docs/kiro/data-terms.md`.
 
@@ -57,7 +61,13 @@ Each licence is the `license` field of the package's own `package.json` in `node
 | typescript | 7.0.2 | package.json (devDependencies) | Apache-2.0 |
 | vitest | 5.1.2 | package.json (devDependencies) | MIT |
 | @upstash/context7-mcp | not installed | .kiro/settings/mcp.json (context7, run by `npx -y`) | not read: not under `node_modules/` |
+| @playwright/mcp | not installed | .kiro/settings/mcp.json (playwright, run by `npx -y`) | not read: not under `node_modules/` |
 
-`@playwright/mcp` is in `.kiro/settings/mcp.json` but marked `"disabled": true`, so nothing starts it. It is not listed. Packages that these packages depend on are not listed.
+Packages that these packages depend on are not listed.
 
-Built outside Kiro: the research, done with Claude (Anthropic); its notes are in `docs/research/`. Kiro wrote all the code.
+## Images and sounds made with other tools
+
+- The screenshots of the page among the walks in `docs/kiro/evidence/` were taken by the Playwright browser server, driven by Kiro.
+- The other pictures and recordings in `docs/kiro/evidence/` are captures of Kiro's window, made with the Windows Snipping Tool (27 to 29 November 2026) and with a desktop screen-capture tool (2 December 2026).
+
+Built with help from Claude.

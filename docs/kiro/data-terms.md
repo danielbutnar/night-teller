@@ -65,7 +65,7 @@ Each section gives the source's address, the date its terms were read, the sente
 - **The general terms:** "You may use the Content displayed on the Web Site for personal, noncommercial use only, provided that you do not remove any trademarks, copyright or any other notice contained in such Content. Any other use, including reproduction, modification, distribution, transmission, republication, display or performance, is strictly prohibited without the express written consent of the RTC."
 - **The marks:** "The RTC, MAX, CAT, CAT STAR, Club Ride and Silver STAR logos are trademarks of the RTC."
 - **The links:** "Any link to the Web Site must be a text-only link"; the link "may not create the false impression that an organization or entity is sponsored by, affiliated with or associated with the RTC"; the RTC may require "notice stating that it is an unofficial Web site and is not endorsed by, sponsored by or affiliated with the RTC"; and "the link must display the Web Site full-screen and not within a frame on the linking Web site".
-- **How this repository keeps to it:** the timetable file is not in this repository. Trips computed from it are shown. The agency is named in plain text, with a text link that opens its website as a page of its own. This app is unofficial and is not endorsed by, sponsored by or affiliated with the RTC.
+- **How this repository keeps to it:** the timetable file is not in this repository. No trip is computed yet; when the trip is built, trips computed from it may be shown. The agency is named in plain text, with a text link that opens its website as a page of its own. This app is unofficial and is not endorsed by, sponsored by or affiliated with the RTC.
 
 ## 6. Each bank's own page
 
