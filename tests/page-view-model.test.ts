@@ -14,7 +14,7 @@ import { computeAnswer, INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE } from '
 import type { Answer, RejectedRequest } from '../src/answer/answer.js';
 import type { AccountRow } from '../src/accounts/read-accounts-table.js';
 import { makeRow, makeListed, makeListedAnswer, normalTerms, PAGE_DATES, PAGE_LEFT_OUT } from './page-generators.js';
-import { claims, FORBIDDEN_CLAIMS } from './page-words.js';
+import { claims, FORBIDDEN_CLAIMS, bare } from './page-words.js';
 
 const RULE = 'made-up rule text';
 
@@ -351,13 +351,7 @@ describe('page view model', () => {
   });
 
   it('Req 11.11, 11.12: every "account" the System writes has "low-cost " before it, and the scan fails without it', () => {
-    const bad = (s: string): boolean => {
-      const t = s.replace('national account standards', '');
-      for (const m of t.matchAll(/\baccounts?\b/gi)) {
-        if (!t.slice(0, m.index).endsWith('low-cost ')) return true;
-      }
-      return false;
-    };
+    const bad = (s: string): boolean => bare(s).length > 0;
     expect(bad("the account's name")).toBe(true);
     expect(bad("the low-cost account's name")).toBe(false);
     expect(bad('is the national account standards met by this account?')).toBe(true);
