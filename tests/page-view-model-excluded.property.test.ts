@@ -10,6 +10,10 @@ import { PAGE_DATES, makeRow, makeListed, normalRowArb } from './page-generators
 const markerOf = (kind: string): fc.Arbitrary<string> =>
   fc.stringMatching(/^[a-z0-9]{1,8}$/).map((s) => `XQZ-EXCL-${kind}-${s}-END`);
 
+const meetsMarkerArb = markerOf('MEETS');
+const legalMarkerArb = markerOf('LEGAL');
+const extraMarkerArb = markerOf('EXTRA');
+
 const caseArb = fc
   .integer({ min: 1, max: 5 })
   .chain((count) =>
@@ -17,9 +21,9 @@ const caseArb = fc
       // Normal rows: a row with a blank page address or date read is an Unread_Row and shows no terms cell.
       listedRows: fc.tuple(...Array.from({ length: count }, (_, i) => normalRowArb(i + 1))),
       kms: fc.array(fc.double({ min: 0, max: 50, noNaN: true }), { minLength: count, maxLength: count }),
-      meets: fc.uniqueArray(markerOf('MEETS'), { minLength: count, maxLength: count }),
-      legal: fc.uniqueArray(markerOf('LEGAL'), { minLength: count, maxLength: count }),
-      extraMarkers: fc.uniqueArray(markerOf('EXTRA'), { minLength: 0, maxLength: 3 }),
+      meets: fc.uniqueArray(meetsMarkerArb, { minLength: count, maxLength: count }),
+      legal: fc.uniqueArray(legalMarkerArb, { minLength: count, maxLength: count }),
+      extraMarkers: fc.uniqueArray(extraMarkerArb, { minLength: 0, maxLength: 3 }),
       offices: fc.integer({ min: 100000000, max: 900000000 }),
       gazetteerRows: fc.integer({ min: 100000000, max: 900000000 }),
       ruleText: fc.constantFrom('A made-up rule text.', ''),

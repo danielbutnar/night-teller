@@ -56,7 +56,7 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Make-up data only: no bank name, no real figure. Do not edit `tests/answer-generators.ts`.
     - _Requirements: 1.6, 2.5, 3.6, 9.17_
 
-- [~] 3. Show the Standards_Cell on a normal row (`view-model.ts`, `dom.ts`)
+- [x] 3. Show the Standards_Cell on a normal row (`view-model.ts`, `dom.ts`)
   - [x] 3.1 Change the `plain-screen` tests of the view model that name the cell
     - `tests/page-view-model.test.ts`: change the test "Req 3.10, 3.11, 3.12" so it finds each row's `pageSaysMeetsStandards` text and does not find `legalNameOnPage` (criterion 6); the key list becomes `accountName`, `bankDistanceKm`, `bankName`, `branchAddress`, `dateRead`, `pageAddress`, `terms`. Change the other tests of the file only by their access path (`terms.monthlyFee` etc., through `normalTerms`) and let `CELLS` hold the standards pair.
     - `tests/page-view-model-cells.property.test.ts`: add `['standards', 'pageSaysMeetsStandards']` to `SOURCE`; reach the terms cells through `normalTerms` and compare only normal rows (Unread_Rows come in task 4.1).
@@ -66,7 +66,7 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
   - [x] 3.2 Change the access path in the three other `plain-screen` tests
     - `tests/page-view-model-banned.property.test.ts`: `cellLabels` and the test "Req 11.2, 11.10" read the terms cells through `normalTerms`.
     - `tests/page-view-model-distance.property.test.ts`: the label list of the second test does the same.
-    - `tests/page-naming.property.test.ts`: `labels()` also collects the labels inside `terms`, so no terms label is skipped. Add a check that its label walk reaches all nine labels of a normal row, so that a later change cannot make it skip them without a failure (Requirement 9.17).
+    - `tests/page-naming.property.test.ts`: `labels()` also collects the labels inside `terms`, so no terms label is skipped. Add a check that its label walk reaches all ten labels of a normal row, so that a later change cannot make it skip them without a failure (Requirement 9.17).
     - What the tests assert does not change. Run them and see them fail on the present code.
     - _Requirements: 9.17, 9.19_
   - [x] 3.3 Write `tests/account-terms-standards.test.ts`
@@ -90,13 +90,14 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Criterion 10: `rowWith` also plants a hostile text in `pageSaysMeetsStandards` (a tenth cell, `p[9]`), the generator arrays grow to ten, and the text check covers it. Keep `normalRowArb`-like rows by the non-blank `pageAddress` and `dateRead` that `hostileArb` already gives.
     - Run it and see it fail on the present code. Do not loosen the property.
     - _Requirements: 4.3, 7.3, 9.10, 9.17, 9.19_
-  - [-] 3.6 Implement the Standards_Cell in `src/page/view-model.ts` and `src/page/dom.ts`
+  - [x] 3.6 Implement the Standards_Cell in `src/page/view-model.ts` and `src/page/dom.ts`
     - `view-model.ts`: export `STANDARDS_HEADING` (exactly as the Glossary gives it). Change `ListedAccountView`: the five terms cells and `whoMayOpen` move under `terms: { unread: false; monthlyFee; feeWaivedHow; openingDeposit; overdraftRule; whoMayOpen; standards }`, with `standards` from `shownCell(STANDARDS_HEADING, r.pageSaysMeetsStandards)`. Only the `unread: false` branch exists in this task; task 4.3 adds the other. `legalNameOnPage` stays unread by `src/page/`.
     - `dom.ts`: `accountItem` reads the terms through `a.terms` and writes the standards line with the existing `cellLine`, before the page address and the date read. `textContent` and text nodes only.
     - Comments on the new code say "not run" (Requirement 10.1). Edit no other file of `src/`.
+    - In `tests/page-naming.property.test.ts`, `bare()` strips one occurrence of the exact phrase `national account standards` before the scan, with 5.1's example cases. Moved here from 5.1: the naming test cannot pass once the Standards_Heading exists.
     - Run the tests of 3.1 to 3.5 and see them pass. Then run `npm test`.
-    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 4.1, 4.2, 4.3, 7.3, 10.1_
-  - [ ] 3.7 Write `tests/account-terms-standards.property.test.ts`
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 4.1, 4.2, 4.3, 5.3, 5.4, 7.3, 9.14, 10.1_
+  - [x] 3.7 Write `tests/account-terms-standards.property.test.ts`
     - **Property 18: The Standards_Cell is copied character for character, or replaced exactly when empty, for any non-Unread row.** At least 1,000 cases. Rows from `normalRowArb`; expected text from the raw cell alone. Validates 1.3, 2.1, 2.2, 2.3.
     - Property 20 is `plain-screen`'s Property 3 as task 3.1 changes it, and its extra case (the markers of rows not listed are looked for and not found) is already in it. This task holds Property 18 only.
     - _Requirements: 1.3, 2.1, 2.2, 2.3_
@@ -139,15 +140,14 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Run `npm test` and see it pass before task 5.1 starts.
     - _Requirements: 5.5, 6.3, 9.17; `plain-screen` 13.9_
   - [ ] 5.1 Change `tests/page-naming.property.test.ts`
-    - **Property 24: No System-written sentence says "account" without "low-cost" before it, except the Standards_Phrase's own occurrence.** In the file's `bare()` strip one occurrence of the exact phrase `national account standards` before the scan. Add `STANDARDS_HEADING` and `TERMS_NOT_READ_TEXT` to the strings of the constants test, and the labels of an Unread_Row's and a normal row's view to the generated test. No second naming rule.
-    - Example cases in the same file: the Standards_Heading passes; a text holding the phrase and, elsewhere, a bare "account" fails; a text holding only `national account` or only `account standards` fails.
-    - _Requirements: 5.3, 5.4, 5.5, 5.6, 9.13, 9.14_
+    - **Property 24: No System-written sentence says "account" without "low-cost" before it, except the Standards_Phrase's own occurrence.** The strip and its example cases moved to 3.6. Add `STANDARDS_HEADING` and `TERMS_NOT_READ_TEXT` to the strings of the constants test, and the labels of an Unread_Row's and a normal row's view to the generated test. No second naming rule.
+      - _Requirements: 5.3, 5.4, 5.5, 5.6, 9.13, 9.14_
   - [ ] 5.2 Change `tests/page-view-model-banned.property.test.ts`
     - **Property 23: No System-written string, the two new strings included, holds a Banned_Word or a forbidden claim; a cell or the Rule_Text that holds one appears unchanged.** Add `STANDARDS_HEADING` and `TERMS_NOT_READ_TEXT` to the scanned strings, rows that are Unread among them. Import `FORBIDDEN_CLAIMS` from `tests/page-words.ts` (task 5.0, which holds the added `safe`). Cells holding Banned_Words, including the Standards_Cell, still appear unchanged.
     - Example cases: `violations()` fails on a made-up text holding each of `free`, `no fee`, `no minimum`, `certified`, and on one holding `safe`.
     - _Requirements: 2.4, 5.1, 5.2, 5.5, 5.7, 6.1, 6.2, 6.3, 9.11, 9.12_
   - [ ] 5.3 Change `tests/page-view-model.test.ts`
-    - The test "Req 11.1, 11.3, 11.4, 11.5, 5.3, 9.7": `systemStrings()` also holds the two new strings; the `claims` list, imported from `tests/page-words.ts` (task 5.0), is applied to them and is not given a new word. The test "Req 11.11, 11.12": its `bad()` strips the Standards_Phrase once, as 5.1 does, and the test shows that the phrase plus a separate bare "account" still fails. The test "Req 11.2, 11.9": a made-up Standards_Cell holding Banned_Words appears unchanged.
+    - The test "Req 11.1, 11.3, 11.4, 11.5, 5.3, 9.7": `systemStrings()` also holds the two new strings; the `claims` list, imported from `tests/page-words.ts` (task 5.0), is applied to them and is not given a new word. The test "Req 11.11, 11.12": its `bad()` strips the Standards_Phrase once, as the naming test does since 3.6, and the test shows that the phrase plus a separate bare "account" still fails. The test "Req 11.2, 11.9": a made-up Standards_Cell holding Banned_Words appears unchanged.
     - Add the test "account-terms Req 6.1, 6.2: the Standards_Heading and the Terms_Not_Read_Text say nothing of eligibility, acceptance, advice, safety, approval or guarantee, for every kind of Answer and message".
     - _Requirements: 5.1, 5.2, 5.5, 6.1, 6.2, 6.3, 9.9, 9.12_
 

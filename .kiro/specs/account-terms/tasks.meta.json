@@ -1,5 +1,10 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "3.7 Write `tests/account-terms-standards.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796313207446
+    }
+  },
   "executionHistory": {
     "1. Change `plain-screen`'s requirements and design first": [
       {
@@ -121,6 +126,30 @@
         "executionId": "2f92ce2a-dabf-48db-86df-08fe770cdb11",
         "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
         "timestamp": 1796303390648
+      },
+      {
+        "executionId": "bd54e7f9-3d1f-4624-b19f-9ef7ef1050d0",
+        "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
+        "timestamp": 1796313036438
+      }
+    ],
+    "3.7 Write `tests/account-terms-standards.property.test.ts`": [
+      {
+        "executionId": "bd54e7f9-3d1f-4624-b19f-9ef7ef1050d0",
+        "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
+        "timestamp": 1796313037658
+      },
+      {
+        "executionId": "bd54e7f9-3d1f-4624-b19f-9ef7ef1050d0",
+        "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
+        "timestamp": 1796313494616
+      }
+    ],
+    "3. Show the Standards_Cell on a normal row (`view-model.ts`, `dom.ts`)": [
+      {
+        "executionId": "bd54e7f9-3d1f-4624-b19f-9ef7ef1050d0",
+        "chatSessionId": "sess_df1a1ded-6993-4fae-b7fc-d8d023d13477",
+        "timestamp": 1796313495666
       }
     ]
   }

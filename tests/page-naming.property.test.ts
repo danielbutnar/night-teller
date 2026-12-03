@@ -9,17 +9,19 @@ import { readFileSync } from 'node:fs';
 import { computeAnswer } from '../src/answer/answer.js';
 import { FILE_ORDER, firstFailure } from '../src/page/loading.js';
 import { RULE_HEADING } from '../src/page/rule.js';
-import { buildViewModel, DISCLAIMER, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, WHO_HEADING } from '../src/page/view-model.js';
+import { buildViewModel, DISCLAIMER, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, STANDARDS_HEADING, WHO_HEADING } from '../src/page/view-model.js';
 import type { ShownCell } from '../src/page/view-model.js';
 import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeListed, makeListedAnswer, makeRow, normalTerms } from './page-generators.js';
 
 // Every "account" or "accounts" word must have "low-cost " right before it.
+// One exact occurrence of the Standards_Phrase is removed before the scan (account-terms Req 5.3, 9.14); no other rule.
 function bare(s: string): string[] {
   const out: string[] = [];
+  const t = s.replace('national account standards', '');
   const re = /\baccounts?\b/gi;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(s)) !== null) {
-    if (s.slice(Math.max(0, m.index - 9), m.index).toLowerCase() !== 'low-cost ') out.push(s);
+  while ((m = re.exec(t)) !== null) {
+    if (t.slice(Math.max(0, m.index - 9), m.index).toLowerCase() !== 'low-cost ') out.push(s);
   }
   return out;
 }
@@ -59,6 +61,19 @@ describe('Property 17: "account" is always preceded by "low-cost "', () => {
     expect(bare('Show an account')).toHaveLength(1);
     expect(bare('Accounts here')).toHaveLength(1);
     expect(bare('the low-cost account and low-cost accounts')).toEqual([]);
+  });
+
+  it('account-terms Req 5.3, 5.4: the Standards_Heading passes the bare-"account" check', () => {
+    expect(bare(STANDARDS_HEADING), STANDARDS_HEADING).toEqual([]);
+  });
+
+  it('account-terms Req 5.3, 5.4: the phrase `national account standards` plus a separate bare "account" still fails', () => {
+    expect(bare('Is the national account standards met by this account?')).toHaveLength(1);
+  });
+
+  it('account-terms Req 5.3, 5.4: only `national account` or only `account standards` still fails', () => {
+    expect(bare('the national account')).toHaveLength(1);
+    expect(bare('the account standards')).toHaveLength(1);
   });
 
   it('Req 11.11: constants, the heading and the button label hold no bare "account"', () => {
