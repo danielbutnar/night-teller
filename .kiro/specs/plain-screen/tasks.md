@@ -309,10 +309,10 @@ Choices the design leaves open, made here:
     - No task runs `git commit` or `git push`.
     - _Requirements: 1.6, 14.5_
 
-- [~] 18. Keep fetch in dom.ts alone
+- [x] 18. Keep fetch in dom.ts alone
   - Finding at the end of the run: the two account-join tests (`tests/join.test.ts` and `tests/source-hygiene.test.ts`) say that no file of `src/` calls `fetch` directly or imports a network module, and that still holds, since `dom.ts` hands the browser's `fetch` to `startPage` and calls only `fetchFn`. What nothing tests is the design's line 15, that `dom.ts` is the only code that touches `fetch`: another file of `src/` could reach `globalThis.fetch` and pass both tests. The spec changed first, decided in this spec's chat; this task brings the test and `dom.ts` into line with it.
   - Demo path: touches no step; it changes how one argument is written.
-  - [x] 18.1 Add the fetch test to `tests/source-hygiene-plain-screen.test.ts`
+  - [-] 18.1 Add the fetch test to `tests/source-hygiene-plain-screen.test.ts`
     - Add the test "Req 12.10: only src/page/dom.ts names fetch; there it is handed to startPage and never called or read as a property; no file of src/ names XMLHttpRequest, WebSocket, EventSource or sendBeacon".
     - Comments are left out of the scan, and the type `typeof fetch` is allowed.
     - Run it once and see it fail on the present line 234 of `src/page/dom.ts`. Report the failing output. Do not weaken, skip or rewrite the test to make it pass.
@@ -322,7 +322,7 @@ Choices the design leaves open, made here:
     - Line 234 becomes `void startPage(document, pageForm, fetch, location);`. Since `loadAllFiles` calls `fetchFn` as a plain function, no `bind` is needed. Nothing else in `dom.ts` changes.
     - Run the test of task 18.1 and see it pass.
     - _Requirements: 12.10_
-  - [-] 18.3 Run `npm run check` and `npm test`
+  - [x] 18.3 Run `npm run check` and `npm test`
     - Claim a pass only after seeing both pass in this session. Report any failing test and its smallest counterexample; do not weaken, skip or edit a test to make it pass.
     - No task runs `git commit` or `git push`.
     - _Requirements: 12.10, 14.5_
