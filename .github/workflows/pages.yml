@@ -1,0 +1,73 @@
+name: pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/configure-pages@v6.0.0
+
+      # The site is what scripts/dev-server.mjs serves (its SERVED list), nothing else.
+      # Each file of data/accounts/ is named one by one. Nothing under data/timetables/ is copied.
+      - name: Assemble the site folder
+        run: |
+          set -eu
+          rm -rf _site
+          mkdir -p _site/data/accounts
+          cp index.html _site/index.html
+          cp -r dist _site/dist
+          cp -r data/cache _site/data/cache
+          cp data/accounts/accounts.csv _site/data/accounts/accounts.csv
+          cp data/accounts/trade-names.csv _site/data/accounts/trade-names.csv
+          cp data/accounts/low-cost-rule.txt _site/data/accounts/low-cost-rule.txt
+
+      - name: Check the site folder
+        run: |
+          set -eu
+          if [ -e _site/data/timetables ] || [ -e _site/data/accounts/keys.csv ]; then
+            echo "The site folder holds a file that must not be published." >&2
+            exit 1
+          fi
+          extra=$(find _site/data/accounts -type f | sort | tr '\n' ' ')
+          expected="_site/data/accounts/accounts.csv _site/data/accounts/low-cost-rule.txt _site/data/accounts/trade-names.csv "
+          if [ "$extra" != "$expected" ]; then
+            echo "data/accounts/ in the site folder holds: $extra" >&2
+            exit 1
+          fi
+          bytes=$(du -sb _site | cut -f1)
+          echo "Site folder: $bytes bytes"
+          if [ "$bytes" -ge 1000000000 ]; then
+            echo "The site folder is not under 1 GB." >&2
+            exit 1
+          fi
+
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1
