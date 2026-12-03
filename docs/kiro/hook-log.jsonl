@@ -345,3 +345,9 @@
 {"time":"2026-12-03T00:30:28.915Z","hook":"Guard the keys","path":"unread","result":"refused"}
 {"time":"2026-12-03T00:38:20.956Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-12-03T00:41:25.022Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-03T00:42:30.374Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-03T00:44:23.669Z","hook":"Tests after task","task":"12.1","passed":false,"testsPassed":492,"testsFailed":13}
+{"time":"2026-12-03T00:44:28.299Z","hook":"Tests after task","task":"11.4","passed":false,"testsPassed":490,"testsFailed":15}
+{"time":"2026-12-03T00:44:31.026Z","hook":"Tests after task","task":"10.3","passed":false,"testsPassed":489,"testsFailed":16}
+{"time":"2026-12-03T00:44:31.119Z","hook":"Tests after task","task":"13.1","passed":false,"testsPassed":487,"testsFailed":18}
+{"time":"2026-12-03T00:44:39.124Z","hook":"Tests after task","task":"11.3","passed":false,"testsPassed":489,"testsFailed":16}
