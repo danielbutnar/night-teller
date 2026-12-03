@@ -176,7 +176,7 @@ Choices the design leaves open, made here:
     - Each takes its `fetch`, document or location as a parameter. Addresses are relative, never built from `location.origin`. Nothing varies with the postcode or the reach.
     - _Requirements: 9.6, 12.3, 12.4, 12.5, 12.7, 12.9, 13.11, 13.14, 13.15_
 
-- [ ] 8. Build the page state from the loaded files (`src/page/dom.ts`, third part)
+- [x] 8. Build the page state from the loaded files (`src/page/dom.ts`, third part)
   - [x] 8.1 Write example tests in `tests/page-state.test.ts`
     - Made-up file texts as strings; no file is read.
     - Test "Req 2.1: `buildPageState` parses the nine texts with the existing readers, calls `joinAccounts`, and `answerFor` calls `computeAnswer` for the typed postcode and the chosen reach": 2.1.
@@ -188,12 +188,12 @@ Choices the design leaves open, made here:
   - [x] 8.2 Implement `PageState`, `buildPageState` and `answerFor` in `src/page/dom.ts`
     - Uses `parseAccountsTable`, the trade-names reader, the register, offices and gazetteer readers, `joinAccounts` and `computeAnswer` exactly as they stand. Parsed once, reused by every submit. Catches a reader's throw and turns it into a load-error view. Do not edit any of those files.
     - _Requirements: 1.4, 2.1, 2.5, 10.1, 10.4, 10.5, 10.7, 12.9_
-  - [-] 8.3 Write `tests/page-model.property.test.ts`
+  - [x] 8.3 Write `tests/page-model.property.test.ts`
     - **Requirement 2.6 model property: for any made-up Accounts_Table, Register, Offices_Copy, Gazetteer_Copy, Postcode and Reach, the entries the page shows are, in the same order, those of the Listed_Accounts of `computeAnswer` for the same inputs.** At least 100 cases. The expected entries come from calling `computeAnswer` on the generated inputs, never from the page's own output.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 
 - [ ] 9. Wire the submit (`src/page/dom.ts`, last part)
-  - [-] 9.1 Write example tests in `tests/page-submit.test.ts`
+  - [x] 9.1 Write example tests in `tests/page-submit.test.ts`
     - Uses the made-up document, a made-up `fetch`, a made-up storage object and a made-up `location` and `history` that each fail the test when the typed text appears in a call.
     - Test "Req 1.8: a submit event calls `preventDefault`, shows the Answer for the two boxes' values at that moment, and leaves `location` and `history` untouched": 1.8, 12.6.
     - Test "Req 1.3, 1.4: the Reach_Box starts at 10 in the made-up page and a changed value is used for the next Answer": 1.3, 1.4.
@@ -203,7 +203,7 @@ Choices the design leaves open, made here:
     - Test "Req 12.9: the requests for `accounts.csv`, `trade-names.csv` and `low-cost-rule.txt` are sent on load whether the boxes hold a valid value, an invalid one or nothing, and are identical each time": 12.9.
     - Test "Req 1.1: the Answer is written below the two boxes": 1.1.
     - _Requirements: 1.1, 1.3, 1.4, 1.8, 9.10, 12.1, 12.2, 12.6, 12.9, 14.8_
-  - [~] 9.2 Implement `wireSubmit` and the start-up call in `src/page/dom.ts`
+  - [x] 9.2 Implement `wireSubmit` and the start-up call in `src/page/dom.ts`
     - Start-up: `removeDiskNotice`, then one `loadAllFiles`, then `buildPageState`, then `wireSubmit`. The handler calls `preventDefault`, reads the boxes, calls `answerFor`, `buildViewModel` and `render`. No cookies, no storage, no address-bar write.
     - Demo path: step 2 and part of step 6. After tasks 9, 10 and 11, the page is opened by hand outside the tasks and noted in the build log. Not run until the Hand_Check.
     - _Requirements: 1.1, 1.4, 1.8, 9.10, 12.1, 12.2, 12.6, 12.9_

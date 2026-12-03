@@ -200,3 +200,37 @@ export function render(doc: Document, root: HTMLElement, vm: ViewModel): void {
       break;
   }
 }
+
+// Task 9.2: the submit handler and the start-up. Status: not run in a browser.
+// preventDefault and readBoxes run synchronously, before the first await. Nothing is stored,
+// no cookie is set, the address bar is not written, and the typed text is in no request.
+export function wireSubmit(doc: Document, form: HTMLFormElement, state: PageState | Promise<PageState>): void {
+  form.addEventListener('submit', async (event: Event): Promise<void> => {
+    event.preventDefault();
+    const boxes = readBoxes(doc);
+    const ready = await state;
+    const root = doc.getElementById('answer');
+    if (root === null) return;
+    render(doc, root, answerFor(ready, boxes.postcodeText, boxes.reachRaw));
+  });
+}
+
+export function startPage(
+  doc: Document,
+  form: HTMLFormElement,
+  fetchFn: typeof fetch,
+  loc: { protocol: string },
+): Promise<PageState> {
+  removeDiskNotice(doc, loc);
+  const state = loadAllFiles(fetchFn).then((files) => buildPageState(files));
+  wireSubmit(doc, form, state);
+  return state;
+}
+
+// Browser start-up. Does nothing under Node or Vitest, or on a page without the form.
+if (typeof document !== 'undefined' && typeof location !== 'undefined') {
+  const pageForm = document.querySelector('form');
+  if (pageForm !== null) {
+    void startPage(document, pageForm, globalThis.fetch.bind(globalThis), location);
+  }
+}
