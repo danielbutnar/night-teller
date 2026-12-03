@@ -6,7 +6,7 @@ This spec covers one plain web page. The page has a box for a postcode, a box fo
 
 The accounts are the rows of `data/accounts/accounts.csv`. The certified accounts list is not used. The dated notes at the top of `docs/research/acceptance.md` and `docs/research/tech.md` govern. Their requirement sentences 1, 2, 3 and 5 are read here for the rows of the accounts table: 1 and 2 stand in the Answer of `postcode-answer` and the page only shows them; 3 is Requirement 8; 5 is Requirement 4 of this spec.
 
-**Out of scope, left to later specs:** publishing the page (GitHub Pages), the bus trip, closed branches struck out, the account-terms spec (which adds the column `page_says_meets_standards`), the designed screen (design, map, printable sheet), and the refresh of the saved copies. The page has no design, no map and no interface framework.
+**Out of scope, left to later specs:** publishing the page (GitHub Pages), the bus trip, closed branches struck out, the designed screen (design, map, printable sheet), and the refresh of the saved copies. The spec `account-terms` has added the column `page_says_meets_standards` to the page. The page has no design, no map and no interface framework.
 
 **The page covers the demo path only in part.** `.kiro/steering/demo-path.md` step 2 (type 89169, the accounts in reach, nearest first) and part of step 6 (what the bank's own page says, the address of the page as text, the date read, and what "low-cost" means here, in the words of Daniel's Rule_File, decided in this spec's chat) are covered. The page shows no count of accounts reachable by bus, because the trip is outside this spec.
 
@@ -25,7 +25,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 - **Accounts_Table**, **Trade_Names_Table**, **Join**, **Tied_Row**, **Register**, **Institution**, **CERT**: as defined in `account-join`.
 - **Offices_Copy**, **Gazetteer_Copy**, **Postcode**, **Reach**, **Bank_Distance**, **Nearest_Office**, **Listed_Account**, **Answer**, **Source_Dates**, **Left_Out_Count**: as defined in `postcode-answer`.
 - **Answer_Computation**: the function `computeAnswer` of `src/answer/answer.ts`, with the readers and the Join that feed it.
-- **Shown_Cell**: one of the cells `bank_name_on_page`, `account_name`, `monthly_fee`, `fee_waived_how`, `opening_deposit`, `overdraft_rule`, `who_may_open_on_page`, `page_address` and `date_read` of the Accounts_Table row of a Listed_Account, taken by the row number of the Listed_Account.
+- **Shown_Cell**: one of the cells `bank_name_on_page`, `account_name`, `monthly_fee`, `fee_waived_how`, `opening_deposit`, `overdraft_rule`, `page_says_meets_standards`, `who_may_open_on_page`, `page_address` and `date_read` of the Accounts_Table row of a Listed_Account, taken by the row number of the Listed_Account.
 - **Empty_Cell**: a Shown_Cell that holds no character, or holds only whitespace.
 - **Empty_Cell_Text**: the text `not stated on the bank's page`.
 - **Postcode_Box**: the text input of the Page in which the user types a Postcode.
@@ -90,15 +90,15 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 1. WHEN the Page shows a Listed_Account, THE Page SHALL show the Shown_Cell `bank_name_on_page` as the bank, and the Shown_Cell `account_name` as the account's name.
 2. WHEN the Page shows a Listed_Account, THE Page SHALL show the address, the city and the ZIP of the Nearest_Office, as the Answer carries them, as the branch's address.
 3. WHEN the Page shows a Listed_Account, THE Page SHALL show the Bank_Distance in kilometres rounded to one decimal place, in the order of the Answer, which uses the unrounded distance, and SHALL show no other distance.
-4. WHEN the Page shows a Listed_Account, THE Page SHALL show the Shown_Cells `monthly_fee`, `fee_waived_how`, `opening_deposit`, `overdraft_rule` and `who_may_open_on_page`, each under a label that names its column in plain words.
-5. WHEN the Page shows a Listed_Account, THE Page SHALL show the Shown_Cell `page_address` as the address of the account's page, and the Shown_Cell `date_read` as the date that page was read.
+4. WHEN the Page shows a Listed_Account, THE Page SHALL show the Shown_Cells `monthly_fee`, `fee_waived_how`, `opening_deposit`, `overdraft_rule`, `page_says_meets_standards` and `who_may_open_on_page`, each under a label that names its column in plain words; the label of `page_says_meets_standards` is the Standards_Heading of `account-terms`, and the label of `who_may_open_on_page` is the Who_Heading.
+5. WHEN the Page shows a Listed_Account, THE Page SHALL show the Shown_Cell `page_address` as the address of the account's page, and the Shown_Cell `date_read` as the date that page was read, in the same entry as the Shown_Cell `page_says_meets_standards`.
 6. THE Page SHALL label the source of the facts of criteria 4 and 5 as "the bank's own website".
 7. THE Page SHALL show each Shown_Cell, other than an Empty_Cell, as the Accounts_Table holds it, character for character, with no trimming, no case change, no rounding, no reformatting and no translation.
-8. THE Page SHALL compute no figure from a Shown_Cell, and SHALL NOT add, sum, compare, convert or classify the values of the cells `monthly_fee`, `opening_deposit` and `overdraft_rule`.
+8. THE Page SHALL compute no figure from a Shown_Cell, and SHALL NOT add, sum, compare, convert or classify the values of the cells `monthly_fee`, `opening_deposit`, `overdraft_rule` and `page_says_meets_standards`.
 9. THE Page SHALL show the Bank_Distance as the number that the Answer_Computation computed, in kilometres rounded to one decimal place, and SHALL NOT describe it as a walking distance, a travel distance or a distance door to door; THE Page SHALL say once, with the list, that each distance is a straight line from the centre of the postcode in the Census gazetteer to the branch.
-10. THE Page SHALL NOT show the cell `page_says_meets_standards` or the cell `legal_name_on_page` of any row.
+10. THE Page SHALL NOT show the cell `legal_name_on_page` of any row.
 11. THE Page SHALL show for a Listed_Account no branch fact other than the address (ADDRESS, CITY and ZIP) and the Bank_Distance of its Nearest_Office.
-12. THE test suite SHALL test criteria 1 to 11 on a made-up Accounts_Table in which every Shown_Cell holds a distinct made-up text, and in which the cells `page_says_meets_standards` and `legal_name_on_page` hold made-up texts that the test then looks for in the Page's output and must not find.
+12. THE test suite SHALL test criteria 1 to 11 on a made-up Accounts_Table in which every Shown_Cell holds a distinct made-up text, and in which the cell `legal_name_on_page` holds a made-up text that the test then looks for in the Page's output and must not find.
 13. THE test suite SHALL test criterion 7 with made-up cells that hold leading and trailing spaces, doubled spaces, upper and lower case, a dollar sign and figures such as "$5 or $0", and SHALL find each cell in the output unchanged.
 14. THE Page SHALL NOT show the Left_Out_Count of the Answer, and SHALL NOT show any row of the Accounts_Table that the Join left Untied or rejected.
 15. THE test suite SHALL test criterion 14 with a made-up Answer whose Left_Out_Count is not zero and a made-up Accounts_Table that holds an Untied row and a rejected row whose cells hold distinct made-up texts, and SHALL find neither the counts nor those texts in the Page's output.
@@ -111,11 +111,11 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 
 #### Acceptance Criteria
 
-1. IF a Shown_Cell of a Listed_Account is an Empty_Cell, THEN THE Page SHALL show the Empty_Cell_Text in the place of that cell, under the label of that cell.
+1. IF a Shown_Cell of a Listed_Account is an Empty_Cell, THEN THE Page SHALL show the Empty_Cell_Text in the place of that cell, under the label of that cell, except for a row to which Requirement 3 of `account-terms` applies.
 2. THE Page SHALL show the Empty_Cell_Text for no Shown_Cell that is not an Empty_Cell.
 3. THE Page SHALL NOT show a blank, a dash, a zero or the word "none" in the place of an Empty_Cell.
 4. THE Page SHALL NOT infer from an Empty_Cell that a fee, a deposit or a rule does not exist.
-5. THE test suite SHALL test criteria 1 to 3 with a made-up Accounts_Table in which each Shown_Cell in turn is empty and in which one is whitespace only, and in which one cell holds a text that contains the Empty_Cell_Text as part of a longer text.
+5. THE test suite SHALL test criteria 1 to 3 with a made-up Accounts_Table in which each Shown_Cell in turn, including `page_says_meets_standards`, is empty and in which one is whitespace only, and in which one cell holds a text that contains the Empty_Cell_Text as part of a longer text.
 6. WHEN a Shown_Cell of a Listed_Account holds only whitespace, THE Page SHALL treat that cell as an Empty_Cell and SHALL show the Empty_Cell_Text in its place, under the label of that cell.
 
 ### Requirement 5: Show who may open the account only in the bank's words
@@ -130,7 +130,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 2. THE Page SHALL NOT leave out a Listed_Account, and SHALL NOT change the order of the Listed_Accounts, because of the content of the cell `who_may_open_on_page`.
 3. THE Page SHALL NOT write any sentence that says or suggests that a bank will accept the person who asks, or that the person is eligible, or that the person qualifies.
 4. THE Page SHALL carry the cell `who_may_open_on_page` as the bank's own words, and SHALL NOT summarise, shorten, translate or reword it.
-5. THE test suite SHALL test criteria 1, 2 and 4 with made-up accounts whose cells `who_may_open_on_page` differ, including one that holds a word of the Banned_Words and one that is empty, and SHALL test criterion 3 on the sentences that the System itself writes for every kind of Answer.
+5. THE test suite SHALL test criteria 1, 2 and 4 with made-up accounts whose cells `who_may_open_on_page` differ, including one that holds a word of the Banned_Words and one that is empty, and SHALL test criterion 3 on the sentences that the System itself writes for every kind of Answer, including the Standards_Heading and the Terms_Not_Read_Text of `account-terms`.
 
 ### Requirement 6: Show the page's address as text and link to no bank
 
@@ -146,7 +146,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 4. THE Page SHALL show the Shown_Cell `page_address` as text even when the cell holds a text that has the form of a web address, and SHALL NOT turn any part of any Shown_Cell into a link.
 5. THE Page SHALL insert each Shown_Cell into the Page as text and never as markup, so that a cell that holds markup, such as an angle bracket or an ampersand, appears on the Page as the characters it holds.
 6. THE Page SHALL label the Shown_Cell `page_address` as the address of the low-cost account's page.
-7. THE test suite SHALL test criteria 1 to 5 on the output of the Page for a made-up Accounts_Table whose cells hold a web address, a text with angle brackets and an ampersand, and a text that looks like a script element, and SHALL search the output for anchor elements, `href` attributes and addresses outside the Page's own origin.
+7. THE test suite SHALL test criteria 1 to 5 on the output of the Page for a made-up Accounts_Table whose cells, including the Shown_Cell `page_says_meets_standards`, hold a web address, a text with angle brackets and an ampersand, and a text that looks like a script element, and SHALL search the output for anchor elements, `href` attributes and addresses outside the Page's own origin.
 8. THE test of criterion 7 SHALL run in `npm test` in every run and under no precondition, and THE made-up Accounts_Table of criterion 7, with its three kinds of cell (a web address, angle brackets with an ampersand, and a text that looks like a script element), SHALL be a built-in part of that test's setup.
 
 ### Requirement 7: Say once that no bank is behind the page
@@ -221,7 +221,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 
 #### Acceptance Criteria
 
-1. THE Page SHALL NOT use any of the Banned_Words in any sentence, label or heading that the System itself writes.
+1. THE Page SHALL NOT use any of the Banned_Words in any sentence, label or heading that the System itself writes, including the Standards_Heading and the Terms_Not_Read_Text of `account-terms`.
 2. THE Page SHALL carry the Shown_Cells as the bank's own words, and SHALL NOT change, filter or refuse any Shown_Cell because it holds a word of the Banned_Words.
 3. THE Page SHALL NOT claim that anyone asked for the app, that any office answered, or that distance is the reason people have no account.
 4. THE Page SHALL NOT claim that the list holds every account or every bank, and SHALL NOT claim that a bank outside the table has no office in reach.
@@ -229,10 +229,10 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 6. THE Page SHALL show no number that the System did not compute in the same run or take from a file that it reads, and SHALL show no figure of the research.
 7. THE System SHALL NOT hold in its source files the name of any bank, and SHALL NOT hold any fact about any one bank.
 8. THE name test of `account-join`, Requirement 7, SHALL cover the source files of this spec.
-9. THE test suite SHALL test criteria 1 and 3 to 5 on the sentences, labels and headings that the System itself writes for every kind of Answer and for every message of Requirements 9 and 10, and SHALL test criterion 2 with a made-up account name and a made-up fee cell that hold words of the Banned_Words and that appear unchanged.
+9. THE test suite SHALL test criteria 1 and 3 to 5 on the sentences, labels and headings that the System itself writes for every kind of Answer and for every message of Requirements 9 and 10, and SHALL test criterion 2 with a made-up account name and a made-up fee cell that hold words of the Banned_Words and that appear unchanged, and SHALL include the Standards_Heading and the Terms_Not_Read_Text in the sentences, labels and headings that it checks, and SHALL test criterion 2 with a made-up Standards_Cell that holds words of the Banned_Words.
 10. THE Rule_Text SHALL be Daniel's own words, shown unchanged as a Shown_Cell is the bank's, and THE test of criteria 1 and 9 SHALL NOT scan the Rule_Text for the Banned_Words (decided in this spec's chat).
-11. WHEN a sentence, label or heading that the System itself writes names the accounts that the Page lists, THE Page SHALL use the Low_Cost_Name, and SHALL NOT use the word "account" or "accounts" without "low-cost" before it; this covers the labels of the Shown_Cells `account_name` and `page_address`; the statements that `postcode-answer` writes stay as that spec gives them, except that its none-nearby statement says "no low-cost account of the table" since this change (allowed by Daniel under 13.10), and its statement for a postcode not in the gazetteer names no account, and the Shown_Cells and the Rule_Text are not sentences that the System writes (decided in this spec's chat).
-12. THE test suite SHALL test criterion 11 on every sentence, label and heading that the System itself writes for every kind of Answer and for every message of Requirements 9 and 10, and SHALL fail on each occurrence of the word "account" with no "low-cost" before it, and SHALL test criterion 10 with a made-up Rule_Text that holds a word of the Banned_Words and that appears unchanged.
+11. WHEN a sentence, label or heading that the System itself writes names the accounts that the Page lists, THE Page SHALL use the Low_Cost_Name, and SHALL NOT use the word "account" or "accounts" without "low-cost" before it; this covers the labels of the Shown_Cells `account_name` and `page_address`; the statements that `postcode-answer` writes stay as that spec gives them, except that its none-nearby statement says "no low-cost account of the table" since this change (allowed by Daniel under 13.10), and its statement for a postcode not in the gazetteer names no account, and the Shown_Cells and the Rule_Text are not sentences that the System writes (decided in this spec's chat). The one exception is the Standards_Phrase `national account standards` of the Standards_Heading, which names a standard and not the accounts that the Page lists.
+12. THE test suite SHALL test criterion 11 on every sentence, label and heading that the System itself writes for every kind of Answer and for every message of Requirements 9 and 10, and SHALL fail on each occurrence of the word "account" with no "low-cost" before it, and SHALL test criterion 10 with a made-up Rule_Text that holds a word of the Banned_Words and that appears unchanged. THE test SHALL show that the Standards_Heading passes, and that a System_Text that holds the Standards_Phrase and, elsewhere in the same text, the word 'account' with no 'low-cost' before it still fails.
 
 ### Requirement 12: Keep nothing of what the user types, and call only its own origin
 

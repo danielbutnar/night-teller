@@ -145,8 +145,10 @@ export interface ShownCell {
 }
 
 // One row of the rendered list. Carries only what Requirement 3 allows: never
-// page_says_meets_standards, legal_name_on_page, or any office fact besides address/zip/city
+// legal_name_on_page, or any office fact besides address/zip/city
 // and the rounded Bank_Distance (Requirements 3.10, 3.11, 3.14).
+// (Changed 3 December 2026 by `account-terms`: the view carries page_says_meets_standards
+// since `account-terms`, and never legal_name_on_page.)
 export interface ListedAccountView {
   bankName: ShownCell;
   accountName: ShownCell;   // label "the low-cost account's name" (Requirement 11.11)
@@ -417,7 +419,7 @@ Properties for the rules that must never break come first, per `spec-conventions
 
 ### Property 3: Excluded data never reaches the view model (invariant)
 
-*For any* `Answer` and `AccountRow[]`, the `ViewModel` `buildViewModel` produces SHALL contain, nowhere in any string of it, the value of any row's `pageSaysMeetsStandards` or `legalNameOnPage` cell, the Answer's `leftOut` counts, or any row that is not the row of a `ListedAccount` the Answer lists (in particular, no row the Join left Untied or rejected).
+*For any* `Answer` and `AccountRow[]`, the `ViewModel` `buildViewModel` produces SHALL contain, nowhere in any string of it, the value of any row's `legalNameOnPage` cell (changed 3 December 2026 by `account-terms`: `pageSaysMeetsStandards` is no longer among the values the view must not hold), the Answer's `leftOut` counts, or any row that is not the row of a `ListedAccount` the Answer lists (in particular, no row the Join left Untied or rejected).
 
 **Validates: Requirements 3.10, 3.11, 3.14**
 
@@ -541,7 +543,7 @@ Properties for the rules that must never break come first, per `spec-conventions
 
 Each test is tagged `Feature: plain-screen, Property N: <title>` and the requirements it validates.
 
-- Properties 1–9, 11: generated `Answer`/`RejectedRequest` values, `AccountRow[]` and Rule_Texts (reusing or extending `tests/answer-generators.ts` where shapes already exist), run against `buildViewModel`, `shownCell` and `trimPostcodeText` directly — no document, no network. For Property 3, the values searched for (the `pageSaysMeetsStandards` and `legalNameOnPage` cells, the `leftOut` counts as text, the texts of Untied or rejected rows) are generated to carry a marker that no fixed string of the ViewModel holds, as Requirement 3.12 does with its made-up texts, so that a short value (a `leftOut` count of 3 in "3.3") is never found by chance.
+- Properties 1–9, 11: generated `Answer`/`RejectedRequest` values, `AccountRow[]` and Rule_Texts (reusing or extending `tests/answer-generators.ts` where shapes already exist), run against `buildViewModel`, `shownCell` and `trimPostcodeText` directly — no document, no network. For Property 3, the values searched for (the `legalNameOnPage` cells (changed 3 December 2026 by `account-terms`: no marker for the `pageSaysMeetsStandards` cell as a value to look for and not find), the `leftOut` counts as text, the texts of Untied or rejected rows) are generated to carry a marker that no fixed string of the ViewModel holds, as Requirement 3.12 does with its made-up texts, so that a short value (a `leftOut` count of 3 in "3.3") is never found by chance.
 - Property 5 (no link/markup): generated strings including URL-shaped, angle-bracket/ampersand, and script-tag-shaped text, planted into a generated `AccountRow`'s cells; checked against a made-up minimal DOM (see "Packages" below) built by `render`.
 - Property 10: generated subsets of `FILE_ORDER` (nine paths) with generated failure reasons (missing vs. refusal vs. bad content, and for the Rule_File also empty and whitespace-only text), checked against `firstFailure` directly.
 - Property 12, 13: generated postcode/reach pairs (valid, invalid, empty) and generated submit sequences, checked against `wireSubmit`/`loadAllFiles` with made-up `fetch`, storage and `location`/`history` objects that record their own calls. For Property 12, the typed postcode and reach texts are generated to carry a marker that no fixed address or argument holds (a typed "a" would be found in "data/cache/"), and the test looks for that marker.

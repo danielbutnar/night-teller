@@ -36,13 +36,13 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
 
 ## Tasks
 
-- [ ] 1. Change `plain-screen`'s requirements and design first
-  - [ ] 1.1 Edit `.kiro/specs/plain-screen/requirements.md`
+- [x] 1. Change `plain-screen`'s requirements and design first
+  - [x] 1.1 Edit `.kiro/specs/plain-screen/requirements.md`
     - Use the agent's file tool. Apply, in the exact words of Requirement 9, criteria 1 to 15: the Glossary's Shown_Cell; 3.4; 3.5; 3.8; 3.10; 3.12; 4.1; 4.5; 5.5; 6.7; 11.1; 11.9; 11.11 (with the Standards_Phrase exception); 11.12; the Introduction's out-of-scope sentence.
     - Change nothing else. Read each criterion in the file before editing it, and keep its own wording where criteria 1 to 15 do not name it (Requirement 9.17).
     - Run `validate_spec_format` on the file and fix errors.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.11, 9.12, 9.13, 9.14, 9.15, 9.17, 9.19_
-  - [ ] 1.2 Edit `.kiro/specs/plain-screen/design.md`
+  - [x] 1.2 Edit `.kiro/specs/plain-screen/design.md`
     - Use the agent's file tool. Add a dated note (3 December 2026, naming `account-terms`) in the line itself, as the design of `postcode-answer` does, in three places: the comment on the view's type (about line 148: the view carries `page_says_meets_standards` since `account-terms` and never `legal_name_on_page`); Property 3 (about line 420: drop `pageSaysMeetsStandards` from the values the view must not hold); the test of Property 3 (about line 544: no marker for that cell as a value to look for and not find). Read the file first and find the lines by their text, since the numbers may have moved.
     - Change nothing else. Run `validate_spec_format` on the file and fix errors.
     - _Requirements: 9.16, 9.17, 9.19_

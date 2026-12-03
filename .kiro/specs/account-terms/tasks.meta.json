@@ -1,0 +1,41 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Change `plain-screen`'s requirements and design first": [
+      {
+        "executionId": "e1627510-e7dd-4dbf-944b-c6f0fc9ad9b0",
+        "chatSessionId": "sess_fd03b90a-d4da-4dd3-bdc6-e2c3e6dcf501",
+        "timestamp": 1796300736437
+      },
+      {
+        "executionId": "e1627510-e7dd-4dbf-944b-c6f0fc9ad9b0",
+        "chatSessionId": "sess_fd03b90a-d4da-4dd3-bdc6-e2c3e6dcf501",
+        "timestamp": 1796301016636
+      }
+    ],
+    "1.1 Edit `.kiro/specs/plain-screen/requirements.md`": [
+      {
+        "executionId": "e1627510-e7dd-4dbf-944b-c6f0fc9ad9b0",
+        "chatSessionId": "sess_fd03b90a-d4da-4dd3-bdc6-e2c3e6dcf501",
+        "timestamp": 1796300742025
+      },
+      {
+        "executionId": "e1627510-e7dd-4dbf-944b-c6f0fc9ad9b0",
+        "chatSessionId": "sess_fd03b90a-d4da-4dd3-bdc6-e2c3e6dcf501",
+        "timestamp": 1796301014442
+      }
+    ],
+    "1.2 Edit `.kiro/specs/plain-screen/design.md`": [
+      {
+        "executionId": "e1627510-e7dd-4dbf-944b-c6f0fc9ad9b0",
+        "chatSessionId": "sess_fd03b90a-d4da-4dd3-bdc6-e2c3e6dcf501",
+        "timestamp": 1796300742774
+      },
+      {
+        "executionId": "e1627510-e7dd-4dbf-944b-c6f0fc9ad9b0",
+        "chatSessionId": "sess_fd03b90a-d4da-4dd3-bdc6-e2c3e6dcf501",
+        "timestamp": 1796301015493
+      }
+    ]
+  }
+}
