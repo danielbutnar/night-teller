@@ -176,7 +176,7 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - `git status` shows only what is not yet committed. The files that this spec's branch changed, by name, are listed outside the tasks and recorded in the build log (`docs/kiro/log.md`), as `plain-screen` Requirement 13.19 has it.
     - _Requirements: 8.5, 9.17_
 
-- [ ] 8. Run `npm run accept` and record the result
+- [x] 8. Run `npm run accept` and record the result
   - Run `npm run accept`. If it prints `keys file missing`, report that and change nothing. Do not create, copy or fake a keys file. Do not open it. If it runs, report only what it prints.
   - Give the one-line record for `docs/kiro/log.md`: what changed and which tests cover it. The agent does not write that file.
   - _Requirements: 10.7_
