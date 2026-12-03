@@ -62,7 +62,7 @@ const mutation = fc.oneof(
   fc.record({ k: fc.constant('trail' as const), t: fc.constantFrom(...TRAILERS) }),
   fc.record({ k: fc.constant('lead' as const), n: fc.integer({ min: 1, max: 3 }) }),
 );
-type Mut = fc.ValueOf<typeof mutation>;
+type Mut = typeof mutation extends fc.Arbitrary<infer T> ? T : never;
 
 function apply(text: string, m: Mut): string {
   switch (m.k) {

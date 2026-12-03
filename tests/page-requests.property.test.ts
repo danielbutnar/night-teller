@@ -73,6 +73,9 @@ class FakeForm extends FakeElement {
   }
 }
 
+// Built once: the made-up texts are the same every case, so only the page is rebuilt per case.
+const MADE_UP_FILES = madeUpFiles(4);
+
 interface World {
   doc: FakeDocument;
   form: FakeForm;
@@ -84,7 +87,7 @@ interface World {
 }
 
 function makeWorld(): World {
-  const files = madeUpFiles(4);
+  const files = MADE_UP_FILES;
   const doc = new FakeDocument();
   const form = new FakeForm();
   const postcode = doc.createElement('input');

@@ -31,8 +31,8 @@ function withoutPaths(s: string): string {
   return t;
 }
 
-function labels(a: Record<string, ShownCell | unknown>): string[] {
-  return Object.values(a)
+function labels(a: object): string[] {
+  return Object.values(a as Record<string, unknown>)
     .filter((v): v is ShownCell => typeof v === 'object' && v !== null && 'label' in v)
     .map((c) => c.label);
 }

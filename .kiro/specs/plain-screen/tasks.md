@@ -267,8 +267,8 @@ Choices the design leaves open, made here:
     - Test "Req 15.8: no non-empty line of the Rule_File appears in any file of `src/`, `tests/` or `scripts/`, or in `index.html`": 15.5, 15.8. The failure message names the file and never prints the line. The test writes the Rule_Text into no output and no file. Lists the files of the three folders only, never `data/`.
     - _Requirements: 14.6, 15.5, 15.8, 14.8_
 
-- [ ] 14. Extend the name test to the new files
-  - [-] 14.1 Write `tests/source-hygiene-plain-screen.test.ts`, a new file
+- [x] 14. Extend the name test to the new files
+  - [x] 14.1 Write `tests/source-hygiene-plain-screen.test.ts`, a new file
     - Does not edit `tests/source-hygiene.test.ts` or any account-join test. Uses the same minimum cell length and reasoning as that test, stated in the file.
     - Test "Req 11.7, 11.8: no string of the name columns of `accounts.csv` or `trade-names.csv` appears in `src/page/*.ts`, `scripts/dev-server.mjs` or `index.html`": 11.7, 11.8. When it fails, the failure message names the file and the row number and never prints the cell's text.
     - Test "Req 12.4: no file of `src/page/` names the keys file, `data/timetables/` or `data/derived/`": 12.4, 12.5. Build the pattern from parts so that this test file does not name the keys file itself.
@@ -277,7 +277,7 @@ Choices the design leaves open, made here:
     - _Requirements: 11.6, 11.7, 11.8, 12.4, 12.5, 14.8_
 
 - [ ] 15. Checkpoint - Ensure all tests pass
-  - [~] 15.1 Run `npm run check` and `npm test`
+  - [-] 15.1 Run `npm run check` and `npm test`
     - Claim a pass only after seeing both pass in this session. Report any failing test and its smallest counterexample; do not weaken, skip or edit a test to make it pass. Ask Daniel if a test fails.
     - _Requirements: 13.12, 14.5, 14.6_
   - [~] 15.2 Check the untouched files with `git status`
