@@ -11,7 +11,7 @@ import { RULE_HEADING } from '../src/page/rule.js';
 import { computeAnswer, INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE } from '../src/answer/answer.js';
 import type { Answer, RejectedRequest } from '../src/answer/answer.js';
 import type { AccountRow } from '../src/accounts/read-accounts-table.js';
-import { makeRow, makeListed, makeListedAnswer, PAGE_DATES, PAGE_LEFT_OUT } from './page-generators.js';
+import { makeRow, makeListed, makeListedAnswer, normalTerms, PAGE_DATES, PAGE_LEFT_OUT } from './page-generators.js';
 
 const RULE = 'made-up rule text';
 
@@ -32,7 +32,14 @@ const asListed = (vm: ReturnType<typeof buildViewModel>) => {
   return vm;
 };
 
-// Pairs of (AccountRow key, view field) for the nine Shown_Cells.
+// The cell of a listed account by its view name. Bank, account name, page address and date read sit on the
+// account; the six terms cells sit under `terms` (account-terms) and are reached through normalTerms.
+const TOP = ['bankName', 'accountName', 'pageAddress', 'dateRead'];
+type Cell = { label: string; text: string };
+const viewCell = (a: object, key: string): Cell =>
+  TOP.includes(key) ? (a as Record<string, Cell>)[key] : (normalTerms(a) as unknown as Record<string, Cell>)[key];
+
+// Pairs of (AccountRow key, view field) for the ten Shown_Cells.
 const CELLS = [
   ['bankNameOnPage', 'bankName'],
   ['accountName', 'accountName'],
@@ -40,6 +47,7 @@ const CELLS = [
   ['feeWaivedHow', 'feeWaivedHow'],
   ['openingDeposit', 'openingDeposit'],
   ['overdraftRule', 'overdraftRule'],
+  ['pageSaysMeetsStandards', 'standards'],
   ['whoMayOpenOnPage', 'whoMayOpen'],
   ['pageAddress', 'pageAddress'],
   ['dateRead', 'dateRead'],
@@ -73,10 +81,10 @@ describe('page view model', () => {
     if (answer.kind !== 'listed') throw new Error();
     answer.listed.forEach((la, i) => {
       const row = rows.find((r) => r.row === la.row)!;
-      const v = vm.accounts[i] as unknown as Record<string, { label: string; text: string }>;
       for (const [rowKey, viewKey] of CELLS) {
-        expect(v[viewKey].text).toBe(expectCell(row[rowKey]));
-        expect(v[viewKey].label.length).toBeGreaterThan(0);
+        const c = viewCell(vm.accounts[i], viewKey);
+        expect(c.text).toBe(expectCell(row[rowKey]));
+        expect(c.label.length).toBeGreaterThan(0);
       }
       expect(vm.accounts[i].branchAddress).toEqual({
         street: la.nearestOffice.address,
@@ -84,7 +92,7 @@ describe('page view model', () => {
         zip: la.nearestOffice.zip,
       });
     });
-    const labels = vm.accounts[0] && CELLS.map(([, k]) => (vm.accounts[0] as unknown as Record<string, { label: string }>)[k].label);
+    const labels = CELLS.map(([, k]) => viewCell(vm.accounts[0], k).label);
     expect(new Set(labels).size).toBe(labels.length);
   });
 
@@ -110,8 +118,7 @@ describe('page view model', () => {
       }),
     ];
     const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
-    const v = vm.accounts[0] as unknown as Record<string, { text: string }>;
-    for (const [rowKey, viewKey] of CELLS) expect(v[viewKey].text).toBe(rows[0][rowKey]);
+    for (const [rowKey, viewKey] of CELLS) expect(viewCell(vm.accounts[0], viewKey).text).toBe(rows[0][rowKey]);
   });
 
   it('Req 3.3, 3.9: the distance is the Answer\'s own distance rounded to one decimal, in the Answer\'s order, with no "walking" or "door to door"', () => {
@@ -129,17 +136,17 @@ describe('page view model', () => {
     expect(dump(vm).split(DISTANCE_SENTENCE).length - 1).toBeLessThanOrEqual(1);
   });
 
-  it('Req 3.10, 3.11, 3.12: page_says_meets_standards, legal_name_on_page and other branch facts are not found in the view model', () => {
+  it('Req 3.10, 3.11, 3.12: page_says_meets_standards is found, and legal_name_on_page and other branch facts are not found, in the view model', () => {
     const { rows, answer } = three();
     const vm = asListed(buildViewModel(answer, rows, RULE, 'P', 'R'));
     const s = dump(vm);
     for (const r of rows) {
-      expect(s).not.toContain(r.pageSaysMeetsStandards);
+      expect(s).toContain(r.pageSaysMeetsStandards);
       expect(s).not.toContain(r.legalNameOnPage);
     }
     for (const n of ['424201', '987001', '36.123456', '115.654321']) expect(s).not.toContain(n);
     expect(Object.keys(vm.accounts[0]).sort()).toEqual(
-      ['accountName', 'bankDistanceKm', 'bankName', 'branchAddress', 'dateRead', 'feeWaivedHow', 'monthlyFee', 'openingDeposit', 'overdraftRule', 'pageAddress', 'whoMayOpen'].sort(),
+      ['accountName', 'bankDistanceKm', 'bankName', 'branchAddress', 'dateRead', 'pageAddress', 'terms'].sort(),
     );
     expect(Object.keys(vm.accounts[0].branchAddress).sort()).toEqual(['city', 'street', 'zip']);
   });
@@ -162,13 +169,13 @@ describe('page view model', () => {
       for (const [target] of CELLS) {
         const rows = [makeRow(1, { [target]: blank })];
         const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
-        const v = vm.accounts[0] as unknown as Record<string, { label: string; text: string }>;
         for (const [rowKey, viewKey] of CELLS) {
+          const c = viewCell(vm.accounts[0], viewKey);
           if (rowKey === target) {
-            expect(v[viewKey].text).toBe(EMPTY_CELL_TEXT);
-            expect(v[viewKey].label.length).toBeGreaterThan(0);
+            expect(c.text).toBe(EMPTY_CELL_TEXT);
+            expect(c.label.length).toBeGreaterThan(0);
           } else {
-            expect(v[viewKey].text).toBe(rows[0][rowKey]);
+            expect(c.text).toBe(rows[0][rowKey]);
           }
         }
       }
@@ -176,7 +183,7 @@ describe('page view model', () => {
     const longer = `see: ${EMPTY_CELL_TEXT}, and more`;
     const rows = [makeRow(1, { overdraftRule: longer })];
     const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
-    expect(vm.accounts[0].overdraftRule.text).toBe(longer);
+    expect(normalTerms(vm.accounts[0])!.overdraftRule.text).toBe(longer);
     expect(EMPTY_CELL_TEXT).toBe("not stated on the bank's page");
     expect(shownCell('lbl', '')).toEqual({ label: 'lbl', text: EMPTY_CELL_TEXT });
     expect(shownCell('lbl', ' ')).toEqual({ label: 'lbl', text: EMPTY_CELL_TEXT });
@@ -189,8 +196,8 @@ describe('page view model', () => {
     const answer = makeListedAnswer([makeListed(rows[2], 1), makeListed(rows[1], 2), makeListed(rows[0], 3)]);
     const vm = asListed(buildViewModel(answer, rows, RULE, 'P', 'R'));
     expect(WHO_HEADING).toBe("Who may open it, as the bank's page says");
-    expect(vm.accounts.map((a) => a.whoMayOpen.label)).toEqual([WHO_HEADING, WHO_HEADING, WHO_HEADING]);
-    expect(vm.accounts.map((a) => a.whoMayOpen.text)).toEqual([whos[2], EMPTY_CELL_TEXT, whos[0]]);
+    expect(vm.accounts.map((a) => normalTerms(a)!.whoMayOpen.label)).toEqual([WHO_HEADING, WHO_HEADING, WHO_HEADING]);
+    expect(vm.accounts.map((a) => normalTerms(a)!.whoMayOpen.text)).toEqual([whos[2], EMPTY_CELL_TEXT, whos[0]]);
     expect(vm.accounts.map((a) => a.accountName.text)).toEqual([rows[2].accountName, rows[1].accountName, rows[0].accountName]);
   });
 
@@ -274,7 +281,7 @@ describe('page view model', () => {
   const systemStrings = (): string[] => {
     const { rows, answer } = three();
     const vm = asListed(buildViewModel(answer, rows, 'RULE-TEXT-MARK', 'P', 'R'));
-    const labels = CELLS.map(([, k]) => (vm.accounts[0] as unknown as Record<string, { label: string }>)[k].label);
+    const labels = CELLS.map(([, k]) => viewCell(vm.accounts[0], k).label);
     const out = [DISCLAIMER, WHO_HEADING, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, RULE_HEADING, vm.ruleHeading, ...labels];
     for (const a of statements) if (a.kind !== 'listed') out.push(a.statement);
     return out;
@@ -292,7 +299,7 @@ describe('page view model', () => {
     const rows = [makeRow(1, { accountName: 'Free Checking, guaranteed', monthlyFee: 'no fee, no minimum, certified' })];
     const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
     expect(vm.accounts[0].accountName.text).toBe('Free Checking, guaranteed');
-    expect(vm.accounts[0].monthlyFee.text).toBe('no fee, no minimum, certified');
+    expect(normalTerms(vm.accounts[0])!.monthlyFee.text).toBe('no fee, no minimum, certified');
   });
 
   it('Req 11.11, 11.12: every "account" the System writes has "low-cost " before it, and the scan fails without it', () => {
@@ -314,8 +321,8 @@ describe('page view model', () => {
   it('Req 3.8: a made-up fee $5 and deposit $25 are shown as typed, with nothing added or classified', () => {
     const rows = [makeRow(1, { monthlyFee: '$5', openingDeposit: '$25' })];
     const vm = asListed(buildViewModel(makeListedAnswer([makeListed(rows[0], 1)]), rows, RULE, 'P', 'R'));
-    expect(vm.accounts[0].monthlyFee.text).toBe('$5');
-    expect(vm.accounts[0].openingDeposit.text).toBe('$25');
+    expect(normalTerms(vm.accounts[0])!.monthlyFee.text).toBe('$5');
+    expect(normalTerms(vm.accounts[0])!.openingDeposit.text).toBe('$25');
     expect(dump(vm)).not.toContain('$30');
     expect(dump(vm)).not.toMatch(/\$(?!5\b|25\b)\d+/);
   });

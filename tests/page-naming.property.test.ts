@@ -11,7 +11,7 @@ import { FILE_ORDER, firstFailure } from '../src/page/loading.js';
 import { RULE_HEADING } from '../src/page/rule.js';
 import { buildViewModel, DISCLAIMER, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, WHO_HEADING } from '../src/page/view-model.js';
 import type { ShownCell } from '../src/page/view-model.js';
-import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb } from './page-generators.js';
+import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeListed, makeListedAnswer, normalRowArb } from './page-generators.js';
 
 // Every "account" or "accounts" word must have "low-cost " right before it.
 function bare(s: string): string[] {
@@ -31,10 +31,15 @@ function withoutPaths(s: string): string {
   return t;
 }
 
+// Collects the labels of the cells on the account and, since account-terms, those inside `terms` (task 3.2).
 function labels(a: object): string[] {
-  return Object.values(a as Record<string, unknown>)
-    .filter((v): v is ShownCell => typeof v === 'object' && v !== null && 'label' in v)
-    .map((c) => c.label);
+  const out: string[] = [];
+  for (const v of Object.values(a as Record<string, unknown>)) {
+    if (typeof v !== 'object' || v === null) continue;
+    if ('label' in v) out.push((v as ShownCell).label);
+    else if ('terms' in a && v === (a as { terms: unknown }).terms) out.push(...labels(v));
+  }
+  return out;
 }
 
 function buttonLabel(): string {
@@ -49,6 +54,30 @@ describe('Property 17: "account" is always preceded by "low-cost "', () => {
     expect(bare('Show an account')).toHaveLength(1);
     expect(bare('Accounts here')).toHaveLength(1);
     expect(bare('the low-cost account and low-cost accounts')).toEqual([]);
+  });
+
+  it('Req 9.17: the label walk reaches every label of a normal row, the terms labels included', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: 9 }),
+        normalRowArb(1),
+        (n, row) => {
+          // Distinct made-up row; the view is built from the generated normal row.
+          const answer = makeListedAnswer([makeListed(row, n)]);
+          const vm = buildViewModel(answer, [row], 'rule', 'p', 'r');
+          expect(vm.kind).toBe('listed');
+          if (vm.kind !== 'listed') return;
+          const found = labels(vm.accounts[0]);
+          // The nine labels the plain screen shows (bank, account, fee, waived, deposit, overdraft, who, page address,
+          // date read) and the one the Standards_Cell adds; all ten are distinct.
+          expect(found).toHaveLength(10);
+          expect(new Set(found).size).toBe(10);
+          expect(found).toContain(WHO_HEADING);
+          expect(found).toContain("Does the bank's page say this low-cost account meets the national account standards?");
+        },
+      ),
+      { numRuns: 100 },
+    );
   });
 
   it('Req 11.11: constants, the heading and the button label hold no bare "account"', () => {

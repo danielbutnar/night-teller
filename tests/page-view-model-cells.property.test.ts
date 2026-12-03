@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { buildViewModel, shownCell, EMPTY_CELL_TEXT, WHO_HEADING } from '../src/page/view-model.js';
 import type { AccountRow } from '../src/accounts/read-accounts-table.js';
-import { anyCellArb, listedCaseArb } from './page-generators.js';
+import { anyCellArb, listedCaseArb, normalTerms } from './page-generators.js';
 
 const RUNS = { numRuns: 1000 };
 // The wording is fixed by the requirements, so it is written here, not read from the code under test.
@@ -13,7 +13,7 @@ const EMPTY_TEXT = "not stated on the bank's page";
 // Expected text, derived from the raw cell alone.
 const expectedText = (raw: string): string => (raw.trim() === '' ? EMPTY_TEXT : raw);
 
-type CellKey = 'bankName' | 'accountName' | 'monthlyFee' | 'feeWaivedHow' | 'openingDeposit' | 'overdraftRule' | 'whoMayOpen' | 'pageAddress' | 'dateRead';
+type CellKey = 'bankName' | 'accountName' | 'monthlyFee' | 'feeWaivedHow' | 'openingDeposit' | 'overdraftRule' | 'standards' | 'whoMayOpen' | 'pageAddress' | 'dateRead';
 const SOURCE: Array<[CellKey, keyof AccountRow]> = [
   ['bankName', 'bankNameOnPage'],
   ['accountName', 'accountName'],
@@ -21,6 +21,7 @@ const SOURCE: Array<[CellKey, keyof AccountRow]> = [
   ['feeWaivedHow', 'feeWaivedHow'],
   ['openingDeposit', 'openingDeposit'],
   ['overdraftRule', 'overdraftRule'],
+  ['standards', 'pageSaysMeetsStandards'],
   ['whoMayOpen', 'whoMayOpenOnPage'],
   ['pageAddress', 'pageAddress'],
   ['dateRead', 'dateRead'],
@@ -49,11 +50,19 @@ describe('page view model cells (property)', () => {
         expect(vm.kind).toBe('listed');
         if (vm.kind !== 'listed') return;
         expect(vm.accounts.length).toBe(rows.length);
+        const top: CellKey[] = ['bankName', 'accountName', 'pageAddress', 'dateRead'];
+        type Cell = { label: string; text: string };
         vm.accounts.forEach((acc, i) => {
+          const r = rows[i];
+          // Only normal rows here; Unread_Rows (page_address or date_read blank) are covered by Property 19 (task 4.1).
+          if (r.pageAddress.trim() === '' || r.dateRead.trim() === '') return;
+          const terms = normalTerms(acc) as unknown as Record<string, Cell> | undefined;
+          expect(terms).toBeDefined();
           for (const [viewKey, rowKey] of SOURCE) {
-            expect(acc[viewKey].text).toBe(expectedText(rows[i][rowKey] as string));
+            const cell = top.includes(viewKey) ? (acc as unknown as Record<string, Cell>)[viewKey] : terms![viewKey];
+            expect(cell.text).toBe(expectedText(r[rowKey] as string));
           }
-          expect(acc.whoMayOpen.label).toBe(WHO_HEADING);
+          expect(terms!.whoMayOpen.label).toBe(WHO_HEADING);
         });
       }),
       RUNS,

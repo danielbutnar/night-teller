@@ -10,7 +10,7 @@ import {
   WHO_HEADING,
 } from '../src/page/view-model.js';
 import { RULE_HEADING } from '../src/page/rule.js';
-import { listedCaseArb } from './page-generators.js';
+import { listedCaseArb, normalTerms } from './page-generators.js';
 
 const RULE_TEXT = 'made-up rule text';
 const POSTCODE_MSG = 'made-up postcode message';
@@ -59,14 +59,20 @@ describe('Property 4: Bank_Distance display', () => {
           RULE_HEADING,
         ];
         if (vm.kind === 'listed') {
-          for (const a of vm.accounts) {
-            for (const c of [
-              a.bankName, a.accountName, a.monthlyFee, a.feeWaivedHow, a.openingDeposit,
-              a.overdraftRule, a.whoMayOpen, a.pageAddress, a.dateRead,
-            ]) {
+          vm.accounts.forEach((a, i) => {
+            // The terms cells are reached through normalTerms; an Unread_Row has none.
+            const t = normalTerms(a);
+            if (answer.kind === 'listed') {
+              const src = rows.find((r) => r.row === answer.listed[i].row)!;
+              if (src.pageAddress.trim() !== '' && src.dateRead.trim() !== '') {
+                expect(t, 'a normal row must carry its terms cells').toBeDefined();
+              }
+            }
+            const terms = t ? [t.monthlyFee, t.feeWaivedHow, t.openingDeposit, t.overdraftRule, t.whoMayOpen, t.standards] : [];
+            for (const c of [a.bankName, a.accountName, ...terms, a.pageAddress, a.dateRead]) {
               system.push(c.label); // labels are System text; cell text is the bank's
             }
-          }
+          });
         }
         for (const s of system) for (const re of FORBIDDEN) expect(s).not.toMatch(re);
       }),
