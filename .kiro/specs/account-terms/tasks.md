@@ -56,20 +56,20 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Make-up data only: no bank name, no real figure. Do not edit `tests/answer-generators.ts`.
     - _Requirements: 1.6, 2.5, 3.6, 9.17_
 
-- [ ] 3. Show the Standards_Cell on a normal row (`view-model.ts`, `dom.ts`)
-  - [ ] 3.1 Change the `plain-screen` tests of the view model that name the cell
+- [x] 3. Show the Standards_Cell on a normal row (`view-model.ts`, `dom.ts`)
+  - [x] 3.1 Change the `plain-screen` tests of the view model that name the cell
     - `tests/page-view-model.test.ts`: change the test "Req 3.10, 3.11, 3.12" so it finds each row's `pageSaysMeetsStandards` text and does not find `legalNameOnPage` (criterion 6); the key list becomes `accountName`, `bankDistanceKm`, `bankName`, `branchAddress`, `dateRead`, `pageAddress`, `terms`. Change the other tests of the file only by their access path (`terms.monthlyFee` etc., through `normalTerms`) and let `CELLS` hold the standards pair.
     - `tests/page-view-model-cells.property.test.ts`: add `['standards', 'pageSaysMeetsStandards']` to `SOURCE`; reach the terms cells through `normalTerms` and compare only normal rows (Unread_Rows come in task 4.1).
     - `tests/page-view-model-excluded.property.test.ts`: Property 3 now finds the `meets` markers of the listed rows and does not find the `legal` markers, the extra rows' markers or the left-out counts (criterion 18). The last line (`XQZ-EXCL-` found nowhere) stops holding for the `meets` markers: narrow it to the markers that must not appear.
     - Run them and see them fail on the present code. Report the failing output. Do not weaken, skip or rewrite a test to make it pass.
     - _Requirements: 1.1, 1.3, 1.5, 9.6, 9.17, 9.18, 9.19_
-  - [ ] 3.2 Change the access path in the three other `plain-screen` tests
+  - [x] 3.2 Change the access path in the three other `plain-screen` tests
     - `tests/page-view-model-banned.property.test.ts`: `cellLabels` and the test "Req 11.2, 11.10" read the terms cells through `normalTerms`.
     - `tests/page-view-model-distance.property.test.ts`: the label list of the second test does the same.
     - `tests/page-naming.property.test.ts`: `labels()` also collects the labels inside `terms`, so no terms label is skipped. Add a check that its label walk reaches all nine labels of a normal row, so that a later change cannot make it skip them without a failure (Requirement 9.17).
     - What the tests assert does not change. Run them and see them fail on the present code.
     - _Requirements: 9.17, 9.19_
-  - [ ] 3.3 Write `tests/account-terms-standards.test.ts`
+  - [x] 3.3 Write `tests/account-terms-standards.test.ts`
     - Made-up tables only; expected entries are derived from the inputs by a separate calculation (Requirement 1.7).
     - Test "account-terms Req 1.1, 1.2: the Standards_Heading stands exactly once under each normal account, with the page address and the date read, and is exactly `Does the bank's page say this low-cost account meets the national account standards?`": 1.1, 1.2.
     - Test "account-terms Req 1.3, 1.6: a Standards_Cell of yes, no, end spaces, doubled spaces and mixed case is shown character for character": 1.3, 1.6.
@@ -79,24 +79,24 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Test "account-terms Req 2.3, 2.4, 2.5: a cell of no is shown as no and no System sentence says the account does or does not meet the standards": 2.3, 2.4, 2.5.
     - Run it and see it fail on the present code.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 2.1, 2.2, 2.3, 2.4, 2.5_
-  - [ ] 3.4 Write `tests/account-terms-render.test.ts`
+  - [x] 3.4 Write `tests/account-terms-render.test.ts`
     - Uses `tests/page-fake-dom.ts`. Made-up data only.
     - Test "account-terms Req 4.1, 4.2, 4.4: each terms cell in turn holding free, no fee, no minimum, certified, a made-up web address, angle brackets with an ampersand, or the sentence you will be accepted appears unchanged under its own label, with no flag": 4.1, 4.2, 4.4.
     - Test "account-terms Req 4.3, 7.3: the Standards_Cell holding a web address, angle brackets, an ampersand or a script-shaped text is plain text, in no link, and `innerHTML` is never set": 4.3, 7.3.
     - Test "account-terms Req 1.1: the Standards_Heading and its cell render in the same entry as the page address and the date read": 1.1.
     - Run it and see it fail on the present code.
     - _Requirements: 1.1, 4.1, 4.2, 4.3, 4.4, 7.3_
-  - [ ] 3.5 Change `tests/page-render-markup.property.test.ts`
+  - [x] 3.5 Change `tests/page-render-markup.property.test.ts`
     - Criterion 10: `rowWith` also plants a hostile text in `pageSaysMeetsStandards` (a tenth cell, `p[9]`), the generator arrays grow to ten, and the text check covers it. Keep `normalRowArb`-like rows by the non-blank `pageAddress` and `dateRead` that `hostileArb` already gives.
     - Run it and see it fail on the present code. Do not loosen the property.
     - _Requirements: 4.3, 7.3, 9.10, 9.17, 9.19_
-  - [ ] 3.6 Implement the Standards_Cell in `src/page/view-model.ts` and `src/page/dom.ts`
+  - [x] 3.6 Implement the Standards_Cell in `src/page/view-model.ts` and `src/page/dom.ts`
     - `view-model.ts`: export `STANDARDS_HEADING` (exactly as the Glossary gives it). Change `ListedAccountView`: the five terms cells and `whoMayOpen` move under `terms: { unread: false; monthlyFee; feeWaivedHow; openingDeposit; overdraftRule; whoMayOpen; standards }`, with `standards` from `shownCell(STANDARDS_HEADING, r.pageSaysMeetsStandards)`. Only the `unread: false` branch exists in this task; task 4.3 adds the other. `legalNameOnPage` stays unread by `src/page/`.
     - `dom.ts`: `accountItem` reads the terms through `a.terms` and writes the standards line with the existing `cellLine`, before the page address and the date read. `textContent` and text nodes only.
     - Comments on the new code say "not run" (Requirement 10.1). Edit no other file of `src/`.
     - Run the tests of 3.1 to 3.5 and see them pass. Then run `npm test`.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.4, 4.1, 4.2, 4.3, 7.3, 10.1_
-  - [ ] 3.7 Write `tests/account-terms-standards.property.test.ts`
+  - [x] 3.7 Write `tests/account-terms-standards.property.test.ts`
     - **Property 18: The Standards_Cell is copied character for character, or replaced exactly when empty, for any non-Unread row.** At least 1,000 cases. Rows from `normalRowArb`; expected text from the raw cell alone. Validates 1.3, 2.1, 2.2, 2.3.
     - Property 20 is `plain-screen`'s Property 3 as task 3.1 changes it, and its extra case (the markers of rows not listed are looked for and not found) is already in it. This task holds Property 18 only.
     - _Requirements: 1.3, 2.1, 2.2, 2.3_

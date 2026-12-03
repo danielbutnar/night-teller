@@ -158,11 +158,13 @@ function accountItem(doc: Document, a: ListedAccountView): HTMLElement {
     make(doc, 'div', `Branch: ${a.branchAddress.street}, ${a.branchAddress.city} ${a.branchAddress.zip}`, 'cell'),
   );
   li.appendChild(make(doc, 'div', `Distance (km): ${a.bankDistanceKm}`, 'cell'));
-  li.appendChild(cellLine(doc, a.monthlyFee));
-  li.appendChild(cellLine(doc, a.feeWaivedHow));
-  li.appendChild(cellLine(doc, a.openingDeposit));
-  li.appendChild(cellLine(doc, a.overdraftRule));
-  li.appendChild(cellLine(doc, a.whoMayOpen));
+  li.appendChild(cellLine(doc, a.terms.monthlyFee));
+  li.appendChild(cellLine(doc, a.terms.feeWaivedHow));
+  li.appendChild(cellLine(doc, a.terms.openingDeposit));
+  li.appendChild(cellLine(doc, a.terms.overdraftRule));
+  li.appendChild(cellLine(doc, a.terms.whoMayOpen));
+  // Not run: the standards line has not been seen in a browser.
+  li.appendChild(cellLine(doc, a.terms.standards));
   li.appendChild(cellLine(doc, a.pageAddress));
   li.appendChild(cellLine(doc, a.dateRead));
   return li;

@@ -11,15 +11,17 @@ import { FILE_ORDER, firstFailure } from '../src/page/loading.js';
 import { RULE_HEADING } from '../src/page/rule.js';
 import { buildViewModel, DISCLAIMER, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, WHO_HEADING } from '../src/page/view-model.js';
 import type { ShownCell } from '../src/page/view-model.js';
-import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb } from './page-generators.js';
+import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeListed, makeListedAnswer, makeRow, normalTerms } from './page-generators.js';
 
 // Every "account" or "accounts" word must have "low-cost " right before it.
-function bare(s: string): string[] {
+// One occurrence of the exact phrase "national account standards" is allowed (Req 5.3, 5.4; design Property 24).
+function bare(original: string): string[] {
+  const s = original.replace('national account standards', '');
   const out: string[] = [];
   const re = /\baccounts?\b/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(s)) !== null) {
-    if (s.slice(Math.max(0, m.index - 9), m.index).toLowerCase() !== 'low-cost ') out.push(s);
+    if (s.slice(Math.max(0, m.index - 9), m.index).toLowerCase() !== 'low-cost ') out.push(original);
   }
   return out;
 }
@@ -31,10 +33,17 @@ function withoutPaths(s: string): string {
   return t;
 }
 
+// Labels of every ShownCell on the account, and of every ShownCell inside `terms` (account-terms Req 9.17),
+// so no terms label is skipped.
 function labels(a: object): string[] {
-  return Object.values(a as Record<string, unknown>)
-    .filter((v): v is ShownCell => typeof v === 'object' && v !== null && 'label' in v)
-    .map((c) => c.label);
+  const cells = (o: object): ShownCell[] =>
+    Object.values(o as Record<string, unknown>).filter(
+      (v): v is ShownCell => typeof v === 'object' && v !== null && 'label' in v,
+    );
+  const out = cells(a).map((c) => c.label);
+  const terms = (a as { terms?: object }).terms;
+  if (typeof terms === 'object' && terms !== null) out.push(...cells(terms).map((c) => c.label));
+  return out;
 }
 
 function buttonLabel(): string {
@@ -67,6 +76,24 @@ describe('Property 17: "account" is always preceded by "low-cost "', () => {
       }),
       { numRuns: 100 },
     );
+  });
+
+  it('Req 9.17: the label walk reaches all ten labels of a normal row, so none is skipped unseen', () => {
+    const row = makeRow(1);
+    const vm = buildViewModel(makeListedAnswer([makeListed(row, 1)]), [row], 'rule', 'p', 'r');
+    expect(vm.kind).toBe('listed');
+    if (vm.kind !== 'listed') return;
+    const view = vm.accounts[0];
+    expect(normalTerms(view), 'a normal row carries its terms cells').toBeDefined();
+    const found = labels(view);
+    // The task text said nine; a normal row has 4 direct labels + 6 terms labels (incl. standards) = 10.
+    expect(found).toHaveLength(10);
+    expect(new Set(found).size).toBe(10);
+    // Six of the ten labels sit inside `terms`, so a walk that ignores `terms` would find four.
+    const t = normalTerms(view)!;
+    for (const c of [t.monthlyFee, t.feeWaivedHow, t.openingDeposit, t.overdraftRule, t.whoMayOpen, t.standards]) {
+      expect(found).toContain(c.label);
+    }
   });
 
   it('Req 11.12: the two postcode-answer statements, as computeAnswer gives them, hold no bare "account"', () => {

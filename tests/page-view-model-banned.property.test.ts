@@ -10,7 +10,7 @@ import { INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE } from '../src/page/req
 import { FILE_ORDER, firstFailure } from '../src/page/loading.js';
 import { buildViewModel, DISCLAIMER, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, WHO_HEADING } from '../src/page/view-model.js';
 import type { ShownCell } from '../src/page/view-model.js';
-import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeRow } from './page-generators.js';
+import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeRow, normalTerms } from './page-generators.js';
 
 const BANNED_WORDS = ['free', 'no fee', 'no minimum', 'certified', 'guaranteed', 'every account', 'all banks', 'door to door'];
 const FORBIDDEN_CLAIMS: RegExp[] = [/\bevery\b/i, /eligib/i, /\bqualif/i, /recommend/i, /\bbest\b/i, /\bapproved?\b/i, /\bwalking\b/i, /\bdoor\b/i, /\bwill accept/i];
@@ -22,11 +22,21 @@ function violations(s: string): string[] {
   return out;
 }
 
-function cellLabels(a: {
-  bankName: ShownCell; accountName: ShownCell; monthlyFee: ShownCell; feeWaivedHow: ShownCell;
-  openingDeposit: ShownCell; overdraftRule: ShownCell; whoMayOpen: ShownCell; pageAddress: ShownCell; dateRead: ShownCell;
-}): string[] {
-  return [a.bankName, a.accountName, a.monthlyFee, a.feeWaivedHow, a.openingDeposit, a.overdraftRule, a.whoMayOpen, a.pageAddress, a.dateRead].map((c) => c.label);
+// The terms cells sit under `terms` and are read through normalTerms. A row whose page_address and date_read are
+// both non-blank is a normal row, so its terms must be reachable (account-terms Req 9.17): a missing `terms` fails
+// here instead of silently skipping those labels.
+function cellLabels(
+  a: { bankName: ShownCell; accountName: ShownCell; pageAddress: ShownCell; dateRead: ShownCell },
+  row: { pageAddress: string; dateRead: string },
+): string[] {
+  const direct = [a.bankName, a.accountName, a.pageAddress, a.dateRead].map((c) => c.label);
+  const t = normalTerms(a);
+  if (row.pageAddress.trim() !== '' && row.dateRead.trim() !== '') {
+    expect(t, 'a normal row must carry its terms cells').toBeDefined();
+  }
+  if (t === undefined) return direct;
+  const termsLabels = [t.monthlyFee, t.feeWaivedHow, t.openingDeposit, t.overdraftRule, t.whoMayOpen, t.standards].map((c) => c.label);
+  return [...direct, ...termsLabels];
 }
 
 const bannedCellArb = fc
@@ -52,7 +62,7 @@ describe('Property 11: no Banned_Word and no forbidden claim in System-written s
         const vm = buildViewModel(c.answer, c.rows, rule, INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE);
         expect(vm.kind).toBe('listed');
         if (vm.kind !== 'listed') return;
-        const system = [DISCLAIMER, WHO_HEADING, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, vm.ruleHeading, ...vm.accounts.flatMap(cellLabels)];
+        const system = [DISCLAIMER, WHO_HEADING, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, vm.ruleHeading, ...vm.accounts.flatMap((a, i) => cellLabels(a, c.rows[i]))];
         for (const s of system) expect(violations(s), s).toEqual([]);
       }),
       { numRuns: 100 },
@@ -116,8 +126,10 @@ describe('Property 11: no Banned_Word and no forbidden claim in System-written s
         expect(vm.kind).toBe('listed');
         if (vm.kind !== 'listed') return;
         expect(vm.accounts[0].accountName.text).toBe(name);
-        expect(vm.accounts[0].monthlyFee.text).toBe(fee);
-        expect(vm.accounts[0].whoMayOpen.text).toBe(fee);
+        const terms = normalTerms(vm.accounts[0]);
+        expect(terms).toBeDefined();
+        expect(terms?.monthlyFee.text).toBe(fee);
+        expect(terms?.whoMayOpen.text).toBe(fee);
         expect(vm.ruleText).toBe(rule);
       }),
       { numRuns: 100 },
