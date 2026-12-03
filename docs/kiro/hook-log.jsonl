@@ -393,3 +393,13 @@
 {"time":"2026-12-03T08:51:42.142Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-12-03T08:57:55.013Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-12-03T08:58:37.197Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-03T09:07:17.603Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-03T09:07:20.039Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-03T09:07:20.519Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-03T09:07:22.570Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-03T09:07:22.684Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-03T09:11:28.797Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-03T09:11:58.970Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-03T09:13:52.043Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-03T09:13:56.901Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-03T09:15:24.468Z","hook":"Guard shell writes","tool":"shell","result":"refused"}

@@ -65,11 +65,12 @@ function assertRefusedUnread(stdin) {
   const lines = r.logged.trim().split('\n');
   assert.equal(lines.length, 1, 'exactly one log line');
   const entry = JSON.parse(lines[0]);
-  assert.deepEqual(Object.keys(entry).sort(), ['hook', 'path', 'result', 'time']);
+  assert.deepEqual(Object.keys(entry).filter((k) => k !== 'shape').sort(), ['hook', 'path', 'result', 'time']);
   assert.equal(entry.hook, 'Guard the keys');
   assert.equal(entry.path, 'unread');
   assert.equal(entry.result, 'refused');
   assert.ok(!Number.isNaN(Date.parse(entry.time)), 'the time can be read');
+  return { entry, logged: r.logged };
 }
 
 test('refuses an event that cannot be read as JSON', () => assertRefusedUnread('this is not json'));
@@ -181,4 +182,50 @@ test('passes a read of a source file of this repository by its full path', () =>
 
 test('passes a read of a file outside this repository', () => {
   assertPassed(readEvent(join(outsideDir, 'notes.txt')));
+});
+
+// The shape of an unreadable event.
+test('shape 1: toolName and toolInput show types, and the value only of toolName', () => {
+  const { entry } = assertRefusedUnread(JSON.stringify({ toolName: 'load_resource', toolInput: { id: 'tool::x::y' } }));
+  assert.deepEqual(entry.shape, {
+    toolName: { type: 'string', value: 'load_resource' },
+    toolInput: { type: 'object' },
+    'toolInput.id': { type: 'string' },
+  });
+  assert.ok(!JSON.stringify(entry).includes('tool::x::y'));
+});
+
+test('shape 2: a value under a key that does not end in name is never logged', () => {
+  const { entry, logged } = assertRefusedUnread(JSON.stringify({ tool_input: { id: 'MARKER-7f3a-value' } }));
+  assert.equal(entry.shape['tool_input.id'].type, 'string');
+  assert.ok(!logged.includes('MARKER-7f3a'), 'the marker is not in the log');
+});
+
+test('shape 3: a key ending in name, in any case, logs its value up to 64 characters and not 65', () => {
+  const long = 'x'.repeat(65);
+  const a = assertRefusedUnread(JSON.stringify({ toolName: long }));
+  assert.deepEqual(a.entry.shape, { toolName: { type: 'string' } });
+  assert.ok(!a.logged.includes(long));
+  const ok = 'y'.repeat(64);
+  const b = assertRefusedUnread(JSON.stringify({ TOOLNAME: ok, count: 3, flag: true, none: null, list: [] }));
+  assert.deepEqual(b.entry.shape, {
+    TOOLNAME: { type: 'string', value: ok },
+    count: { type: 'number' },
+    flag: { type: 'boolean' },
+    none: { type: 'null' },
+    list: { type: 'array' },
+  });
+});
+
+test('shape 3b: key paths stop at three levels, and a name key holding a number has no value', () => {
+  const { entry } = assertRefusedUnread(JSON.stringify({ a: { b: { c: { d: 1 } } }, aName: 5 }));
+  assert.deepEqual(Object.keys(entry.shape).sort(), ['a', 'a.b', 'a.b.c', 'aName']);
+  assert.deepEqual(entry.shape.aName, { type: 'number' });
+});
+
+test('shape 4: input that is not JSON logs json false and its length, and none of its text', () => {
+  const text = 'not json MARKER-7f3a here';
+  const { entry, logged } = assertRefusedUnread(text);
+  assert.deepEqual(entry.shape, { json: false, length: text.length });
+  assert.ok(!logged.includes('MARKER-7f3a'), 'the marker is not in the log');
 });
