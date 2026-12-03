@@ -214,7 +214,7 @@ Choices the design leaves open, made here:
     - **Property 13: The set of requested files never grows beyond the fixed list and never varies with the boxes.** At least 100 cases. Generated submit sequences with valid, invalid and empty boxes. Validates 12.3, 12.4, 12.5, 12.7, 12.9.
     - _Requirements: 12.3, 12.4, 12.5, 12.7, 12.9_
 
-- [ ] 10. The page (`index.html`)
+- [x] 10. The page (`index.html`)
   - [x] 10.1 Write example tests in `tests/page-index.test.ts`
     - Reads the repository's own `index.html` as text, and no other file. Written before task 10.2.
     - Test "Req 1.1, 1.2, 1.6: one text input and one number input, each with a `label for`, the reach labelled 'kilometres'": 1.1, 1.2, 1.6.
@@ -229,11 +229,11 @@ Choices the design leaves open, made here:
     - As the design gives it. Holds none of the Rule_Text's words and no bank name. Uses only relative addresses.
     - Demo path: step 2 and part of step 6. After this task and tasks 9 and 11, the page is built with `npm run build`, served with `npm run dev` and opened by hand, outside the tasks, and noted in the build log. Not run until the Hand_Check.
     - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 6.2, 6.3, 9.10, 11.7, 13.11, 13.14, 13.15, 14.1, 15.5_
-  - [~] 10.3 Write `tests/page-naming.property.test.ts`
+  - [x] 10.3 Write `tests/page-naming.property.test.ts`
     - **Property 17: No System-written sentence, label or heading says "account" without "low-cost" before it.** At least 100 cases. Strings gathered from the exported constants, the labels of generated Answers, the two `postcode-answer` statements (none nearby, and postcode not in the gazetteer) as the Answer gives them, the `firstFailure` messages for generated failure subsets, and the button label read from `index.html`. Validates 11.11, 11.12.
     - _Requirements: 11.11, 11.12_
 
-- [ ] 11. The Dev_Server (`scripts/dev-server.mjs`)
+- [x] 11. The Dev_Server (`scripts/dev-server.mjs`)
   - [x] 11.1 Write example tests in `tests/dev-server.test.ts`
     - Starts `createServer` on a free loopback port with a made-up root under a temporary path: a made-up `keys.csv`, `accounts.csv`, `trade-names.csv`, `low-cost-rule.txt`, `index.html`, a file under `dist/` and a file under `data/cache/`. It never reads the repository's `data/`, the real Rule_File or the real Keys_File, and makes no call to any other site.
     - Test "Req 13.3: the page, a `dist/` file, a `data/cache/` file and the three named `data/accounts/` files are served": 13.3.
@@ -246,29 +246,29 @@ Choices the design leaves open, made here:
     - Node's `http` only. The whitelist is fixed. `main` uses port 5173 unless `PORT` is set, stops with a plain message when the port is taken, and runs only when the file is the entry point. Never started by a test against the repository's `data/`.
     - Demo path: serves step 2 and part of step 6. Not run until the Hand_Check.
     - _Requirements: 13.3, 13.4, 13.5, 13.6, 13.7_
-  - [~] 11.3 Write `tests/dev-server.property.test.ts`
+  - [x] 11.3 Write `tests/dev-server.property.test.ts`
     - **Property 14: The Dev_Server never serves a file outside its whitelist, for any way of writing a forbidden path.** At least 100 cases. Generated traversal depth, percent-encoding, backslash runs and case variants aimed at `keys.csv`, a near-miss of `low-cost-rule.txt` and other names under `data/accounts/`; the three exact whitelisted paths resolve. Calls `resolveServedPath` directly.
     - _Requirements: 13.3, 13.5_
-  - [~] 11.4 Write `tests/page-addresses.property.test.ts`
+  - [x] 11.4 Write `tests/page-addresses.property.test.ts`
     - **Property 15: Every address the page or its build asks for is relative.** At least 100 cases. Each address (the script source of `index.html` and `resolveFileUrl` of each `FILE_ORDER` path) is resolved against `http://127.0.0.1:5173/night-teller/index.html`, stays under `/night-teller/`, and with that prefix removed is an entry of `SERVED`.
     - _Requirements: 13.14, 13.15, 13.16_
 
-- [ ] 12. Test the build
-  - [~] 12.1 Write `tests/page-build.test.ts`
+- [x] 12. Test the build
+  - [x] 12.1 Write `tests/page-build.test.ts`
     - Runs `tsc -p tsconfig.page.json` as a child process with `--outDir` set to a temporary folder. It never writes the repository's `dist/`. Test timeout 90000 ms.
     - Test "Req 13.1, 13.13: the build succeeds and `dom.js` exists under the temporary `page/` folder": 13.1, 13.13.
     - Test "Req 13.15, 13.16: the emitted modules' import specifiers are relative, with no leading slash, scheme or host": 13.15, 13.16.
     - Test "Req 13.1: the emitted files hold no import of a `node:` module": 13.1.
     - _Requirements: 13.1, 13.13, 13.15, 13.16, 14.8_
 
-- [ ] 13. Keep the rule's words out of the code
-  - [~] 13.1 Write `tests/rule-words.test.ts`
+- [x] 13. Keep the rule's words out of the code
+  - [x] 13.1 Write `tests/rule-words.test.ts`
     - The one test allowed to read `data/accounts/low-cost-rule.txt`: by that path alone, with no listing and no pattern of `data/accounts/`, and no other file there (Requirement 14.6).
     - Test "Req 15.8: no non-empty line of the Rule_File appears in any file of `src/`, `tests/` or `scripts/`, or in `index.html`": 15.5, 15.8. The failure message names the file and never prints the line. The test writes the Rule_Text into no output and no file. Lists the files of the three folders only, never `data/`.
     - _Requirements: 14.6, 15.5, 15.8, 14.8_
 
 - [ ] 14. Extend the name test to the new files
-  - [~] 14.1 Write `tests/source-hygiene-plain-screen.test.ts`, a new file
+  - [-] 14.1 Write `tests/source-hygiene-plain-screen.test.ts`, a new file
     - Does not edit `tests/source-hygiene.test.ts` or any account-join test. Uses the same minimum cell length and reasoning as that test, stated in the file.
     - Test "Req 11.7, 11.8: no string of the name columns of `accounts.csv` or `trade-names.csv` appears in `src/page/*.ts`, `scripts/dev-server.mjs` or `index.html`": 11.7, 11.8. When it fails, the failure message names the file and the row number and never prints the cell's text.
     - Test "Req 12.4: no file of `src/page/` names the keys file, `data/timetables/` or `data/derived/`": 12.4, 12.5. Build the pattern from parts so that this test file does not name the keys file itself.

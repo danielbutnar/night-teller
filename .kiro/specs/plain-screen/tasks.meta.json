@@ -27,6 +27,14 @@
     "9.4 Write `tests/page-requests.property.test.ts`": {
       "status": "passed",
       "lastRunTimestamp": 1796256985432
+    },
+    "10.3 Write `tests/page-naming.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796258006613
+    },
+    "11.3 Write `tests/dev-server.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796258040146
     }
   },
   "executionHistory": {
@@ -647,6 +655,16 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796250792520
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796257748687
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796258384256
       }
     ],
     "11.1 Write example tests in `tests/dev-server.test.ts`": [
@@ -688,6 +706,16 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796250793894
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796257752865
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796258381976
       }
     ],
     "11.4 Write `tests/page-addresses.property.test.ts`": [
@@ -695,6 +723,16 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796250794367
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796257756378
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796258375700
       }
     ],
     "12.1 Write `tests/page-build.test.ts`": [
@@ -702,6 +740,16 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796250794818
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796257758514
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796258377802
       }
     ],
     "13.1 Write `tests/rule-words.test.ts`": [
@@ -709,6 +757,16 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796250795301
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796257761453
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796258379926
       }
     ],
     "14.1 Write `tests/source-hygiene-plain-screen.test.ts`, a new file": [
@@ -716,6 +774,11 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796250795753
+      },
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796258455240
       }
     ],
     "15.1 Run `npm run check` and `npm test`": [
@@ -800,6 +863,34 @@
         "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
         "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
         "timestamp": 1796257082036
+      }
+    ],
+    "12. Test the build": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796258378723
+      }
+    ],
+    "13. Keep the rule's words out of the code": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796258380937
+      }
+    ],
+    "11. The Dev_Server (`scripts/dev-server.mjs`)": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796258383082
+      }
+    ],
+    "10. The page (`index.html`)": [
+      {
+        "executionId": "0f677b1a-ef9b-455c-810f-21b8fb09adb7",
+        "chatSessionId": "sess_7a9d97cb-9007-4cf8-9eb9-371f1a6b100e",
+        "timestamp": 1796258385292
       }
     ]
   }
