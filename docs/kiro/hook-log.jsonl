@@ -442,3 +442,5 @@
 {"time":"2026-12-03T12:31:58.928Z","hook":"Tests after task","task":"1.2","passed":false,"testsPassed":516,"testsFailed":1}
 {"time":"2026-12-03T12:34:29.804Z","hook":"Guard the keys","path":"unread","result":"refused","shape":{"session_id":{"type":"string"},"hook_event_name":{"type":"string","value":"PreToolUse"},"cwd":{"type":"string"},"tool_name":{"type":"string","value":"grep_search"},"tool_input":{"type":"object"},"tool_input.query":{"type":"string"},"tool_input.caseSensitive":{"type":"null"},"tool_input.excludePattern":{"type":"null"},"tool_input.explanation":{"type":"null"},"tool_input.includePattern":{"type":"string"}}}
 {"time":"2026-12-03T12:38:22.195Z","hook":"Tests after task","task":"2.1","passed":true,"testsPassed":960,"testsFailed":0}
+{"time":"2026-12-03T12:54:30.581Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-03T12:55:51.748Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
