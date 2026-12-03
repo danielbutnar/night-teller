@@ -17,3 +17,14 @@ date,surface,model,what,credits,minutes
 2026-12-02,Kiro IDE,auto,postcode-answer type errors in test files fixed,3.70,13
 2026-12-02,Kiro CLI,gpt-5.6-terra,postcode-answer review in the command line (reviewer agent),8.29,3
 2026-12-02,Kiro IDE,auto,postcode-answer close-spec last turn (log table row),0.53,1
+2026-12-03,Kiro IDE,auto,plain-screen requirements review,3.60,
+2026-12-03,Kiro IDE,auto,plain-screen Analyze Requirements,2.14,
+2026-12-03,Kiro IDE,auto,plain-screen tasks,2.96,
+2026-12-03,Kiro IDE,auto,plain-screen task 18 (fetch handed to startPage plainly),4.42,
+2026-12-03,Kiro IDE,auto,plain-screen first walk try (refused by the keys guard),0.22,
+2026-12-03,Kiro IDE,auto,plain-screen walk,1.67,
+2026-12-03,Kiro IDE,auto,plain-screen texts changed from not run to run,1.06,
+2026-12-03,Kiro IDE,auto,plain-screen review finding 2 fixed in the spec,0.58,
+2026-12-03,Kiro IDE,auto,plain-screen page-submit-private gets its own 30 s timeout,2.83,
+2026-12-03,Kiro IDE,auto,plain-screen /close-spec to the review stop (reviewer sub-agent),16.55,
+2026-12-03,Kiro IDE,auto,plain-screen /close-spec steps 5 to 7 (task check; log and ledger),1.20,
