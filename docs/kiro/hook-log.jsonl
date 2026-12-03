@@ -421,3 +421,4 @@
 {"time":"2026-12-03T11:11:20.906Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-12-03T11:14:29.065Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
 {"time":"2026-12-03T11:15:06.841Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-03T11:50:56.463Z","hook":"Guard the keys","path":"unread","result":"refused","shape":{"session_id":{"type":"string"},"hook_event_name":{"type":"string","value":"PreToolUse"},"cwd":{"type":"string"},"tool_name":{"type":"string","value":"grep_search"},"tool_input":{"type":"object"},"tool_input.query":{"type":"string"},"tool_input.caseSensitive":{"type":"null"},"tool_input.excludePattern":{"type":"null"},"tool_input.explanation":{"type":"string"},"tool_input.includePattern":{"type":"string"}}}
