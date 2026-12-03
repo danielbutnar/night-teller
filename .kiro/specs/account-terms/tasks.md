@@ -47,8 +47,8 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Change nothing else. Run `validate_spec_format` on the file and fix errors.
     - _Requirements: 9.16, 9.17, 9.19_
 
-- [ ] 2. Extend the shared generators (`tests/page-generators.ts`)
-  - [ ] 2.1 Extend `tests/page-generators.ts`
+- [x] 2. Extend the shared generators (`tests/page-generators.ts`)
+  - [x] 2.1 Extend `tests/page-generators.ts`
     - Not a test file. `makeRow` already sets `pageSaysMeetsStandards` to `MEETS-MARK-n`; keep it.
     - Make `rowArb` also generate `pageSaysMeetsStandards` from `anyCellArb`, with `"yes"` and `"no"` and a text with end spaces, doubled spaces and mixed case as explicit cases.
     - Add `unreadRowArb(n)`: a row whose `pageAddress`, `dateRead`, or both is empty or whitespace only (the four shapes of Requirement 3.6), every other cell a distinct made-up text. Add `normalRowArb(n)`: `pageAddress` and `dateRead` both non-blank.

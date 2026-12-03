@@ -36,6 +36,25 @@
         "chatSessionId": "sess_fd03b90a-d4da-4dd3-bdc6-e2c3e6dcf501",
         "timestamp": 1796301015493
       }
+    ],
+    "2.1 Extend `tests/page-generators.ts`": [
+      {
+        "executionId": "6c93feab-f77a-4472-93fe-41075bb514da",
+        "chatSessionId": "sess_8244446e-7c78-4485-bb20-672abb5042eb",
+        "timestamp": 1796301253366
+      },
+      {
+        "executionId": "6c93feab-f77a-4472-93fe-41075bb514da",
+        "chatSessionId": "sess_8244446e-7c78-4485-bb20-672abb5042eb",
+        "timestamp": 1796301434504
+      }
+    ],
+    "2. Extend the shared generators (`tests/page-generators.ts`)": [
+      {
+        "executionId": "6c93feab-f77a-4472-93fe-41075bb514da",
+        "chatSessionId": "sess_8244446e-7c78-4485-bb20-672abb5042eb",
+        "timestamp": 1796301435336
+      }
     ]
   }
 }

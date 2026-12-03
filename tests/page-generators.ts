@@ -62,6 +62,12 @@ export const contentCellArb = fc
   .map(([a, b, c]) => a + b + c);
 export const anyCellArb = fc.oneof(fc.constant(''), wsOnlyArb, contentCellArb);
 
+// The Standards_Cell: "yes", "no", end spaces, doubled spaces and mixed case on purpose (account-terms Req 1.6, 2.5).
+export const standardsCellArb = fc.oneof(
+  fc.constantFrom('yes', 'no', '  yes  ', ' no ', 'Yes,  but  NO', 'mIxEd   CaSe  text '),
+  anyCellArb,
+);
+
 export const rowArb = (n: number): fc.Arbitrary<AccountRow> =>
   fc
     .record({
@@ -72,10 +78,66 @@ export const rowArb = (n: number): fc.Arbitrary<AccountRow> =>
       feeWaivedHow: anyCellArb,
       openingDeposit: anyCellArb,
       overdraftRule: anyCellArb,
+      pageSaysMeetsStandards: standardsCellArb,
       whoMayOpenOnPage: anyCellArb,
       dateRead: anyCellArb,
     })
     .map((o) => makeRow(n, o));
+
+const blankArb = fc.oneof(fc.constant(''), wsOnlyArb);
+const nonBlankArb = contentCellArb.filter((s) => s.trim() !== '');
+
+// An Unread_Row (Req 3.6): page_address empty, date_read empty, both empty, or one whitespace-only.
+// Every other cell keeps makeRow's distinct made-up text.
+export const unreadRowArb = (n: number): fc.Arbitrary<AccountRow> =>
+  fc
+    .oneof(
+      fc.record({ pageAddress: fc.constant(''), dateRead: nonBlankArb }),
+      fc.record({ pageAddress: nonBlankArb, dateRead: fc.constant('') }),
+      fc.record({ pageAddress: fc.constant(''), dateRead: fc.constant('') }),
+      fc.record({ pageAddress: wsOnlyArb, dateRead: nonBlankArb }),
+      fc.record({ pageAddress: nonBlankArb, dateRead: wsOnlyArb }),
+    )
+    .map((o) => makeRow(n, o));
+
+// A normal row: page_address and date_read both non-blank; the other cells may be anything.
+export const normalRowArb = (n: number): fc.Arbitrary<AccountRow> =>
+  fc
+    .record({
+      bankNameOnPage: anyCellArb,
+      accountName: anyCellArb,
+      pageAddress: nonBlankArb,
+      monthlyFee: anyCellArb,
+      feeWaivedHow: anyCellArb,
+      openingDeposit: anyCellArb,
+      overdraftRule: anyCellArb,
+      pageSaysMeetsStandards: standardsCellArb,
+      whoMayOpenOnPage: anyCellArb,
+      dateRead: nonBlankArb,
+    })
+    .map((o) => makeRow(n, o));
+
+// The six terms cells of an account whose terms.unread is false; undefined for an Unread_Row.
+// Typed structurally because `terms` is added to ListedAccountView by task 3.6.
+interface ShownCellLike {
+  label: string;
+  text: string;
+}
+export interface NormalTerms {
+  monthlyFee: ShownCellLike;
+  feeWaivedHow: ShownCellLike;
+  openingDeposit: ShownCellLike;
+  overdraftRule: ShownCellLike;
+  whoMayOpen: ShownCellLike;
+  standards: ShownCellLike;
+}
+export function normalTerms(view: object): NormalTerms | undefined {
+  const terms = (view as { terms?: { unread: boolean } & Partial<NormalTerms> }).terms;
+  if (terms === undefined || terms.unread) return undefined;
+  const { monthlyFee, feeWaivedHow, openingDeposit, overdraftRule, whoMayOpen, standards } = terms;
+  if (!monthlyFee || !feeWaivedHow || !openingDeposit || !overdraftRule || !whoMayOpen || !standards) return undefined;
+  return { monthlyFee, feeWaivedHow, openingDeposit, overdraftRule, whoMayOpen, standards };
+}
 
 // One to five rows with generated cells, and a listed Answer over them with generated distances.
 export const listedCaseArb: fc.Arbitrary<{ rows: AccountRow[]; answer: Answer }> = fc
