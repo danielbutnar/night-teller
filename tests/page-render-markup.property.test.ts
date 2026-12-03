@@ -4,7 +4,7 @@ import { render } from '../src/page/dom.js';
 import { buildViewModel, type ViewModel } from '../src/page/view-model.js';
 import { INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE } from '../src/page/request.js';
 import { allElements, makePage, type FakeElement } from './page-fake-dom.js';
-import { makeListed, makeListedAnswer, makeRow } from './page-generators.js';
+import { hostileArb, makeListed, makeListedAnswer, makeRow } from './page-generators.js';
 import type { AccountRow } from '../src/accounts/read-accounts-table.js';
 
 // Feature: plain-screen, Property 5: No Shown_Cell, statement or label is rendered as a link or as markup.
@@ -12,37 +12,6 @@ import type { AccountRow } from '../src/accounts/read-accounts-table.js';
 
 const ALLOWED_TAGS = new Set(['div', 'ul', 'li', 'span', 'p', 'h2']);
 const FORBIDDEN_ATTRS = ['href', 'src', 'srcset', 'action', 'formaction', 'onclick', 'onerror', 'onload', 'style'];
-
-// Hostile text: URL-shaped, angle brackets and ampersands, script-shaped. Always holds a non-blank character.
-const hostileArb: fc.Arbitrary<string> = fc
-  .tuple(
-    fc.string({ maxLength: 6 }),
-    fc.constantFrom(
-      'https://madeup.example/a?b=1&c=2',
-      'http://madeup.example',
-      'www.madeup.example/terms',
-      'madeup.example/terms',
-      'ftp://madeup.example/x',
-      'javascript:alert(1)',
-      '//madeup.example/x',
-      '<a href="https://madeup.example">x</a>',
-      '<img src=x onerror=alert(1)>',
-      '<iframe src="https://madeup.example"></iframe>',
-      '<link rel="stylesheet" href="https://madeup.example/s.css">',
-      '<script>alert(1)</script>',
-      '<script src="https://madeup.example/s.js"></script>',
-      '</div><b>',
-      '&lt;b&gt;',
-      '&amp;',
-      '&#60;script&#62;',
-      '<',
-      '>',
-      '&',
-      '<<&>>',
-    ),
-    fc.string({ maxLength: 6 }),
-  )
-  .map(([a, b, c]) => a + b + c);
 
 function rowWith(n: number, p: string[]): AccountRow {
   return makeRow(n, {

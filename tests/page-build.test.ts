@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { allElements, countOccurrences, FakeElement, makePage } from "./page-fake-dom.js";
 import fc from "fast-check";
-import { makeListed, makeListedAnswer, makeRow, normalRowArb, rowArb, unreadRowArb } from "./page-generators.js";
+import { hostileArb, makeListed, makeListedAnswer, makeRow } from "./page-generators.js";
 import { BANNED_WORDS, bare, claims, FORBIDDEN_CLAIMS } from "./page-words.js";
 
 type ViewModelModule = typeof import("../src/page/view-model.js");
@@ -248,18 +248,37 @@ describe("page build", () => {
   // A property test kept beside the one build above, for Requirement 8.1's sake: it uses that build and no other,
   // and writes nothing outside the temporary folder.
   // Validates: Requirements 7.5, 8.1, 8.2, 8.4.
-  // Not exported by tests/page-generators.ts: a hostile-text generator (the one of page-render-markup.property.test.ts is local to it).
-  // The shared cell generators are used instead; they hold markup, an ampersand, "free" and blank cells. The fixed hostile
-  // texts (web address, script-shaped) are covered by the Req 7.3, 7.5 example above.
+  // Every cell of every row, the Standards_Cell included, holds hostile text from the shared hostileArb of
+  // tests/page-generators.ts, except the blank page address or date read that makes a row an Unread_Row.
   it("account-terms Property 25: the checks of Properties 21, 22, 23 and 24 hold on the built modules' output, for rows mixing normal and Unread_Rows (Req 7.5, 8.1, 8.2, 8.4)", async () => {
     const { vm, dom } = await loadBuilt();
     const allowedTags = new Set(["div", "span", "ul", "li", "p", "h2"]);
     const expectedText = (raw: string): string => (raw.trim() === "" ? "not stated on the bank's page" : raw);
+    const blanks = ["", " ", "\t"];
+    const hostileRowArb = (n: number) =>
+      fc
+        .tuple(
+          fc.array(hostileArb, { minLength: 10, maxLength: 10 }),
+          fc.constantFrom("normal", "blank-address", "blank-date", "blank-both"),
+          fc.constantFrom(...blanks),
+        )
+        .map(([p, kind, blank]) =>
+          makeRow(n, {
+            bankNameOnPage: p[0]!,
+            accountName: p[1]!,
+            pageAddress: kind === "blank-address" || kind === "blank-both" ? blank : p[2]!,
+            monthlyFee: p[3]!,
+            feeWaivedHow: p[4]!,
+            openingDeposit: p[5]!,
+            overdraftRule: p[6]!,
+            whoMayOpenOnPage: p[7]!,
+            dateRead: kind === "blank-date" || kind === "blank-both" ? blank : p[8]!,
+            pageSaysMeetsStandards: p[9]!,
+          }),
+        );
     const rowsArb = fc
-      .array(fc.constantFrom("any", "normal", "unread"), { minLength: 1, maxLength: 5 })
-      .chain((kinds) =>
-        fc.tuple(...kinds.map((k, i) => (k === "normal" ? normalRowArb(i + 1) : k === "unread" ? unreadRowArb(i + 1) : rowArb(i + 1)))),
-      );
+      .integer({ min: 1, max: 5 })
+      .chain((count) => fc.tuple(...Array.from({ length: count }, (_, i) => hostileRowArb(i + 1))));
     fc.assert(
       fc.property(rowsArb, (rows) => {
         const answer = makeListedAnswer(rows.map((r, i) => makeListed(r, i + 1)));

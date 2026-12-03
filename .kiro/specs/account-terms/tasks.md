@@ -152,7 +152,7 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Add the test "account-terms Req 6.1, 6.2: the Standards_Heading and the Terms_Not_Read_Text say nothing of eligibility, acceptance, advice, safety, approval or guarantee, for every kind of Answer and message".
     - _Requirements: 5.1, 5.2, 5.5, 6.1, 6.2, 6.3, 9.9, 9.12_
 
-- [ ] 6. Read the Built_Page
+- [x] 6. Read the Built_Page
   - [x] 6.1 Extend `tests/page-build.test.ts`
     - Reuse the one build of its `beforeAll` (a temporary `--outDir`); run no second build; write nothing to the repository's `dist/` (Requirement 8.1). Import the built `view-model.js` and `dom.js` from the temporary folder by file URL and render with the made-up document of `tests/page-fake-dom.ts`. The test makes no network call and runs no browser.
     - Test "account-terms Req 7.1, 7.2: `index.html` and the built modules hold no anchor, no `href`, no image element, no icon `link`, no reference to an image file, no `src` or `action` that names a scheme or a host, and no style that loads an address": 7.1, 7.2.
@@ -162,9 +162,10 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Test "account-terms Req 7.6, 8.3, 8.5: none of the above is skipped or guarded; no test of the file writes under `data/` or opens the keys file": 7.6, 8.3, 8.5.
     - The word lists and the naming rule are not copied (Requirement 5.5): `BANNED_WORDS` of `tests/page-view-model-banned.property.test.ts` and `bare()` of `tests/page-naming.property.test.ts`, its one strip of the Standards_Phrase included, move word for word into `tests/page-words.ts` as exports; those two files and `tests/page-build.test.ts` import them, and no copy stays. What every test asserts does not change (Requirement 9.17).
     - _Requirements: 5.1, 5.3, 5.5, 6.1, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 8.1, 8.2, 8.3, 8.4, 8.5, 9.17_
-  - [-] 6.2 Add Property 25 to `tests/page-build.test.ts`
+  - [x] 6.2 Add Property 25 to `tests/page-build.test.ts`
     - **Property 25: Every check made on the fake-DOM render also holds on the Built_Page.** At least 100 cases. Generated hostile cells in the Standards_Cell and the other cells, rows mixing normal and Unread; the checks of Properties 21, 22, 23 and 24 on the built modules' output. The same build as 6.1. The property stays in `tests/page-build.test.ts`, with the one build of Requirement 8.1. A comment there says it is a property test kept beside that build for Requirement 8.1's sake.
-    - _Requirements: 7.5, 8.1, 8.2, 8.4_
+    - `hostileArb` of `tests/page-render-markup.property.test.ts` moves word for word into `tests/page-generators.ts` as an export; that file and `tests/page-build.test.ts` import it, and no copy stays. In each generated row, Property 25 puts hostile text from it in the Standards_Cell and the other cells, except the blank page address or date read that makes a row an Unread_Row. What every test asserts does not change (Requirement 9.17).
+    - _Requirements: 7.5, 8.1, 8.2, 8.4, 9.17_
 
 - [ ] 7. Checkpoint - Ensure all tests pass
   - [ ] 7.1 Run `npm run check` and `npm test`

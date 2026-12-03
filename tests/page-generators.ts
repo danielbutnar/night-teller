@@ -55,6 +55,37 @@ export function makeListedAnswer(listed: ListedAccount[]): Answer {
   return { kind: 'listed', listed, sourceDates: PAGE_DATES, leftOut: PAGE_LEFT_OUT };
 }
 
+// Hostile text: URL-shaped, angle brackets and ampersands, script-shaped. Always holds a non-blank character.
+export const hostileArb: fc.Arbitrary<string> = fc
+  .tuple(
+    fc.string({ maxLength: 6 }),
+    fc.constantFrom(
+      'https://madeup.example/a?b=1&c=2',
+      'http://madeup.example',
+      'www.madeup.example/terms',
+      'madeup.example/terms',
+      'ftp://madeup.example/x',
+      'javascript:alert(1)',
+      '//madeup.example/x',
+      '<a href="https://madeup.example">x</a>',
+      '<img src=x onerror=alert(1)>',
+      '<iframe src="https://madeup.example"></iframe>',
+      '<link rel="stylesheet" href="https://madeup.example/s.css">',
+      '<script>alert(1)</script>',
+      '<script src="https://madeup.example/s.js"></script>',
+      '</div><b>',
+      '&lt;b&gt;',
+      '&amp;',
+      '&#60;script&#62;',
+      '<',
+      '>',
+      '&',
+      '<<&>>',
+    ),
+    fc.string({ maxLength: 6 }),
+  )
+  .map(([a, b, c]) => a + b + c);
+
 // Cell texts: empty, whitespace only, ordinary, and awkward (spaces at the ends, markup, dollars).
 export const wsOnlyArb = fc.array(fc.constantFrom(' ', '\t', '\n', '\r\n'), { minLength: 1, maxLength: 5 }).map((a) => a.join(''));
 export const contentCellArb = fc
