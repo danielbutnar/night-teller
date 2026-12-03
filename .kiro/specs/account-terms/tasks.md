@@ -142,7 +142,7 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - _Requirements: 5.5, 6.3, 9.17; `plain-screen` 13.9_
   - [ ] 5.1 Change `tests/page-naming.property.test.ts`
     - **Property 24: No System-written sentence says "account" without "low-cost" before it, except the Standards_Phrase's own occurrence.** The strip and its example cases moved to 3.6. Add `STANDARDS_HEADING` and `TERMS_NOT_READ_TEXT` to the strings of the constants test, and the labels of an Unread_Row's and a normal row's view to the generated test. No second naming rule.
-      - _Requirements: 5.3, 5.4, 5.5, 5.6, 9.13, 9.14_
+    - _Requirements: 5.3, 5.4, 5.5, 5.6, 9.13, 9.14_
   - [ ] 5.2 Change `tests/page-view-model-banned.property.test.ts`
     - **Property 23: No System-written string, the two new strings included, holds a Banned_Word or a forbidden claim; a cell or the Rule_Text that holds one appears unchanged.** Add `STANDARDS_HEADING` and `TERMS_NOT_READ_TEXT` to the scanned strings, rows that are Unread among them. Import `FORBIDDEN_CLAIMS` from `tests/page-words.ts` (task 5.0, which holds the added `safe`). Cells holding Banned_Words, including the Standards_Cell, still appear unchanged.
     - Example cases: `violations()` fails on a made-up text holding each of `free`, `no fee`, `no minimum`, `certified`, and on one holding `safe`.
