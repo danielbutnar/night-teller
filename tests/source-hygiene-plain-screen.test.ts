@@ -128,6 +128,65 @@ describe('source hygiene: plain-screen files', () => {
     expect(hits).toEqual([]);
   });
 
+  // Requirements 12.10, 14.8
+  it('Req 12.10: only src/page/dom.ts names fetch; there it is handed to startPage and never called or read as a property; no file of src/ names XMLHttpRequest, WebSocket, EventSource or sendBeacon', () => {
+    // Removes // and /* */ comments, leaving string and template literals as they are.
+    const stripComments = (s: string): string => {
+      let out = '';
+      let i = 0;
+      while (i < s.length) {
+        const c = s[i] as string;
+        const n = s[i + 1];
+        if (c === '/' && n === '/') {
+          while (i < s.length && s[i] !== '\n') i++;
+        } else if (c === '/' && n === '*') {
+          const end = s.indexOf('*/', i + 2);
+          i = end < 0 ? s.length : end + 2;
+        } else if (c === '"' || c === "'" || c === '`') {
+          let j = i + 1;
+          while (j < s.length && s[j] !== c) j += s[j] === '\\' ? 2 : 1;
+          out += s.slice(i, j + 1);
+          i = j + 1;
+        } else {
+          out += c;
+          i++;
+        }
+      }
+      return out;
+    };
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.ts') ? [join(dir, e.name)] : [],
+      );
+    const files = walk(join(ROOT, 'src'));
+    expect(files.length).toBeGreaterThan(0);
+    const domFile = 'src/page/dom.ts';
+    expect(files.map(label)).toContain(domFile);
+
+    const hits: string[] = [];
+    for (const f of files) {
+      const code = stripComments(read(f));
+      const other = code.match(/\b(XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b/g) ?? [];
+      if (other.length > 0) hits.push(`${label(f)} names ${[...new Set(other)].join(', ')}`);
+      // `typeof fetch` is a type and is allowed.
+      const bare = code.replace(/\btypeof\s+fetch\b/g, '');
+      const names = bare.match(/(?<![\w$])fetch(?![\w$])/g) ?? [];
+      if (label(f) !== domFile) {
+        if (names.length > 0) hits.push(`${label(f)} names fetch`);
+        continue;
+      }
+      // In dom.ts every other mention of fetch must be a bare argument of a startPage( call.
+      let handed = 0;
+      for (const m of bare.matchAll(/\bstartPage\(([^()]*)\)/g)) {
+        handed += (m[1] as string).split(',').filter((a) => a.trim() === 'fetch').length;
+      }
+      if (names.length !== 1 || handed !== 1) {
+        hits.push(`${domFile} names fetch ${names.length} time(s) outside \`typeof fetch\` and hands it bare to startPage ${handed} time(s); it must be exactly 1 and 1`);
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+
   // Requirement 11.6
   describe('Req 11.6: every run of digits in what the page renders comes from the made-up inputs or is a computed distance', () => {
     const POSTCODE = '00417';

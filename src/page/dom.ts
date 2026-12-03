@@ -231,6 +231,6 @@ export function startPage(
 if (typeof document !== 'undefined' && typeof location !== 'undefined') {
   const pageForm = document.querySelector('form');
   if (pageForm !== null) {
-    void startPage(document, pageForm, globalThis.fetch.bind(globalThis), location);
+    void startPage(document, pageForm, fetch, location);
   }
 }

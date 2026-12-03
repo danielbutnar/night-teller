@@ -373,3 +373,8 @@
 {"time":"2026-12-03T08:06:09.875Z","hook":"Guard the keys","path":"unread","result":"refused"}
 {"time":"2026-12-03T08:06:09.898Z","hook":"Guard the keys","path":"unread","result":"refused"}
 {"time":"2026-12-03T08:06:38.209Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-03T08:14:58.033Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-03T08:14:58.355Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-03T08:17:35.468Z","hook":"Tests after task","task":"18.1","passed":false,"testsPassed":515,"testsFailed":1}
+{"time":"2026-12-03T08:17:42.403Z","hook":"Guard the keys","path":"unread","result":"refused"}
+{"time":"2026-12-03T08:17:42.600Z","hook":"Guard the keys","path":"unread","result":"refused"}
