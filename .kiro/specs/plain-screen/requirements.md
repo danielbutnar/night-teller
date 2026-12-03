@@ -238,7 +238,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 
 **User Story:** As Daniel, I want the page to keep nothing that a user types and to call nothing but its own files, so that no private fact leaves the user's machine.
 
-**Source:** `.kiro/steering/data-sources.md`, "Rules for all sources" (nothing about private people is stored; the app does not keep what a user typed). `.kiro/steering/working-agreement.md`, "Scope" (the Keys_File is the answer sheet of the join; only the acceptance runner's code may read it).
+**Source:** `.kiro/steering/data-sources.md`, "Rules for all sources" (nothing about private people is stored; the app does not keep what a user typed). `.kiro/steering/working-agreement.md`, "Scope" (the Keys_File is the answer sheet of the join; only the acceptance runner's code may read it). Criterion 10: decided in this spec's chat, after the agent's own finding at the end of the run.
 
 #### Acceptance Criteria
 
@@ -251,6 +251,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 7. THE Page SHALL send, for each saved file, a request that is the same for every Postcode and every Reach.
 8. THE test suite SHALL test criteria 1 to 7 by running the Page's modules with a made-up file loader and a made-up storage object and a made-up location object that each fail the test when the typed text appears in a call, and with the list of requests that the made-up loader records.
 9. WHEN the Page loads, THE Page SHALL send the request for `accounts.csv`, the request for `trade-names.csv` and the request for `low-cost-rule.txt`, whether or not the Postcode_Box holds a valid Postcode, an invalid text or nothing, and whether or not the Reach_Box holds a valid value, an invalid value or nothing, and each of these requests SHALL be identical on every occasion on which the Page sends it.
+10. THE test suite SHALL show that `src/page/dom.ts` is the only file of `src/` that names `fetch`, that `dom.ts` hands the browser's `fetch` to `startPage` and neither calls it nor reads it as a property of another object, and that no file of `src/` names `XMLHttpRequest`, `WebSocket`, `EventSource` or `sendBeacon`, so that the tests of criteria 3, 4, 5 and 7, which run the loader with a made-up fetch, see every request that the Page makes.
 
 ### Requirement 13: Build and serve the page with Node and tsc only
 
