@@ -135,8 +135,9 @@ No task writes under `data/accounts/`, `docs/research/` or any `tests/acceptance
     - Not a test file (Vitest runs only `tests/**/*.test.ts`). It exports `FORBIDDEN_CLAIMS`, taken word for word as it stands from `tests/page-view-model-banned.property.test.ts`, and the list `claims`, taken word for word as it stands from `tests/page-view-model.test.ts`. Read both files first and copy nothing from memory.
     - Add to `FORBIDDEN_CLAIMS` the one word "safe" (`/\bsafe\b/i`), and to no other list (Requirement 6.3).
     - Change `tests/page-view-model-banned.property.test.ts` and `tests/page-view-model.test.ts` to import the two lists from `tests/page-words.ts` in place of holding them. What those tests assert does not change (Requirement 9.17). The new tests of this spec import the lists from the same file and hold no copy (Requirement 5.5).
+    - In the same change, add one line for `tests/page-words.ts` to `.kiro/steering/structure.md`, in the `tests/` block beside the lines for `answer-generators.ts`, `page-fake-dom.ts` and `page-generators.ts`, in their form: `  page-words.ts        Shared claim-word lists for the page's tests (not a test)`. Read those lines first and copy their spacing. Change no other line of `structure.md` (`plain-screen` Requirement 13.9).
     - Run `npm test` and see it pass before task 5.1 starts.
-    - _Requirements: 5.5, 6.3, 9.17_
+    - _Requirements: 5.5, 6.3, 9.17; `plain-screen` 13.9_
   - [ ] 5.1 Change `tests/page-naming.property.test.ts`
     - **Property 24: No System-written sentence says "account" without "low-cost" before it, except the Standards_Phrase's own occurrence.** In the file's `bare()` strip one occurrence of the exact phrase `national account standards` before the scan. Add `STANDARDS_HEADING` and `TERMS_NOT_READ_TEXT` to the strings of the constants test, and the labels of an Unread_Row's and a normal row's view to the generated test. No second naming rule.
     - Example cases in the same file: the Standards_Heading passes; a text holding the phrase and, elsewhere, a bare "account" fails; a text holding only `national account` or only `account standards` fails.
