@@ -12,19 +12,7 @@ import { RULE_HEADING } from '../src/page/rule.js';
 import { buildViewModel, DISCLAIMER, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, STANDARDS_HEADING, TERMS_NOT_READ_TEXT, WHO_HEADING } from '../src/page/view-model.js';
 import type { ShownCell } from '../src/page/view-model.js';
 import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeListed, makeListedAnswer, makeRow, normalRowArb, normalTerms, unreadRowArb } from './page-generators.js';
-
-// Every "account" or "accounts" word must have "low-cost " right before it.
-// One exact occurrence of the Standards_Phrase is removed before the scan (account-terms Req 5.3, 9.14); no other rule.
-function bare(s: string): string[] {
-  const out: string[] = [];
-  const t = s.replace('national account standards', '');
-  const re = /\baccounts?\b/gi;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(t)) !== null) {
-    if (t.slice(Math.max(0, m.index - 9), m.index).toLowerCase() !== 'low-cost ') out.push(s);
-  }
-  return out;
-}
+import { bare } from './page-words.js';
 
 // Paths are not scanned: remove them from a message before checking it.
 function withoutPaths(s: string): string {

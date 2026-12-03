@@ -19,9 +19,7 @@ import {
 } from '../src/page/view-model.js';
 import type { ShownCell } from '../src/page/view-model.js';
 import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeListed, makeListedAnswer, makeRow, normalTerms, normalRowArb, unreadRowArb } from './page-generators.js';
-import { FORBIDDEN_CLAIMS } from './page-words.js';
-
-const BANNED_WORDS = ['free', 'no fee', 'no minimum', 'certified', 'guaranteed', 'every account', 'all banks', 'door to door'];
+import { BANNED_WORDS, FORBIDDEN_CLAIMS } from './page-words.js';
 
 function violations(s: string): string[] {
   const low = s.toLowerCase();
