@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 // The page's DOM glue (spec: plain-screen). Task 6.2: render only.
 // Every string is set with textContent or a text node. innerHTML is never set.
-// No <a> and no element with href is created. Status: not run in a browser.
+// No <a> and no element with href is created. Status: seen working in a browser on 3 December 2026 (docs/kiro/log.md).
 import {
   DISCLAIMER,
   DISTANCE_SENTENCE,
@@ -201,7 +201,7 @@ export function render(doc: Document, root: HTMLElement, vm: ViewModel): void {
   }
 }
 
-// Task 9.2: the submit handler and the start-up. Status: not run in a browser.
+// Task 9.2: the submit handler and the start-up. Status: seen working in a browser on 3 December 2026 (docs/kiro/log.md).
 // preventDefault and readBoxes run synchronously, before the first await. Nothing is stored,
 // no cookie is set, the address bar is not written, and the typed text is in no request.
 export function wireSubmit(doc: Document, form: HTMLFormElement, state: PageState | Promise<PageState>): void {

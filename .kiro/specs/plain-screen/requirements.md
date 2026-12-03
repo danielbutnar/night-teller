@@ -14,7 +14,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 
 **How the code reaches the browser (decided in this spec's chat).** The code of `src/` is compiled with the TypeScript compiler already in `package.json` (`tsc`, version 7.0.2) to plain JavaScript modules in a folder that git ignores. A small script that uses only Node's built-in `http` module serves the page, `data/cache/` and the three permitted files of `data/accounts/` on localhost, for use before the publishing spec. No package is added. A bundler, or any package not listed in `.kiro/steering/tech.md`, is not allowed without asking Daniel; if the design finds that one is needed, the design step stops and asks. Opening `index.html` from disk is not supported.
 
-**Status: not run.** Nothing of this page has run in this repository. The page counts as working only after it has been checked by hand in a browser on real data, for the postcodes 89169 and 89115 with the reach 10, and the check has been recorded (Requirement 14). Until then every text about the page says "not run".
+**Status: run.** The page was seen working in a browser on real data on 3 December 2026, for the postcodes 89169 and 89115 with the reach 10, and the check is recorded in docs/kiro/log.md (the Hand_Check of Requirement 14). Until then, every text about the page said "not run".
 
 **Test set, measure and pass line.** The test set is the made-up files of the tests (a made-up Accounts_Table, Register, Offices_Copy and Gazetteer_Copy, written under a temporary path or held in memory, never under `data/`) and the page's modules, run by Vitest. The measure is the result of the named tests, one or more for each acceptance criterion that a test can check. The pass line is that `npm test` passes with every one of those tests. The Walk and the Hand_Check of Requirement 14 are reported, and they are not a gate of `npm test`.
 
@@ -41,7 +41,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 - **Build**: the command `npm run build`, which compiles `src/` with `tsc` to plain JavaScript modules in the Build_Folder.
 - **Build_Folder**: the folder `dist/`, which holds the compiled modules and is kept out of git.
 - **Keys_File**: `data/accounts/keys.csv`, as defined in `account-join`.
-- **Hand_Check**: the check made by hand in a browser on real data (Requirement 14).
+- **Hand_Check**: the check made in a browser, outside Kiro, on real data (Requirement 14).
 - **Walk**: Kiro's walk of the Page in a real browser through the playwright MCP server, made after the tasks, with its report and screenshot saved under `docs/kiro/evidence/` (Requirement 14).
 
 ## Requirements
@@ -50,7 +50,7 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 
 **User Story:** As a caseworker, I want one plain page with a box for a postcode and a box for the reach, so that I can ask for the accounts near a postcode.
 
-**Source:** the brief of this spec (one plain page: a box for a postcode and, below it, the Answer). The reach of 10 kilometres is the reach that `npm run accept` uses (`postcode-answer`, Requirement 14). The plain number input in kilometres: decided in this spec's chat. The words of the Postcode_Box's label: decided in this spec's chat, after the check by hand after task 11.
+**Source:** the brief of this spec (one plain page: a box for a postcode and, below it, the Answer). The reach of 10 kilometres is the reach that `npm run accept` uses (`postcode-answer`, Requirement 14). The plain number input in kilometres: decided in this spec's chat. The words of the Postcode_Box's label: decided in this spec's chat, after the browser check after task 11.
 
 #### Acceptance Criteria
 
@@ -281,16 +281,16 @@ The accounts are the rows of `data/accounts/accounts.csv`. The certified account
 
 18. THE test suite SHALL test, on the Dev_Server of criterion 12 with a made-up root folder that holds a made-up `low-cost-rule.txt` and a made-up `keys.csv`, that the Dev_Server serves the made-up `low-cost-rule.txt` and still answers that the made-up `keys.csv` is not found, and SHALL NOT read the real Rule_File or the real Keys_File.
 
-### Requirement 14: Say "not run" until the page has been checked by hand on real data
+### Requirement 14: Say "not run" until the page has been checked in a browser on real data
 
 **User Story:** As Daniel, I want the page called working only after it has been seen working, so that no claim runs ahead of the check.
 
-**Source:** `.kiro/steering/working-agreement.md`, "Done means" and "Honesty" (a part that has not run in this repository is "not run"; call it working only after seeing it work here on real data). `.kiro/steering/demo-path.md`, "When a task touches a step".
+**Source:** `.kiro/steering/working-agreement.md`, "Done means" and "Honesty" (a part that has not run in this repository is "not run"; call it working only after seeing it work here on real data). `.kiro/steering/demo-path.md`, "When a task touches a step". "By hand" became "in a browser, outside Kiro" on 3 December, so that the spec says no more than what was done (decided in this spec's chat).
 
 #### Acceptance Criteria
 
 1. THE System SHALL describe the Page, in every text that it writes outside the tests, as "not run" until the Hand_Check has been made and recorded.
-2. THE Hand_Check SHALL be made by hand in a browser, on the real saved files, through the Dev_Server, for the Postcode 89169 and the Postcode 89115, each with the Reach 10.
+2. THE Hand_Check SHALL be made in a browser, outside Kiro and its tests, on the real saved files, through the Dev_Server, for the Postcode 89169 and the Postcode 89115, each with the Reach 10.
 3. THE Hand_Check SHALL record, for each of the two Postcodes, what the Page showed: the Listed_Accounts or the statement, the dates, the Disclaimer and the absence of any link to a bank.
 4. THE Hand_Check SHALL name the step of `.kiro/steering/demo-path.md` that it covers: step 2, and part of step 6.
 5. THE test suite SHALL run no browser and no headless browser, and THE System SHALL add no browser-test package; the Walk is outside the System and its tests.

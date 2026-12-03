@@ -5,7 +5,7 @@ inclusion: manual
 # Demo path: Night Teller
 
 Source: `docs/research/demo-path.md`. Reference only. Ask Daniel on any NOT DECIDED.
-Nothing here has run in this repository. Say "not run" until a step is seen working here on real data.
+Step 2 and part of step 6 were seen working here on real data on 3 December 2026 (plain-screen; docs/kiro/log.md). Every other step is "not run" until it is seen working here on real data.
 
 ## Rule
 The video must show the app as it works. A mocked step counts as not done.

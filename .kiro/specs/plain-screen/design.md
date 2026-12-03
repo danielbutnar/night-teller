@@ -6,7 +6,7 @@ This design covers the one plain page of the demo: a Postcode_Box, a Reach_Box, 
 
 The page calls every account it lists a low-cost account, and says once, with the list, what "low-cost" means here: it shows the Rule_Text, the text of the Rule_File, under the Rule_Heading, as the file holds it (decided in this spec's chat). The Rule_Text is Daniel's own words, shown unchanged, as a Shown_Cell is the bank's. No file of `src/` or of the tests holds its words; the page reads them from the Rule_File on every load.
 
-**Status: not run.** Nothing of this page has run in this repository. It is called working only after the Hand_Check of Requirement 14 has been made and recorded (see "Not run until Hand_Check" below).
+**Status: run.** The page was seen working in a browser on real data on 3 December 2026, for the postcodes 89169 and 89115 with the reach 10, and the check is recorded in docs/kiro/log.md (the Hand_Check of Requirement 14). Until then, every text about the page said "not run".
 
 Three parts, kept apart the same way `postcode-answer`'s design keeps the Join apart from the runner that touches files:
 
@@ -565,7 +565,7 @@ Each test is tagged `Feature: plain-screen, Property N: <title>` and the require
 Every description of this page outside its tests says "not run" until the following has happened and been recorded:
 
 1. **The Walk**, made first: Kiro walks the page in a real browser through the playwright MCP server, against the Dev_Server, and saves its report and screenshot under `docs/kiro/evidence/`.
-2. **The Hand_Check**, made after the Walk, by hand, in a browser, through the Dev_Server, on the real saved files, for Postcode 89169 with Reach 10 and Postcode 89115 with Reach 10. For each, the Hand_Check records what the page showed (the Listed_Accounts or the statement, the three source dates, the Disclaimer exactly once if listed, the Rule_Heading and the Rule_Text once if listed and absent for a statement, and the absence of any link to a bank) and names the step of `.kiro/steering/demo-path.md` it covers (step 2, and part of step 6).
+2. **The Hand_Check**, made after the Walk, in a browser, outside Kiro, through the Dev_Server, on the real saved files, for Postcode 89169 with Reach 10 and Postcode 89115 with Reach 10. For each, the Hand_Check records what the page showed (the Listed_Accounts or the statement, the three source dates, the Disclaimer exactly once if listed, the Rule_Heading and the Rule_Text once if listed and absent for a statement, and the absence of any link to a bank) and names the step of `.kiro/steering/demo-path.md` it covers (step 2, and part of step 6).
 
 The last task of this spec stops at this point and records "not run" for the page until the Hand_Check is recorded; no earlier task may claim the page works. No test suite runs a browser or a headless browser, and no browser-test package is added (Requirement 14.5); the Walk and Hand_Check sit entirely outside `npm test`.
 

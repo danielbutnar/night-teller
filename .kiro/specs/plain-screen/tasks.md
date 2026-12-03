@@ -20,7 +20,7 @@ Choices the design leaves open, made here:
 - Requirement 2.6's model property is tested through the whole path (readers, Join, `computeAnswer`, `buildViewModel`) in task 8.3.
 - The Walk and the Hand_Check are not tasks of `npm test`. Requirement 14.5: no browser, no headless browser, no browser-test package in the test suite.
 
-**Demo path.** `.kiro/steering/demo-path.md` step 2 (type 89169, the accounts in reach, nearest first) and part of step 6 (what the bank's page says, the address as text, the date read, what "low-cost" means here). Tasks 6, 7, 9, 10 and 11 touch these steps. The page can first be opened when tasks 9, 10 and 11 are all done. After them, the page is built and served with `npm run build` and `npm run dev` outside the tasks and opened by hand in a browser once, and what was seen goes into the build log; the tasks do not stop for it. That check is not the Hand_Check. The agent does not start the Dev_Server. Until the Hand_Check is recorded (task 16), every text about the page says "not run".
+**Demo path.** `.kiro/steering/demo-path.md` step 2 (type 89169, the accounts in reach, nearest first) and part of step 6 (what the bank's page says, the address as text, the date read, what "low-cost" means here). Tasks 6, 7, 9, 10 and 11 touch these steps. The page can first be opened when tasks 9, 10 and 11 are all done. After them, the page is built and served with `npm run build` and `npm run dev` outside the tasks and opened in a browser once, and what was seen goes into the build log; the tasks do not stop for it. That check is not the Hand_Check. The agent does not start the Dev_Server. Until the Hand_Check is recorded (task 16), every text about the page says "not run".
 
 ## Tasks
 
@@ -205,7 +205,7 @@ Choices the design leaves open, made here:
     - _Requirements: 1.1, 1.3, 1.4, 1.8, 9.10, 12.1, 12.2, 12.6, 12.9, 14.8_
   - [x] 9.2 Implement `wireSubmit` and the start-up call in `src/page/dom.ts`
     - Start-up: `removeDiskNotice`, then one `loadAllFiles`, then `buildPageState`, then `wireSubmit`. The handler calls `preventDefault`, reads the boxes, calls `answerFor`, `buildViewModel` and `render`. No cookies, no storage, no address-bar write.
-    - Demo path: step 2 and part of step 6. After tasks 9, 10 and 11, the page is opened by hand outside the tasks and noted in the build log. Not run until the Hand_Check.
+    - Demo path: step 2 and part of step 6. After tasks 9, 10 and 11, the page is opened in a browser outside the tasks and noted in the build log. Not run until the Hand_Check.
     - _Requirements: 1.1, 1.4, 1.8, 9.10, 12.1, 12.2, 12.6, 12.9_
   - [x] 9.3 Write `tests/page-submit-private.property.test.ts`
     - **Property 12: The typed postcode and reach never reach a storage call, a request or the address bar.** At least 100 cases. The typed texts carry a marker that no fixed address or argument holds. Validates 12.1, 12.2, 12.6.
@@ -227,7 +227,7 @@ Choices the design leaves open, made here:
     - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 6.2, 6.3, 9.10, 11.11, 13.11, 13.14, 13.15, 13.16, 13.17, 14.8_
   - [x] 10.2 Write `index.html` at the root of the repository
     - As the design gives it. Holds none of the Rule_Text's words and no bank name. Uses only relative addresses.
-    - Demo path: step 2 and part of step 6. After this task and tasks 9 and 11, the page is built with `npm run build`, served with `npm run dev` and opened by hand, outside the tasks, and noted in the build log. Not run until the Hand_Check.
+    - Demo path: step 2 and part of step 6. After this task and tasks 9 and 11, the page is built with `npm run build`, served with `npm run dev` and opened in a browser, outside the tasks, and noted in the build log. Not run until the Hand_Check.
     - _Requirements: 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 6.2, 6.3, 9.10, 11.7, 13.11, 13.14, 13.15, 14.1, 15.5_
   - [x] 10.3 Write `tests/page-naming.property.test.ts`
     - **Property 17: No System-written sentence, label or heading says "account" without "low-cost" before it.** At least 100 cases. Strings gathered from the exported constants, the labels of generated Answers, the two `postcode-answer` statements (none nearby, and postcode not in the gazetteer) as the Answer gives them, the `firstFailure` messages for generated failure subsets, and the button label read from `index.html`. Validates 11.11, 11.12.
@@ -290,11 +290,11 @@ Choices the design leaves open, made here:
   - Then stop. The page is "not run" in every text. The agent does not start the Dev_Server and does not call the page working.
   - **The Walk comes first (Requirement 14.9).** Kiro walks the page in a real browser through the playwright MCP server against the Dev_Server started outside the tasks with `npm run build` and `npm run dev`, and saves its report and screenshot under `docs/kiro/evidence/`.
   - **The Hand_Check follows (Requirement 14.2, 14.9).** In a browser, through the Dev_Server, on the real saved files, for the postcodes 89169 and 89115, each with the reach 10. It records for each: the Listed_Accounts or the statement, the three source dates, the Disclaimer once if listed, the Rule_Heading and the Rule_Text once if listed and absent for a statement, and no link to a bank. It names the demo-path steps it covers: step 2, and part of step 6.
-  - Until the Hand_Check is recorded, the record says "not run" for the page. The check by hand after task 11 is not the Hand_Check.
+  - Until the Hand_Check is recorded, the record says "not run" for the page. The browser check after task 11 is not the Hand_Check.
   - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.7, 14.9, 14.10_
 
 - [x] 17. Correct the label of the Postcode_Box
-  - Finding from the check by hand after task 11: the label of the Postcode_Box did not meet Requirement 1.6. The spec changed first, decided in this spec's chat; this task brings the test and `index.html` into line with it.
+  - Finding from the browser check after task 11: the label of the Postcode_Box did not meet Requirement 1.6. The spec changed first, decided in this spec's chat; this task brings the test and `index.html` into line with it.
   - Demo path: touches step 2 only through the label of the Postcode_Box.
   - [x] 17.1 Add the label test to `tests/page-index.test.ts`
     - Add the test "Req 1.6: the label of the Postcode_Box reads 'Postcode (five digits)'", reading the repository's own `index.html` as text, like the other tests of that file.
