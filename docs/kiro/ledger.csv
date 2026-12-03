@@ -39,3 +39,4 @@ date,surface,model,what,credits,minutes
 2026-12-03,Kiro IDE,auto,"account-terms task 8: npm run accept (key check PASS 9 of 9; acceptance 30 of 30; 22 postcodes, 108 pairs); chat estimate 1.22",1.23,3
 2026-12-03,Kiro IDE,auto,"account-terms task 9, the Walk (playwright, 89169 reach 10); chat estimate 3.49",3.50,9
 2026-12-03,Kiro IDE,auto,"account-terms after the Hand_Check: task 10 marked done; status texts say run for the Standards_Heading and Standards_Cell, not run for the Terms_Not_Read_Text (Default chat); chat estimate 1.14",1.15,5
+2026-12-03,Kiro IDE,auto,"account-terms /close-spec: checks and npm run accept, reviewer sub-agent (1 finding), finding 1 fixed (9.17 and the naming test, 040d06a), task check, spec row; chat estimates 14.78, 1.01 and 1.51",17.32,52

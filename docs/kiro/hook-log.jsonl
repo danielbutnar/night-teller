@@ -506,3 +506,6 @@
 {"time":"2026-12-03T19:12:12.026Z","hook":"Tests after task","task":"8","passed":true,"testsPassed":999,"testsFailed":0}
 {"time":"2026-12-03T19:23:07.087Z","hook":"Tests after task","task":"9","passed":true,"testsPassed":999,"testsFailed":0}
 {"time":"2026-12-03T19:27:20.093Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-03T19:42:47.846Z","hook":"Guard the keys","path":"unread","result":"refused","shape":{"session_id":{"type":"string"},"hook_event_name":{"type":"string","value":"PreToolUse"},"cwd":{"type":"string"},"tool_name":{"type":"string","value":"file_search"},"tool_input":{"type":"object"},"tool_input.explanation":{"type":"string"},"tool_input.query":{"type":"string"},"tool_input.excludePattern":{"type":"null"},"tool_input.includeIgnoredFiles":{"type":"string"}}}
+{"time":"2026-12-03T19:50:00.167Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
+{"time":"2026-12-03T20:11:14.792Z","hook":"Guard shell writes","tool":"shell","result":"refused"}
