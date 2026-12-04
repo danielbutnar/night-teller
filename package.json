@@ -16,7 +16,10 @@
     "hooks:summary": "node scripts/hooks/summary.mjs",
     "fetch:register": "node scripts/fetch-register.mjs",
     "fetch:offices": "node scripts/fetch-offices.mjs",
-    "fetch:gazetteer": "node scripts/fetch-gazetteer.mjs"
+    "fetch:gazetteer": "node scripts/fetch-gazetteer.mjs",
+    "proof:check": "node scripts/proof-check.mjs",
+    "lean-diff": "node scripts/lean-diff.mjs",
+    "test:proof-kit": "node --test \"powers/proof-kit/server/*.test.mjs\""
   },
   "devDependencies": {
     "@types/node": "24.19.4",

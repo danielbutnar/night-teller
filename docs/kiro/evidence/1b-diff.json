@@ -1,0 +1,48 @@
+{
+  "seed": 20261127,
+  "generated": 7500,
+  "A": {
+    "commit": "6e40308",
+    "cases": 1245,
+    "excluded": 6255,
+    "agree": 1245,
+    "firstMismatch": null
+  },
+  "B": {
+    "commit": "50bd5bf",
+    "cases": 1245,
+    "excluded": 6255,
+    "agree": 1245,
+    "firstMismatch": null
+  },
+  "earlierRuns": [
+    {
+      "seed": 20261127,
+      "generated": 2500,
+      "A": {
+        "cases": 414,
+        "excluded": 2086,
+        "agree": 302
+      },
+      "B": {
+        "cases": 414,
+        "excluded": 2086,
+        "agree": 414
+      }
+    },
+    {
+      "seed": 20261127,
+      "generated": 7500,
+      "A": {
+        "cases": 1245,
+        "excluded": 6255,
+        "agree": 887
+      },
+      "B": {
+        "cases": 1245,
+        "excluded": 6255,
+        "agree": 1245
+      }
+    }
+  ]
+}

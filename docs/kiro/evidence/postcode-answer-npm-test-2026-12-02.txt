@@ -5,7 +5,7 @@ npm test, exit code 0, 2026-12-02T20:04:08.585Z
 > vitest run && node --test "scripts/hooks/*.nodetest.mjs" "tests/hooks/*.test.mjs"
 
 
- RUN  v5.1.2 C:/Users/danie/code/night-teller
+ RUN  v5.1.2 <home>/code/night-teller
 
 
  Test Files  46 passed (46)

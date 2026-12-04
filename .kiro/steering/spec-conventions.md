@@ -51,7 +51,7 @@ One folder under `.kiro/specs/` for each feature a user would name. Kiro advises
 - The last task of every spec runs `npm run accept` and records the result.
 - The research's own commands in `docs/research/acceptance.md` belong to its scripts. Those are not in this repository.
 - A requirement that cannot be tested yet says so in the spec.
-- The bus trip is the case. Its tasks need a timetable file that only Daniel puts in place.
+- The bus trip is the case. Its tasks need a timetable file that only the maintainer puts in place.
 - One is in hand, for the Las Vegas valley. For any other town the tasks wait.
 
 ## When the plan changes

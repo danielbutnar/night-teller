@@ -1,6 +1,6 @@
 # Tech: Night Teller
 
-Source: `docs/research/tech.md`. Its dated notes govern. Reference only. Ask Daniel on any NOT DECIDED.
+Source: `docs/research/tech.md`. Its dated notes govern. Reference only. Ask the maintainer on any NOT DECIDED.
 ## Stack and versions
 - TypeScript on Node 24, exact patch versions pinned in `package.json` at install. Vitest for tests. fast-check for property tests. @types/node (Node's types for the type-check). No framework in the core: pure functions over saved files.
 - No new dependency without asking. Source goes at the top level (for example `src/`). Update `structure.md`.
@@ -9,17 +9,17 @@ Source: `docs/research/tech.md`. Its dated notes govern. Reference only. Ask Dan
 - `npm install`, `npm run dev`, `npm run build`, `npm run check` (type-check).
 - `npm test`, `npm run test:examples`, `npm run test:props`, `npm run accept`.
 - `npm run trips` writes `data/derived/trips.json`.
-- `data/derived/` stays in `.gitignore` until the trip's spec. Then Daniel lets that one file past.
+- `data/derived/` stays in `.gitignore` until the trip's spec. Then the maintainer lets that one file past.
 
 ## Data sources
 | Source | Terms, in one line |
 |---|---|
-| `data/accounts/accounts.csv` | Daniel's reading of each bank's page, with the page's address (shown as text, never as a link) and date. Never fetch or write it. |
-| `data/accounts/trade-names.csv`, `low-cost-rule.txt` | Daniel's trade-name map and inclusion rule. Never write them. Do not restate the rule. |
+| `data/accounts/accounts.csv` | The maintainer's reading of each bank's page, with the page's address (shown as text, never as a link) and date. Never fetch or write it. |
+| `data/accounts/trade-names.csv`, `low-cost-rule.txt` | The maintainer's trade-name map and inclusion rule. Never write them. Do not restate the rule. |
 | FDIC `api.fdic.gov/banks/locations`, `/institutions`, `/history` | Federal public data. No key. Repository use likely allowed, not confirmed. |
 | NCUA quarterly branch file | Not now. Only once a credit union is in the table. |
 | Census ZIP gazetteer; `docs/research/postcodes-nevada.json` | Federal public data, no key (the Census count service needs one). The JSON is read-only reference: check each figure. |
-| Las Vegas GTFS in `data/timetables/` | Licence only Daniel accepts. Never commit, never public. Only Daniel downloads it. If absent, stop. Computed trips may be shown. |
+| Las Vegas GTFS in `data/timetables/` | Licence only the maintainer accepts. Never commit, never public. Only Daniel downloads it. If absent, stop. Computed trips may be shown. |
 | Bank websites; certified list (joinbankon.org) | Daniel alone reads bank pages. The list is forbidden: never read, copy or use. |
 
 ## Join and trip
@@ -34,7 +34,7 @@ Source: `docs/research/tech.md`. Its dated notes govern. Reference only. Ask Dan
 
 ## Versions of the build
 1. Simplest: accounts with a living branch, nearest first. 2. Closed branches struck out, with dates.
-3. "By bus within thirty minutes", with the trip. 4. Most ambitious: more cities, credit unions, terms re-read on a schedule. Work aims at the most ambitious. Credit unions and other cities wait on Daniel.
+3. "By bus within thirty minutes", with the trip. 4. Most ambitious: more cities, credit unions, terms re-read on a schedule. Work aims at the most ambitious. Credit unions and other cities wait on the maintainer.
 
 ## What has run
 - In the research, once: the registers, the join, the router on one agency's timetable.

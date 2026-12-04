@@ -1,0 +1,8 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "proof-kit",
+  "version": "0.1.0",
+  "description": "Checks one Lean 4 file of this project with a verdict that reads the file's text and Lean's output, not Lean's exit code, so sorry, a false axiom or an imported axiom cannot pass as proved.",
+  "author": { "name": "Night Teller project" },
+  "keywords": ["lean", "prove", "proof", "theorem", "axiom", "lean_check"]
+}

@@ -1,0 +1,134 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Write `lean-toolchain` at the repository's top": [
+      {
+        "executionId": "b37f60d4-fa80-423e-8c2d-308fd1a5b360",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796406243962
+      },
+      {
+        "executionId": "b37f60d4-fa80-423e-8c2d-308fd1a5b360",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796406279581
+      }
+    ],
+    "1. Pin the Lean toolchain": [
+      {
+        "executionId": "b37f60d4-fa80-423e-8c2d-308fd1a5b360",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796406279596
+      }
+    ],
+    "2.1 Create `proof/answer-offering.lean` with header, structures and functions": [
+      {
+        "executionId": "b37f60d4-fa80-423e-8c2d-308fd1a5b360",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796406343189
+      },
+      {
+        "executionId": "b37f60d4-fa80-423e-8c2d-308fd1a5b360",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796406393718
+      }
+    ],
+    "2.2 Write the file-content test for the model file": [
+      {
+        "executionId": "b37f60d4-fa80-423e-8c2d-308fd1a5b360",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796406394007
+      },
+      {
+        "executionId": "b37f60d4-fa80-423e-8c2d-308fd1a5b360",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796406495052
+      }
+    ],
+    "2. Write the model file's header, types and functions": [
+      {
+        "executionId": "b37f60d4-fa80-423e-8c2d-308fd1a5b360",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796406495064
+      }
+    ],
+    "3.1 Theorem: no open office excludes a candidate (Property 1)": [
+      {
+        "executionId": "3e4e80da-f736-40b6-8550-9ed490b008de",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796406914573
+      },
+      {
+        "executionId": "3e4e80da-f736-40b6-8550-9ed490b008de",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796407096765
+      }
+    ],
+    "3.2 Theorem: out of reach excludes a candidate (Property 2)": [
+      {
+        "executionId": "3e4e80da-f736-40b6-8550-9ed490b008de",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796407096861
+      },
+      {
+        "executionId": "3e4e80da-f736-40b6-8550-9ed490b008de",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796407215311
+      }
+    ],
+    "3.3 Theorem: offered candidates come from the candidate step and the input (Property 3)": [
+      {
+        "executionId": "3e4e80da-f736-40b6-8550-9ed490b008de",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796407215647
+      },
+      {
+        "executionId": "3e4e80da-f736-40b6-8550-9ed490b008de",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796407397881
+      }
+    ],
+    "3.4 Theorem: at most five are offered (Property 4)": [
+      {
+        "executionId": "3e4e80da-f736-40b6-8550-9ed490b008de",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796407398398
+      },
+      {
+        "executionId": "3e4e80da-f736-40b6-8550-9ed490b008de",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796407494190
+      }
+    ],
+    "3.5 Theorem: nothing reachable means nothing offered (Property 5)": [
+      {
+        "executionId": "3e4e80da-f736-40b6-8550-9ed490b008de",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796407494774
+      },
+      {
+        "executionId": "3e4e80da-f736-40b6-8550-9ed490b008de",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796407748654
+      }
+    ],
+    "3.6 Theorem: the result is ordered nearest first, ties by smaller cert (Property 6)": [
+      {
+        "executionId": "3e4e80da-f736-40b6-8550-9ed490b008de",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796407748758
+      },
+      {
+        "executionId": "3e4e80da-f736-40b6-8550-9ed490b008de",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796408035796
+      }
+    ],
+    "3.7 Theorem: two accounts of one bank are never both offered (Property 7)": [
+      {
+        "executionId": "3e4e80da-f736-40b6-8550-9ed490b008de",
+        "chatSessionId": "sess_f94f171b-0e2a-4072-9f2b-3eddd5654216",
+        "timestamp": 1796408036011
+      }
+    ]
+  }
+}
