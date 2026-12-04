@@ -170,3 +170,73 @@ test('does nothing when imported, not started directly', { timeout: TEN_SECONDS 
   assert.equal(r.stderr, '');
   assert.equal(r.logged, '');
 });
+
+// Terminal tools that act on a terminal that already exists. Made-up inputs only.
+const toolEvent = (tool_name, tool_input) =>
+  JSON.stringify({ hook_event_name: 'PreToolUse', tool_name, tool_input });
+const pwsh = (input) => toolEvent('control_pwsh_process', input);
+const assertTerminalPassed = (stdin) => {
+  const r = run(stdin);
+  assert.equal(r.status, 0, `expected exit 0 (stderr: ${r.stderr.trim()})`);
+  assert.equal(r.logged, '', 'nothing logged');
+};
+test('terminal 1a: get_process_output with terminalId and lines passes', { timeout: TEN_SECONDS }, () =>
+  assertTerminalPassed(toolEvent('get_process_output', { terminalId: 'abc', lines: 50 })));
+test('terminal 1b: get_process_output with a number terminalId and lines null passes', { timeout: TEN_SECONDS }, () =>
+  assertTerminalPassed(toolEvent('get_process_output', { terminalId: 7, lines: null })));
+test('terminal 1c: get_process_output with lines 0 passes', { timeout: TEN_SECONDS }, () =>
+  assertTerminalPassed(toolEvent('get_process_output', { terminalId: 'abc', lines: 0 })));
+[
+  ['a negative lines', { terminalId: 'abc', lines: -1 }],
+  ['a fractional lines', { terminalId: 'abc', lines: 1.5 }],
+  ['a text lines', { terminalId: 'abc', lines: '5' }],
+  ['an empty terminalId', { terminalId: '', lines: 5 }],
+  ['a null terminalId', { terminalId: null, lines: 5 }],
+  ['no terminalId', { lines: 5 }],
+  ['a path key holding a value', { terminalId: 'abc', lines: 5, path: 'x' }],
+  ['an extra key holding a value', { terminalId: 'abc', lines: 5, extra: 'x' }],
+  ['an object terminalId', { terminalId: {}, lines: 5 }],
+].forEach(([what, input]) => {
+  test(`terminal 1d: get_process_output with ${what} is refused as unreadable`, { timeout: TEN_SECONDS }, () =>
+    assertUnreadable(toolEvent('get_process_output', input)));
+});
+test('terminal 1e: mcp_x_get_process_output is refused as unreadable', { timeout: TEN_SECONDS }, () =>
+  assertUnreadable(toolEvent('mcp_x_get_process_output', { terminalId: 'abc', lines: 5 })));
+test('terminal 2a: control_pwsh_process with command null and cwd null passes', { timeout: TEN_SECONDS }, () =>
+  assertTerminalPassed(pwsh({ action: 'status', terminalId: 'abc', command: null, cwd: null })));
+test('terminal 2b: control_pwsh_process with a number terminalId passes', { timeout: TEN_SECONDS }, () =>
+  assertTerminalPassed(pwsh({ action: 'status', terminalId: 3, command: null, cwd: null })));
+test('terminal 2c: control_pwsh_process with terminalId null passes', { timeout: TEN_SECONDS }, () =>
+  assertTerminalPassed(pwsh({ action: 'status', terminalId: null, command: null, cwd: null })));
+test('terminal 3a: the command npm test passes', { timeout: TEN_SECONDS }, () =>
+  assertTerminalPassed(pwsh({ action: 'start', terminalId: null, command: 'npm test', cwd: null })));
+test('terminal 3b: a command that writes into a guarded folder is refused, with the reason', { timeout: TEN_SECONDS }, () => {
+  const r = run(pwsh({ action: 'start', terminalId: null, command: 'Set-Content tests/acceptance/x.txt y', cwd: null }));
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /tests\/acceptance/);
+  assertOneLogLine(r.logged);
+});
+test('terminal 4: this hook does not judge the cwd of a command', { timeout: TEN_SECONDS }, () =>
+  assertTerminalPassed(pwsh({ action: 'start', terminalId: null, command: 'npm test', cwd: 'tests' })));
+[
+  ['an extra key holding a value', { action: 'status', terminalId: 'a', command: null, cwd: null, extra: 'x' }],
+  ['a path key holding a value', { action: 'status', terminalId: 'a', command: null, cwd: null, path: 'x' }],
+  ['an extra key with a command', { action: 'start', terminalId: 'a', command: 'npm test', cwd: null, extra: 'x' }],
+  ['a number command', { action: 'start', terminalId: 'a', command: 5, cwd: null }],
+  ['an object command', { action: 'start', terminalId: 'a', command: {}, cwd: null }],
+  ['an empty command', { action: 'start', terminalId: 'a', command: '', cwd: null }],
+  ['a number cwd', { action: 'start', terminalId: 'a', command: 'npm test', cwd: 5 }],
+  ['a null command and a cwd', { action: 'status', terminalId: 'a', command: null, cwd: 'tests' }],
+  ['no action', { terminalId: 'a', command: null, cwd: null }],
+  ['an empty action', { action: '', terminalId: 'a', command: null, cwd: null }],
+  ['a number action', { action: 1, terminalId: 'a', command: null, cwd: null }],
+  ['an empty terminalId', { action: 'status', terminalId: '', command: null, cwd: null }],
+  ['an object terminalId', { action: 'status', terminalId: {}, command: null, cwd: null }],
+].forEach(([what, input]) => {
+  test(`terminal 5: control_pwsh_process with ${what} is refused as unreadable`, { timeout: TEN_SECONDS }, () =>
+    assertUnreadable(pwsh(input)));
+});
+test('terminal 5b: mcp_x_control_pwsh_process is refused as unreadable', { timeout: TEN_SECONDS }, () =>
+  assertUnreadable(toolEvent('mcp_x_control_pwsh_process', { action: 'status', terminalId: 'a', command: null, cwd: null })));
+test('terminal 5c: another tool with no command is still refused as unreadable', { timeout: TEN_SECONDS }, () =>
+  assertUnreadable(toolEvent('list_processes', {})));

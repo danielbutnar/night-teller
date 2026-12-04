@@ -48,6 +48,8 @@ function madeUpFiles(n: number): Map<string, string> {
     [f[6] as string, JSON.stringify({ requestedAt: '2026-11-02', recordsReceived: offices.length })],
     [f[7] as string, `GEOID|INTPTLAT|INTPTLONG\n${POSTCODE}|${LAT}|${LON}\n99999|x|y\n`],
     [f[8] as string, JSON.stringify({ requestedAt: '2026-11-03', rowsReceived: 2 })],
+    [f[9] as string, '[]'],
+    [f[10] as string, JSON.stringify({ requestedAt: '2026-11-04', recordsReceived: 0 })],
   ]);
 }
 
@@ -170,8 +172,9 @@ describe('private input', () => {
           expect(answer.children.length).toBeGreaterThan(0);
           // No storage, cookie, location or history call at all.
           expect(calls).toEqual([]);
-          // The requests are the fixed nine and carry neither typed text.
-          expect(fetchCalls.map((c) => c.url).sort()).toEqual([...FILE_ORDER].sort());
+          // The requests are the fixed nine and the one Trips_File (bus-reach Requirement 7, criterion 14, changed
+          // 4 December 2026); they carry neither typed text.
+          expect(fetchCalls.map((c) => c.url).sort()).toEqual([...FILE_ORDER, 'data/derived/trips.json'].sort());
           const sent = JSON.stringify(fetchCalls);
           expect(sent).not.toContain(MARKER);
           expect(sent).not.toContain(pcText.trim());

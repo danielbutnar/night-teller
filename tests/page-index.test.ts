@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { textAnchorFindings } from './page-agency-link.js';
 
 // Reads the repository's own index.html (root) as text, and no other file.
 // Written before task 10.2: these tests fail until index.html exists.
@@ -89,6 +90,7 @@ describe('index.html', () => {
   });
 
   it('Req 1.5, 6.2, 6.3: no anchor, href, img, iframe, link, foreign style or script, no form action leaving the origin', () => {
+    // bus-reach Req 9.10: index.html holds no Trip, so not even the Agency_Link may stand in it; the script builds it.
     expect(tags('a')).toEqual([]);
     expect(/\shref\s*=/i.test(html)).toBe(false);
     expect(tags('img')).toEqual([]);
@@ -103,6 +105,15 @@ describe('index.html', () => {
       const action = attr(f, 'action');
       if (action !== null) expect(action).not.toMatch(/^([a-z][a-z0-9+.-]*:|\/\/|\/)/i);
     }
+  });
+
+  it('bus-reach Req 9.3, 9.6, 9.8, 9.10: a planted Agency_Link or a second anchor in a made-up page text with no Trip is found', () => {
+    const agency = '<p><a href="https://www.rtcsnv.com/">RTC</a></p>';
+    expect(textAnchorFindings(agency, { holdsTrip: false })).not.toEqual([]);
+    expect(textAnchorFindings(agency + '<a href="https://madeup.example/">x</a>', { holdsTrip: true })).not.toEqual([]);
+    expect(textAnchorFindings(agency, { holdsTrip: true })).toEqual([]);
+    // The real index.html is held to the strict form: it holds no Trip.
+    expect(html).not.toContain('rtcsnv');
   });
 
   it('Req 13.14, 13.15, 13.16, 13.17: the script source is ./dist/page/dom.js and no address begins with a slash or names a scheme or host', () => {

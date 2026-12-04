@@ -17,6 +17,7 @@ const GUARDED_FOLDERS = [
   'tests/acceptance/account-join',
   'tests/acceptance/postcode-answer',
   'tests/acceptance/closed-branches',
+  'tests/acceptance/bus-reach',
 ];
 const GUARDED_FILES = [
   'docs/kiro/hook-log.jsonl',

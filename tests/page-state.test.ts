@@ -28,6 +28,8 @@ const P = {
   officesNote: FILE_ORDER[6] as string,
   gazetteer: FILE_ORDER[7] as string,
   gazetteerNote: FILE_ORDER[8] as string,
+  closings: FILE_ORDER[9] as string,
+  closingsNote: FILE_ORDER[10] as string,
 };
 
 const POSTCODE = '89001';
@@ -72,6 +74,8 @@ function madeUpFiles(n: number, extra: { officesLeftOut?: boolean } = {}): Map<s
     [P.officesNote, JSON.stringify({ requestedAt: '2026-11-02', recordsReceived: offices.length })],
     [P.gazetteer, `GEOID|INTPTLAT|INTPTLONG\n${POSTCODE}|${LAT}|${LON}\n99999|x|y\n`],
     [P.gazetteerNote, JSON.stringify({ requestedAt: '2026-11-03', rowsReceived: 2 })],
+    [P.closings, '[]'],
+    [P.closingsNote, JSON.stringify({ requestedAt: '2026-11-04', recordsReceived: 0 })],
   ]);
 }
 
@@ -213,7 +217,7 @@ describe('buildPageState and answerFor', () => {
     const json = JSON.stringify(view);
     expect(json).not.toMatch(/left.?out/i);
     expect(Object.keys(view).sort()).toEqual(
-      ['accounts', 'kind', 'ruleHeading', 'ruleText', 'showDisclaimer', 'sourceDates'],
+      ['accounts', 'closings', 'kind', 'ruleHeading', 'ruleText', 'showDisclaimer', 'sourceDates'],
     );
   });
 });

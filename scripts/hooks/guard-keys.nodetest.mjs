@@ -277,3 +277,101 @@ test('shape 4: input that is not JSON logs json false and its length, and none o
   assert.deepEqual(entry.shape, { json: false, length: text.length });
   assert.ok(!logged.includes('MARKER-7f3a'), 'the marker is not in the log');
 });
+
+// Tools that act on a terminal that already exists. Made-up inputs only.
+function assertRefusedWithReason(stdin, tool) {
+  const r = run(stdin);
+  assert.equal(r.status, 2, `expected exit 2, got ${r.status}; stderr: ${r.stderr}`);
+  assert.equal(r.stderr.trim().split('\n').length, 1, 'one line on standard error');
+  const lines = r.logged.trim().split('\n');
+  assert.equal(lines.length, 1, 'exactly one log line');
+  const entry = JSON.parse(lines[0]);
+  assert.equal(entry.hook, 'Guard the keys');
+  assert.equal(entry.tool, tool);
+  assert.equal(entry.result, 'refused');
+  assert.equal(typeof entry.reason, 'string');
+  assert.ok(entry.reason.length > 0, 'a reason is logged');
+  assert.ok(r.stderr.includes(entry.reason), 'the reason is on standard error');
+  return entry;
+}
+const pwsh = (input) => toolEvent('control_pwsh_process', input);
+const T = 'control_pwsh_process';
+test('terminal 1a: get_process_output with terminalId and lines passes', () =>
+  assertPassed(toolEvent('get_process_output', { terminalId: 'abc', lines: 50 })));
+test('terminal 1b: get_process_output with a number terminalId and lines null passes', () =>
+  assertPassed(toolEvent('get_process_output', { terminalId: 7, lines: null })));
+test('terminal 1c: get_process_output with lines 0 passes', () =>
+  assertPassed(toolEvent('get_process_output', { terminalId: 'abc', lines: 0 })));
+for (const [label, input] of [
+  ['a negative lines', { terminalId: 'abc', lines: -1 }],
+  ['a fractional lines', { terminalId: 'abc', lines: 1.5 }],
+  ['a text lines', { terminalId: 'abc', lines: '5' }],
+  ['an empty terminalId', { terminalId: '', lines: 5 }],
+  ['a null terminalId', { terminalId: null, lines: 5 }],
+  ['no terminalId', { lines: 5 }],
+  ['a path key holding a value', { terminalId: 'abc', lines: 5, path: 'x' }],
+  ['an extra key holding a value', { terminalId: 'abc', lines: 5, extra: 'x' }],
+  ['an object terminalId', { terminalId: {}, lines: 5 }],
+]) {
+  test(`terminal 1d: get_process_output with ${label} is refused as unreadable`, () =>
+    assertRefusedUnread(toolEvent('get_process_output', input)));
+}
+test('terminal 1e: mcp_x_get_process_output is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('mcp_x_get_process_output', { terminalId: 'abc', lines: 5 })));
+test('terminal 2a: control_pwsh_process with command null and cwd null passes', () =>
+  assertPassed(pwsh({ action: 'status', terminalId: 'abc', command: null, cwd: null })));
+test('terminal 2b: control_pwsh_process with a number terminalId passes', () =>
+  assertPassed(pwsh({ action: 'status', terminalId: 3, command: null, cwd: null })));
+test('terminal 2c: control_pwsh_process with terminalId null passes', () =>
+  assertPassed(pwsh({ action: 'status', terminalId: null, command: null, cwd: null })));
+test('terminal 3a: the command npm test passes', () =>
+  assertPassed(pwsh({ action: 'start', terminalId: null, command: 'npm test', cwd: null })));
+test('terminal 3b: a command that reads the keys file is refused, with the reason', () => {
+  const entry = assertRefusedWithReason(
+    pwsh({ action: 'start', terminalId: null, command: 'Get-Content notes/keys.csv', cwd: null }),
+    T,
+  );
+  assert.ok(entry.reason.includes('keys.csv'), entry.reason);
+});
+test('terminal 3c: a command that writes into a guarded folder is refused, with the reason', () =>
+  assertRefusedWithReason(
+    pwsh({ action: 'start', terminalId: null, command: 'Set-Content tests/acceptance/x.txt y', cwd: null }),
+    T,
+  ));
+test('terminal 3d: a git command that prints changes is refused, with the reason', () =>
+  assertRefusedWithReason(
+    pwsh({ action: 'start', terminalId: null, command: 'git show HEAD', cwd: null }),
+    T,
+  ));
+test('terminal 4a: the cwd tests is refused, with the reason', () =>
+  assertRefusedWithReason(pwsh({ action: 'start', terminalId: null, command: 'npm test', cwd: 'tests' }), T));
+test('terminal 4b: a cwd outside the workspace is refused', () =>
+  assertRefusedWithReason(pwsh({ action: 'start', terminalId: null, command: 'npm test', cwd: outsideDir }), T));
+test('terminal 4c: the workspace root passes, in its forms', () => {
+  for (const cwd of [ROOT, ROOT.replace(/\\/g, '/'), `${ROOT}/`, ROOT.toUpperCase(), '.']) {
+    assertPassed(pwsh({ action: 'start', terminalId: null, command: 'npm test', cwd }));
+  }
+});
+test('terminal 4d: a cwd with a variable, and an empty cwd, are refused', () => {
+  assertRefusedWithReason(pwsh({ action: 'start', terminalId: null, command: 'npm test', cwd: '$env:HOME' }), T);
+  assertRefusedWithReason(pwsh({ action: 'start', terminalId: null, command: 'npm test', cwd: '' }), T);
+});
+test('terminal 4e: the cwd tests with a null command is refused', () =>
+  assertRefusedWithReason(pwsh({ action: 'status', terminalId: 'a', command: null, cwd: 'tests' }), T));
+for (const [label, input] of [
+  ['an extra key holding a value', { action: 'status', terminalId: 'a', command: null, cwd: null, extra: 'x' }],
+  ['a path key holding a value', { action: 'status', terminalId: 'a', command: null, cwd: null, path: 'x' }],
+  ['a number command', { action: 'start', terminalId: 'a', command: 5, cwd: null }],
+  ['an object command', { action: 'start', terminalId: 'a', command: {}, cwd: null }],
+  ['a number cwd', { action: 'start', terminalId: 'a', command: null, cwd: 5 }],
+  ['no action', { terminalId: 'a', command: null, cwd: null }],
+  ['an empty action', { action: '', terminalId: 'a', command: null, cwd: null }],
+  ['a number action', { action: 1, terminalId: 'a', command: null, cwd: null }],
+  ['an empty terminalId', { action: 'status', terminalId: '', command: null, cwd: null }],
+  ['an object terminalId', { action: 'status', terminalId: {}, command: null, cwd: null }],
+]) {
+  test(`terminal 5: control_pwsh_process with ${label} is refused as unreadable`, () =>
+    assertRefusedUnread(pwsh(input)));
+}
+test('terminal 5b: mcp_x_control_pwsh_process is refused as unreadable', () =>
+  assertRefusedUnread(toolEvent('mcp_x_control_pwsh_process', { action: 'status', terminalId: 'a', command: null, cwd: null })));

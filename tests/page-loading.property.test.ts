@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { FILE_ORDER, firstFailure } from '../src/page/loading.js';
+import { CORE_FILES, FILE_ORDER, firstFailure } from '../src/page/loading.js';
 import { RULE_FILE_PATH } from '../src/page/rule.js';
 
 const NUM_RUNS = 100;
@@ -33,13 +33,14 @@ const slotFor = (path: string): fc.Arbitrary<Slot> => {
   );
 };
 
-const scenario = fc.tuple(...FILE_ORDER.map(slotFor));
+const scenario = fc.tuple(...CORE_FILES.map(slotFor));
 
 function build(slots: Slot[]): Map<string, string | Error> {
   const m = new Map<string, string | Error>();
   FILE_ORDER.forEach((p, i) => {
     const s = slots[i];
-    if (s.kind === 'text') m.set(p, s.text);
+    if (s === undefined) m.set(p, 'text'); // the two closings files: present, and never a reason to fail
+    else if (s.kind === 'text') m.set(p, s.text);
     else if (s.kind === 'error') m.set(p, new Error(s.reason));
   });
   return m;
@@ -47,10 +48,10 @@ function build(slots: Slot[]): Map<string, string | Error> {
 
 // Independent statement of which file fails: not text, or the Rule_File with no non-space text.
 function expectedFirst(slots: Slot[]): string | undefined {
-  for (let i = 0; i < FILE_ORDER.length; i++) {
+  for (let i = 0; i < CORE_FILES.length; i++) {
     const s = slots[i];
-    if (s.kind !== 'text') return FILE_ORDER[i];
-    if (FILE_ORDER[i] === RULE_FILE_PATH && s.text.trim() === '') return FILE_ORDER[i];
+    if (s.kind !== 'text') return CORE_FILES[i];
+    if (CORE_FILES[i] === RULE_FILE_PATH && s.text.trim() === '') return CORE_FILES[i];
   }
   return undefined;
 }
@@ -60,19 +61,20 @@ function expectedFirst(slots: Slot[]): string | undefined {
 describe('Property 10: firstFailure names the first failing file in FILE_ORDER', () => {
   it('Req 10.1: the nine paths are the ones checked, and none failing gives ok with all nine', () => {
     fc.assert(
-      fc.property(fc.tuple(...FILE_ORDER.map(() => goodText)), (texts) => {
+      fc.property(fc.tuple(...CORE_FILES.map(() => goodText)), (texts) => {
         const m = new Map<string, string | Error>();
-        FILE_ORDER.forEach((p, i) => m.set(p, texts[i]));
+        FILE_ORDER.forEach((p, i) => m.set(p, texts[i] ?? 'closings text'));
         const r = firstFailure(m);
         expect(r.ok).toBe(true);
         if (r.ok) {
           expect(r.byPath.size).toBe(9);
-          FILE_ORDER.forEach((p, i) => expect(r.byPath.get(p)).toBe(texts[i]));
+          CORE_FILES.forEach((p, i) => expect(r.byPath.get(p)).toBe(texts[i]));
         }
       }),
       { numRuns: NUM_RUNS },
     );
-    expect(FILE_ORDER.length).toBe(9);
+    expect(FILE_ORDER.length).toBe(11);
+    expect(CORE_FILES.length).toBe(9);
   });
 
   it('Req 10.2: the failure names the first failing path in FILE_ORDER, whatever follows it', () => {
@@ -106,17 +108,17 @@ describe('Property 10: firstFailure names the first failing file in FILE_ORDER',
   it('Req 10.5: a path with no entry, or an Error, fails like any other unreadable file', () => {
     fc.assert(
       fc.property(
-        fc.integer({ min: 0, max: FILE_ORDER.length - 1 }),
+        fc.integer({ min: 0, max: CORE_FILES.length - 1 }),
         fc.boolean(),
         failReason,
         (idx, useError, reason) => {
           const m = new Map<string, string | Error>();
           FILE_ORDER.forEach((p) => m.set(p, 'text'));
-          if (useError) m.set(FILE_ORDER[idx], new Error(reason));
-          else m.delete(FILE_ORDER[idx]);
+          if (useError) m.set(CORE_FILES[idx], new Error(reason));
+          else m.delete(CORE_FILES[idx]);
           const r = firstFailure(m);
           expect(r.ok).toBe(false);
-          if (!r.ok) expect(r.path).toBe(FILE_ORDER[idx]);
+          if (!r.ok) expect(r.path).toBe(CORE_FILES[idx]);
         },
       ),
       { numRuns: NUM_RUNS },

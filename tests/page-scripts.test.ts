@@ -38,7 +38,7 @@ describe("page scripts and package", () => {
       "test:examples": 'vitest run --exclude "**/*.property.test.ts"',
       "test:props": "vitest run --passWithNoTests .property.test.ts",
       accept:
-        "node scripts/accept.mjs && node tests/acceptance/postcode-answer/run.mjs",
+        "node scripts/accept.mjs && node tests/acceptance/postcode-answer/run.mjs && node tests/acceptance/bus-reach/run.mjs",
       "fetch:offices": "node scripts/fetch-offices.mjs",
       "fetch:gazetteer": "node scripts/fetch-gazetteer.mjs",
     };

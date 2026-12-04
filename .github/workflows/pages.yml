@@ -44,6 +44,13 @@ jobs:
           cp data/accounts/accounts.csv _site/data/accounts/accounts.csv
           cp data/accounts/trade-names.csv _site/data/accounts/trade-names.csv
           cp data/accounts/low-cost-rule.txt _site/data/accounts/low-cost-rule.txt
+          if [ -d data/streets ]; then mkdir -p _site/data/streets; cp -r data/streets/. _site/data/streets/; fi
+          if [ -d data/buildings ]; then mkdir -p _site/data/buildings; cp -r data/buildings/. _site/data/buildings/; fi
+          if [ -d data/fonts ]; then mkdir -p _site/data/fonts; cp -r data/fonts/. _site/data/fonts/; fi
+          if [ -f data/derived/trips.json ]; then
+            mkdir -p "$(dirname _site/data/derived/trips.json)"
+            cp data/derived/trips.json _site/data/derived/trips.json
+          fi
 
       - name: Check the site folder
         run: |
@@ -56,6 +63,14 @@ jobs:
           expected="_site/data/accounts/accounts.csv _site/data/accounts/low-cost-rule.txt _site/data/accounts/trade-names.csv "
           if [ "$extra" != "$expected" ]; then
             echo "data/accounts/ in the site folder holds: $extra" >&2
+            exit 1
+          fi
+          bad=$(find _site/data/streets -type f ! -name '*.json' 2>/dev/null | sort | tr '\n' ' '); if [ -n "$bad" ]; then echo "data/streets in the site folder holds a file of the wrong kind: $bad" >&2; exit 1; fi
+          bad=$(find _site/data/buildings -type f ! -name '*.json' 2>/dev/null | sort | tr '\n' ' '); if [ -n "$bad" ]; then echo "data/buildings in the site folder holds a file of the wrong kind: $bad" >&2; exit 1; fi
+          bad=$(find _site/data/fonts -type f ! -name '*.woff2' ! -name '*.txt' 2>/dev/null | sort | tr '\n' ' '); if [ -n "$bad" ]; then echo "data/fonts in the site folder holds a file of the wrong kind: $bad" >&2; exit 1; fi
+          derived=$(find _site/data/derived -type f ! -path _site/data/derived/trips.json 2>/dev/null | sort | tr '\n' ' ')
+          if [ -n "$derived" ]; then
+            echo "data/derived/ in the site folder holds files other than data/derived/trips.json: $derived" >&2
             exit 1
           fi
           bytes=$(du -sb _site | cut -f1)

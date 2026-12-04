@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveFileUrl, resolveModuleUrl } from '../src/page/dom.js';
 import { FILE_ORDER } from '../src/page/loading.js';
 import { SERVED } from '../scripts/dev-server.mjs';
+import { withoutAgencyLink } from './page-agency-link.js';
 
 const indexHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const scriptMatch = /<script\b[^>]*\bsrc="([^"]*)"/i.exec(indexHtml);
@@ -51,6 +52,17 @@ function check(address: string, prefix: string): void {
 }
 
 describe('Property 15: every address is relative', () => {
+  it('bus-reach Req 9.3, 9.6, 9.10: the Agency_Link is not relative and is taken out of a text only with a Trip, and a second anchor stays', () => {
+    const agency = '<a href="https://www.rtcsnv.com/">RTC</a>';
+    const second = '<a href="https://madeup.example/q">q</a>';
+    const hrefs = (t: string) => [...t.matchAll(/\b(?:src|href|action)="([^"]*)"/gi)].map((m) => m[1] as string);
+    expect(isRelative('https://www.rtcsnv.com/')).toBe(false);
+    expect(hrefs(withoutAgencyLink(agency, true))).toEqual([]);
+    expect(hrefs(withoutAgencyLink(agency, false))).toEqual(['https://www.rtcsnv.com/']);
+    expect(hrefs(withoutAgencyLink(agency + second, true))).toEqual(['https://madeup.example/q']);
+    expect(hrefs(withoutAgencyLink(agency + agency, true))).toEqual(['https://www.rtcsnv.com/']);
+  });
+
   it('Req 13.14: the script source of index.html was found', () => {
     expect(SCRIPT_SRC).not.toBe('');
   });
@@ -73,7 +85,9 @@ describe('Property 15: every address is relative', () => {
   });
 
   it('Req 13.15, 13.16: every address in index.html that is a src or href is relative', () => {
-    const found = [...indexHtml.matchAll(/\b(?:src|href|action)="([^"]*)"/gi)].map((m) => m[1] as string);
+    // bus-reach Req 9.10: index.html holds no Trip, so the Agency_Link is not taken out of its text (holdsTrip false)
+    // and every address found, the Agency_Link's included, must still be relative.
+    const found = [...withoutAgencyLink(indexHtml, false).matchAll(/\b(?:src|href|action)="([^"]*)"/gi)].map((m) => m[1] as string);
     fc.assert(
       fc.property(fc.constantFrom(...found), (address) => {
         expect(isRelative(address), address).toBe(true);

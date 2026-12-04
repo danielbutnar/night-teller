@@ -8,6 +8,7 @@ import { buildViewModel, type ViewModel } from '../src/page/view-model.js';
 import { RULE_HEADING } from '../src/page/rule.js';
 import { PAGE_DATES, listedCaseArb } from './page-generators.js';
 import { allElements, countOccurrences, makePage, FakeElement } from './page-fake-dom.js';
+import { domAnchorFindings } from './page-agency-link.js';
 
 const MARK = 'RULE-TEXT-MARK';
 const POSTCODE_MSG = 'made-up postcode message';
@@ -38,6 +39,19 @@ function renderVm(vm: ViewModel): { root: FakeElement; text: string } {
 }
 
 describe('Property 16 (rendering half): the Rule_Text and its heading appear once, with a list, as text only', () => {
+  it('bus-reach Req 9.3, 9.6, 9.11: the anchor check of this file finds a second anchor and the Agency_Link without a Trip', () => {
+    const { doc, root } = makePage();
+    const a = doc.createElement('a');
+    a.setAttribute('href', 'https://www.rtcsnv.com/');
+    root.appendChild(a);
+    expect(domAnchorFindings(root, { holdsTrip: true })).toEqual([]);
+    expect(domAnchorFindings(root, { holdsTrip: false })).not.toEqual([]);
+    const b = doc.createElement('a');
+    b.setAttribute('href', 'https://madeup.example/r');
+    root.appendChild(b);
+    expect(domAnchorFindings(root, { holdsTrip: true })).not.toEqual([]);
+  });
+
   it('Req 15.1, 15.2, 15.4, 11.10: a listed view shows the heading once and the Rule_Text once, unchanged, as text with no link', () => {
     fc.assert(
       fc.property(listedCaseArb, ruleTextArb, ({ rows, answer }, ruleText) => {
@@ -57,11 +71,12 @@ describe('Property 16 (rendering half): the Rule_Text and its heading appear onc
         // text only: the holder has one text node, no element child, no link, no href
         must(holders[0]!.children.length === 1, 'holder has one child');
         must(!(holders[0]!.children[0] instanceof FakeElement), 'holder child is text');
-        const banned = ['a', 'img', 'iframe', 'link', 'script', 'b'];
+        // bus-reach Req 9.11, designed-screen Req 22.13: the anchor and href search is of the rule's own element only
+        // (the page's other anchor checks cover the rest of the render). This listed view holds no Trip, so any anchor fails.
+        must(domAnchorFindings(holders[0]!, { holdsTrip: false }).length === 0, 'no anchor and no href in the rule element');
+        const banned = ['img', 'iframe', 'link', 'script', 'b'];
         for (const el of elements) {
           must(!banned.includes(el.tagName), 'no banned tag ' + el.tagName);
-          must(!('href' in el), 'no href property');
-          must(!Object.keys(el.attributes).includes('href'), 'no href attribute');
         }
       }),
       { numRuns: 200 },

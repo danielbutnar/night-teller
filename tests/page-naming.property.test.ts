@@ -7,12 +7,12 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { readFileSync } from 'node:fs';
 import { computeAnswer } from '../src/answer/answer.js';
-import { FILE_ORDER, firstFailure } from '../src/page/loading.js';
+import { CORE_FILES, FILE_ORDER, firstFailure } from '../src/page/loading.js';
 import { RULE_HEADING } from '../src/page/rule.js';
 import { buildViewModel, DISCLAIMER, DISTANCE_SENTENCE, EMPTY_CELL_TEXT, STANDARDS_HEADING, TERMS_NOT_READ_TEXT, WHO_HEADING } from '../src/page/view-model.js';
 import type { ShownCell } from '../src/page/view-model.js';
 import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeListed, makeListedAnswer, makeRow, normalRowArb, normalTerms, unreadRowArb } from './page-generators.js';
-import { bare } from './page-words.js';
+import { bare, tripsStrings } from './page-words.js';
 
 // Paths are not scanned: remove them from a message before checking it.
 function withoutPaths(s: string): string {
@@ -70,6 +70,14 @@ describe('Property 17: "account" is always preceded by "low-cost "', () => {
     ]) {
       expect(bare(s), s).toEqual([]);
     }
+  });
+
+  it('bus-reach Req 7.10 (amended), 7.13, 7.20: the trips words, the Headline and the No_Trips_Sentence among them, hold no bare "account"', () => {
+    const strings = tripsStrings();
+    expect(strings.some((s) => /low-cost accounts at branches you can reach/.test(s))).toBe(true);
+    expect(strings.some((s) => /^No low-cost account at a branch you can reach/.test(s))).toBe(true);
+    expect(strings.some((s) => /only to the low-cost accounts within \d+ km\.$/.test(s))).toBe(true);
+    for (const s of strings) expect(bare(s), s).toEqual([]);
   });
 
   it('Req 11.11, 11.12: every label of a generated listed Answer holds no bare "account"', () => {
@@ -149,12 +157,12 @@ describe('Property 17: "account" is always preceded by "low-cost "', () => {
   it('Req 11.11: every firstFailure message, for any failing subset, holds no bare "account" outside file paths', () => {
     fc.assert(
       fc.property(
-        fc.array(fc.boolean(), { minLength: FILE_ORDER.length, maxLength: FILE_ORDER.length }).filter((a) => a.includes(false)),
+        fc.array(fc.boolean(), { minLength: CORE_FILES.length, maxLength: CORE_FILES.length }).filter((a) => a.includes(false)),
         fc.constantFrom('', '  \n', 'refused'),
         (okFlags, badText) => {
           const attempts = new Map<string, string | Error>();
           FILE_ORDER.forEach((p, i) => {
-            if (okFlags[i]) attempts.set(p, 'some text');
+            if (i >= CORE_FILES.length || okFlags[i]) attempts.set(p, 'some text');
             else if (badText === 'refused' || !p.endsWith('low-cost-rule.txt')) attempts.set(p, new Error('refused'));
             else attempts.set(p, badText);
           });

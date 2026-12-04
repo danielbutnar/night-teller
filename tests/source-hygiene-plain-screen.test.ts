@@ -108,11 +108,14 @@ describe('source hygiene: plain-screen files', () => {
   });
 
   // Requirements 12.4, 12.5
-  it('Req 12.4, 12.5: no file of src/page/ names the keys file, data/timetables/ or data/derived/', () => {
+  // Changed 4 December 2026 for bus-reach Requirement 7, criterion 14: the one path data/derived/trips.json may be
+  // named, and only in src/page/dom.ts. Any other path under data/derived/ still fails.
+  it('Req 12.4, 12.5: no file of src/page/ names the keys file, data/timetables/ or any path of data/derived/ but data/derived/trips.json, which only src/page/dom.ts names', () => {
     // Built from parts so that this file does not name the keys file itself.
     const keysFile = ['keys', '\\.', 'csv'].join('');
     const timetables = ['data', '[\\\\/]', 'timetables'].join('');
     const derived = ['data', '[\\\\/]', 'derived'].join('');
+    const tripsFile = ['data', '/', 'derived', '/', 'trips', '\\.', 'json', '(?![\\w.\\-/\\\\])'].join('');
     const patterns: Array<[string, RegExp]> = [
       ['the keys file', new RegExp(keysFile, 'i')],
       ['the timetables folder', new RegExp(timetables, 'i')],
@@ -121,11 +124,30 @@ describe('source hygiene: plain-screen files', () => {
     const files = pageFiles.filter((f) => label(f).startsWith('src/page/'));
     expect(files.length).toBeGreaterThan(0);
     const hits: string[] = [];
+    let namingTripsFile = 0;
     for (const f of files) {
       const text = read(f);
-      for (const [what, re] of patterns) if (re.test(text)) hits.push(`${label(f)} names ${what}`);
+      // The allowed path is taken out before the derived folder is looked for; any other path is still found.
+      const withoutTrips = text.replace(new RegExp(tripsFile, 'g'), () => {
+        if (label(f) !== 'src/page/dom.ts') hits.push(`${label(f)} names the Trips_File`);
+        else namingTripsFile++;
+        return '';
+      });
+      for (const [what, re] of patterns) if (re.test(withoutTrips)) hits.push(`${label(f)} names ${what}`);
     }
+    // dom.ts names the Trips_File once, so that the Page makes exactly one request to it.
+    expect(namingTripsFile).toBe(1);
     expect(hits).toEqual([]);
+  });
+
+  it('Req 12.4, 12.5: the check finds another path under data/derived/ and the Trips_File named outside src/page/dom.ts', () => {
+    const derived = ['data', '[\\\\/]', 'derived'].join('');
+    const tripsFile = ['data', '/', 'derived', '/', 'trips', '\\.', 'json', '(?![\\w.\\-/\\\\])'].join('');
+    const strip = (t: string) => t.replace(new RegExp(tripsFile, 'g'), '');
+    for (const planted of ['data/derived/other.json', 'data/derived/trips.json.bak', 'data/derived/', 'data/derived/trips.json/x', 'data\\derived\\trips.json']) {
+      expect(new RegExp(derived, 'i').test(strip(`const p = '${planted}';`)), planted).toBe(true);
+    }
+    expect(new RegExp(derived, 'i').test(strip("const p = 'data/derived/trips.json';"))).toBe(false);
   });
 
   // Requirements 12.10, 14.8

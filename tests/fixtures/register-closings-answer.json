@@ -1,0 +1,8 @@
+{
+  "meta": { "total": 3 },
+  "data": [
+    { "data": { "TRANSNUM": 700001, "CERT": 90001, "INSTNAME": "Example Bank One", "CHANGECODE": 999, "CHANGECODE_DESC": "Example event A", "ORG_ROLE_CDE": "BR", "PROCDATE": "2020-03-13T00:00:00", "EFFDATE": "2020-03-06T00:00:00", "UNINUM": 123401, "OFF_NUM": "7", "OFF_NAME": "Example Branch", "OFF_PADDR": "1 Example Street", "OFF_PCITY": "Las Vegas", "OFF_PSTALP": "NV", "OFF_PZIP5": "89169", "OFF_LATITUDE": 36.1, "OFF_LONGITUDE": -115.2, "ID": "x1" }, "score": 1 },
+    { "data": { "TRANSNUM": 700002, "CERT": 90002, "INSTNAME": "Example Bank Two", "CHANGECODE": 998, "CHANGECODE_DESC": "Example event B", "ORG_ROLE_CDE": "BR", "PROCDATE": "2019-05-01T00:00:00", "FRM_CERT": 90002, "FRM_OFF_NUM": "3", "FRM_OFF_PADDR": "2 Sample Road", "FRM_OFF_PCITY": "Henderson", "FRM_OFF_PSTALP": "NV", "FRM_OFF_PZIP5": "89015" }, "score": 1 },
+    { "data": { "TRANSNUM": 700003, "CERT": 90003, "INSTNAME": "Example Bank Three", "ORG_ROLE_CDE": "BR", "OFF_PADDR": null, "OFF_PSTALP": "NV" }, "score": 1 }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "addressAsked": "https://overpass-api.de/api/interpreter",
+  "requestsMade": 1,
+  "requestedAt": "2026-12-04T17:56:51.731Z",
+  "box": {
+    "west": -11517518,
+    "south": 3609704,
+    "east": -11510844,
+    "north": 3615113
+  },
+  "boxUnits": "degrees times 100,000",
+  "marginM": 500,
+  "recordsReceived": 12546
+}

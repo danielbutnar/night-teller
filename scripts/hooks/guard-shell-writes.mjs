@@ -274,6 +274,41 @@ export function judge(text) {
 
 // ------------------------------------------------------------- event and exit
 
+const isNonEmptyString = (v) => typeof v === 'string' && v !== '';
+const isAbsent = (v) => v === null || v === undefined;
+
+/** True when the input is an object whose keys outside `listed` hold no value (null counts as none). */
+function holdsOnly(input, listed) {
+  if (input === null || typeof input !== 'object' || Array.isArray(input)) return false;
+  return Object.entries(input).every(([k, v]) => listed.includes(k) || isAbsent(v));
+}
+
+const isTerminalId = (id) => isNonEmptyString(id) || (typeof id === 'number' && Number.isFinite(id));
+
+// get_process_output with only terminalId and lines: it runs no command.
+function isTerminalOutputRead(event) {
+  const input = event.tool_input;
+  if (!holdsOnly(input, ['terminalId', 'lines'])) return false;
+  if (!isTerminalId(input.terminalId)) return false;
+  const lines = input.lines;
+  return isAbsent(lines) || (Number.isInteger(lines) && lines >= 0);
+}
+
+// control_pwsh_process: { command } to judge (null when it holds none), or
+// undefined for any other shape. The cwd is judged by the hook "Guard the
+// keys", not here; it must be null or a string.
+function terminalControl(event) {
+  const input = event.tool_input;
+  if (!holdsOnly(input, ['action', 'terminalId', 'command', 'cwd'])) return undefined;
+  if (!isNonEmptyString(input.action)) return undefined;
+  if (!(isAbsent(input.terminalId) || isTerminalId(input.terminalId))) return undefined;
+  const { command, cwd } = input;
+  if (isAbsent(command)) return isAbsent(cwd) ? { command: null } : undefined;
+  if (!isNonEmptyString(command)) return undefined;
+  if (!(isAbsent(cwd) || typeof cwd === 'string')) return undefined;
+  return { command };
+}
+
 // Shell command text of the event. The known shapes first, then any "command".
 function commandOf(event) {
   if (event === null || typeof event !== 'object') return null;
@@ -321,7 +356,20 @@ function refuse(reason) {
 function main() {
   let text = null;
   try {
-    text = commandOf(JSON.parse(readFileSync(0, 'utf8')));
+    const event = JSON.parse(readFileSync(0, 'utf8'));
+    const tool = event !== null && typeof event === 'object' ? event.tool_name : undefined;
+    if (tool === 'get_process_output' || tool === 'control_pwsh_process') {
+      // These two tools get only the exact shapes judged here; nothing else is read for them.
+      if (tool === 'get_process_output') {
+        if (isTerminalOutputRead(event)) process.exit(0);
+      } else {
+        const control = terminalControl(event);
+        if (control && control.command === null) process.exit(0);
+        if (control) text = control.command;
+      }
+    } else {
+      text = commandOf(event);
+    }
   } catch {
     text = null;
   }

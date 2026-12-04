@@ -17,6 +17,7 @@
     "src/register",
     "src/offices",
     "src/gazetteer",
-    "src/distance"
+    "src/distance",
+    "src/picture"
   ]
 }

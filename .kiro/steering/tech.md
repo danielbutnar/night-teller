@@ -3,12 +3,14 @@
 Source: `docs/research/tech.md`. Its dated notes govern. Reference only. Ask the maintainer on any NOT DECIDED.
 ## Stack and versions
 - TypeScript on Node 24, exact patch versions pinned in `package.json` at install. Vitest for tests. fast-check for property tests. @types/node (Node's types for the type-check). No framework in the core: pure functions over saved files.
+- The designed screen: one static screen in TypeScript with the browser's own elements and no interface framework. The picture is drawn by the app itself as plain SVG from local files: first a flat street map, which stays as the fallback, then a city at night drawn with a camera of the app's own. No 3D library, no scene engine, no map library, no tiles and no key. The sheet is printed through the browser's own print with a print stylesheet. The two buttons out are plain Google Maps addresses, which need no key. No package is added for it.
 - No new dependency without asking. Source goes at the top level (for example `src/`). Update `structure.md`.
 
 ## Commands
 - `npm install`, `npm run dev`, `npm run build`, `npm run check` (type-check).
 - `npm test`, `npm run test:examples`, `npm run test:props`, `npm run accept`.
 - `npm run trips` writes `data/derived/trips.json`.
+- `npm run fetch:streets` and `npm run fetch:buildings` write the street and building files under `data/streets/` and `data/buildings/`. Only Daniel runs them, outside Kiro.
 - `data/derived/` stays in `.gitignore` until the trip's spec. Then the maintainer lets that one file past.
 
 ## Data sources
@@ -20,11 +22,14 @@ Source: `docs/research/tech.md`. Its dated notes govern. Reference only. Ask the
 | NCUA quarterly branch file | Not now. Only once a credit union is in the table. |
 | Census ZIP gazetteer; `docs/research/postcodes-nevada.json` | Federal public data, no key (the Census count service needs one). The JSON is read-only reference: check each figure. |
 | Las Vegas GTFS in `data/timetables/` | Licence only the maintainer accepts. Never commit, never public. Only Daniel downloads it. If absent, stop. Computed trips may be shown. |
+| Street file: streets and parks around each demonstration postcode, one file in the repository (`data/streets/`) | Source: OpenStreetMap. Terms: Open Database License 1.0. Credit asked: "© OpenStreetMap contributors" on the map; the file stays under that licence and the README says so. Fetched once by a script that is run outside Kiro, after its address is read. Nothing is fetched while a visitor uses the app. |
+| Building file: outlines of the buildings around each demonstration postcode, one file in the repository (`data/buildings/`) | Source: OpenStreetMap. Terms: Open Database License 1.0. Credit asked: "© OpenStreetMap contributors" on the picture; the file stays under that licence and the README says so. Fetched once by a script that is run outside Kiro, after its address is read, with a plain client name in the request header and no personal detail. Nothing is fetched while a visitor uses the app. |
+| Font files: Barlow (400, 500, 600) and Barlow Semi Condensed (600), in the repository (`data/fonts/`) | Source: the fonts' own repository or Google Fonts, downloaded once. Terms: SIL Open Font License 1.1. Credit asked: the licence text and the copyright notice travel with the files; no credit on the page. Nothing is fetched while a visitor uses the app. |
 | Bank websites; certified list (joinbankon.org) | Daniel alone reads bank pages. The list is forbidden: never read, copy or use. |
 
 ## Join and trip
 - Join accounts to branches by institution. Match web domain first, then name. Trade names come from `trade-names.csv`.
-- Walking distance is the straight line times 1.3, no street map. Bus trips come from an earliest-arrival search over the timetable.
+- Walking distance is the straight line times 1.3, no street map. The street file is for the picture only: walks stay straight lines times 1.3. Bus trips come from an earliest-arrival search over the timetable.
 - Write no fact about any one bank into code.
 
 ## What makes it hard

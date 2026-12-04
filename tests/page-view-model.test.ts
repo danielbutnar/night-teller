@@ -14,7 +14,7 @@ import { computeAnswer, INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE } from '
 import type { Answer, RejectedRequest } from '../src/answer/answer.js';
 import type { AccountRow } from '../src/accounts/read-accounts-table.js';
 import { makeRow, makeListed, makeListedAnswer, normalTerms, PAGE_DATES, PAGE_LEFT_OUT } from './page-generators.js';
-import { claims, FORBIDDEN_CLAIMS, bare } from './page-words.js';
+import { claims, FORBIDDEN_CLAIMS, bare, tripsStrings } from './page-words.js';
 
 const RULE = 'made-up rule text';
 
@@ -313,6 +313,14 @@ describe('page view model', () => {
     const banned = [/\bfree\b/i, /no fee/i, /no minimum/i, /certified/i, /guaranteed/i, /every/i, /all banks/i, /door to door/i];
     for (const s of [...systemStrings(), INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE]) {
       for (const re of [...banned, ...claims]) expect(s, `"${s}" vs ${re}`).not.toMatch(re);
+    }
+  });
+
+  it('bus-reach Req 7.10, 7.13, 7.19, 7.20: the trips words hold no Banned_Word, no claim, no forbidden claim and no bare "account"', () => {
+    const banned = [/\bfree\b/i, /no fee/i, /no minimum/i, /certified/i, /guaranteed/i, /every/i, /all banks/i, /door to door/i];
+    for (const s of tripsStrings()) {
+      for (const re of [...banned, ...claims, ...FORBIDDEN_CLAIMS]) expect(s, `"${s}" vs ${re}`).not.toMatch(re);
+      expect(bare(s), s).toEqual([]);
     }
   });
 

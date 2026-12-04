@@ -12,14 +12,18 @@
     "check": "tsc --noEmit",
     "test:examples": "vitest run --exclude \"**/*.property.test.ts\"",
     "test:props": "vitest run --passWithNoTests .property.test.ts",
-    "accept": "node scripts/accept.mjs && node tests/acceptance/postcode-answer/run.mjs",
+    "accept": "node scripts/accept.mjs && node tests/acceptance/postcode-answer/run.mjs && node tests/acceptance/bus-reach/run.mjs",
     "hooks:summary": "node scripts/hooks/summary.mjs",
     "fetch:register": "node scripts/fetch-register.mjs",
+    "fetch:closings": "node scripts/fetch-closings.mjs",
     "fetch:offices": "node scripts/fetch-offices.mjs",
     "fetch:gazetteer": "node scripts/fetch-gazetteer.mjs",
     "proof:check": "node scripts/proof-check.mjs",
     "lean-diff": "node scripts/lean-diff.mjs",
-    "test:proof-kit": "node --test \"powers/proof-kit/server/*.test.mjs\""
+    "test:proof-kit": "node --test \"powers/proof-kit/server/*.test.mjs\"",
+    "fetch:streets": "node scripts/fetch-streets.mjs",
+    "fetch:buildings": "node scripts/fetch-buildings.mjs",
+    "trips": "node scripts/trips.mjs"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

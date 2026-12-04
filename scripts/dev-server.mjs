@@ -16,6 +16,11 @@ export const SERVED = [
   { urlPath: '/data/accounts/accounts.csv', filePath: 'data/accounts/accounts.csv' },
   { urlPath: '/data/accounts/trade-names.csv', filePath: 'data/accounts/trade-names.csv' },
   { urlPath: '/data/accounts/low-cost-rule.txt', filePath: 'data/accounts/low-cost-rule.txt' },
+  { urlPath: '/data/derived/trips.json', filePath: 'data/derived/trips.json', raw: true },
+  // The street files, the building files and the fonts of the designed screen (designed-screen Requirement 20).
+  { prefix: '/data/streets/', root: 'data/streets' },
+  { prefix: '/data/buildings/', root: 'data/buildings' },
+  { prefix: '/data/fonts/', root: 'data/fonts' },
 ];
 
 const CONTENT_TYPES = {
@@ -74,7 +79,8 @@ export function resolveServedPath(requestUrl, root) {
 
   for (const entry of SERVED) {
     if (entry.urlPath !== undefined) {
-      if (lowered === entry.urlPath) return resolve(rootAbs, entry.filePath);
+      // A raw entry matches the request path as sent, before any decoding or normalising.
+      if ((entry.raw ? rawPath : lowered) === entry.urlPath) return resolve(rootAbs, entry.filePath);
       continue;
     }
     if (lowered.startsWith(entry.prefix) && lowered.length > entry.prefix.length) {

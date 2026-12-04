@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import type { Answer } from '../src/answer/answer.js';
 import { INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE } from '../src/page/request.js';
-import { FILE_ORDER, firstFailure } from '../src/page/loading.js';
+import { CORE_FILES, firstFailure } from '../src/page/loading.js';
 import {
   buildViewModel,
   DISCLAIMER,
@@ -19,7 +19,7 @@ import {
 } from '../src/page/view-model.js';
 import type { ShownCell } from '../src/page/view-model.js';
 import { PAGE_DATES, PAGE_LEFT_OUT, listedCaseArb, makeListed, makeListedAnswer, makeRow, normalTerms, normalRowArb, unreadRowArb } from './page-generators.js';
-import { BANNED_WORDS, FORBIDDEN_CLAIMS } from './page-words.js';
+import { BANNED_WORDS, FORBIDDEN_CLAIMS, tripsStrings } from './page-words.js';
 
 function violations(s: string): string[] {
   const low = s.toLowerCase();
@@ -98,6 +98,12 @@ describe('Property 11: no Banned_Word and no forbidden claim in System-written s
     expect(violations(TERMS_NOT_READ_TEXT)).toEqual([]);
   });
 
+  it('bus-reach Req 7.10 (amended), 7.13, 7.20: the trips words (offer words, absent text, agency name and line, the Headline for each limit and count, the No_Trip_Line, No_Trips_Sentence) hold none', () => {
+    const strings = tripsStrings();
+    expect(strings.length).toBeGreaterThan(50);
+    for (const s of strings) expect(violations(s), s).toEqual([]);
+  });
+
   it('Req 9.7, 11.1: the two invalid messages as passed, and the statements, hold none', () => {
     fc.assert(
       fc.property(statementArb, (st) => {
@@ -117,11 +123,11 @@ describe('Property 11: no Banned_Word and no forbidden claim in System-written s
   it('Req 11.1: every load-error message of firstFailure, for any failing subset, holds none', () => {
     fc.assert(
       fc.property(
-        fc.array(fc.boolean(), { minLength: FILE_ORDER.length, maxLength: FILE_ORDER.length }).filter((a) => a.includes(false)),
+        fc.array(fc.boolean(), { minLength: CORE_FILES.length, maxLength: CORE_FILES.length }).filter((a) => a.includes(false)),
         fc.constantFrom('', '  \n', 'refused'),
         (okFlags, badText) => {
           const attempts = new Map<string, string | Error>();
-          FILE_ORDER.forEach((p, i) => {
+          CORE_FILES.forEach((p, i) => {
             if (okFlags[i]) attempts.set(p, 'some text');
             else if (badText === 'refused' || !p.endsWith('low-cost-rule.txt')) attempts.set(p, new Error('refused'));
             else attempts.set(p, badText);

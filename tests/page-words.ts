@@ -18,3 +18,24 @@ export function bare(s: string): string[] {
   }
   return out;
 }
+
+// The strings of the bus-reach words that the System writes: the fixed texts, the Headline in its three forms for each limit
+// (it replaced the Count_Sentence and the Smallest_Minutes sentence, designed-screen Requirement 22), the No_Trip_Line for
+// one and for two accounts, and the No_Trips_Sentence for several Reaches. One home, so the word checks scan the same list.
+import {
+  AGENCY_LINE,
+  AGENCY_NAME,
+  NO_TRIPS_SENTENCE,
+  TRIP_ABSENT_TEXT,
+  WALK_OFFER_WORDS,
+  noTripLineText,
+} from '../src/page/view-model.js';
+import { headline } from '../src/page/screen-model.js';
+
+export function tripsStrings(): string[] {
+  const out: string[] = [WALK_OFFER_WORDS, TRIP_ABSENT_TEXT, AGENCY_NAME, AGENCY_LINE];
+  for (const limit of [15, 30, 45]) for (let n = 0; n <= 20; n++) out.push(headline(n, limit));
+  for (const n of [1, 2, 5]) out.push(noTripLineText(n) as string);
+  for (const reach of [1, 5, 7, 10, 25]) out.push(NO_TRIPS_SENTENCE(reach));
+  return out;
+}

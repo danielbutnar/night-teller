@@ -1,5 +1,7 @@
-// Feature: plain-screen, Property 13: the set of requested files is the fixed nine and never varies with the boxes.
+// Feature: plain-screen, Property 13: the set of requested files is the fixed nine, plus the one Trips_File, and never varies with the boxes.
 // Validates: Requirements 12.3, 12.4, 12.5, 12.7, 12.9.
+// Changed 4 December 2026 for bus-reach Requirement 7, criterion 14: one more request, to data/derived/trips.json
+// and to no other path under data/derived/. Everything else of this test is as it was.
 // Everything below is made up. No file is read, no network call is made.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
@@ -45,6 +47,8 @@ function madeUpFiles(n: number): Map<string, string> {
     [f[6] as string, JSON.stringify({ requestedAt: '2026-11-02', recordsReceived: offices.length })],
     [f[7] as string, `GEOID|INTPTLAT|INTPTLONG\n${POSTCODE}|${LAT}|${LON}\n99999|x|y\n`],
     [f[8] as string, JSON.stringify({ requestedAt: '2026-11-03', rowsReceived: 2 })],
+    [f[9] as string, '[]'],
+    [f[10] as string, JSON.stringify({ requestedAt: '2026-11-04', recordsReceived: 0 })],
   ]);
 }
 
@@ -141,7 +145,8 @@ const reachBox = fc.oneof(
 );
 const boxes = fc.record({ postcode: postcodeBox, reach: reachBox });
 
-const FIXED_NINE = [...FILE_ORDER].sort();
+const TRIPS_FILE_PATH = 'data/derived/trips.json';
+const EXPECTED_REQUESTS = [...FILE_ORDER, TRIPS_FILE_PATH].sort();
 const FORBIDDEN = [/keys\.csv/i, /data\/timetables/i, /data\/derived/i];
 const ALLOWED_ACCOUNTS = new Set(['data/accounts/accounts.csv', 'data/accounts/trade-names.csv', RULE_FILE_PATH]);
 
@@ -152,7 +157,7 @@ afterEach(() => {
 });
 
 describe('requested files', () => {
-  it('Req 12.3, 12.4, 12.5, 12.7, 12.9: whatever the boxes hold and however often they are submitted, the requests are the same nine fixed paths, every time', async () => {
+  it('Req 12.3, 12.4, 12.5, 12.7, 12.9: whatever the boxes hold and however often they are submitted, the requests are the same eleven fixed paths and the one path of the Trips_File, every time', async () => {
     await fc.assert(
       fc.asyncProperty(boxes, fc.array(boxes, { maxLength: 3 }), async (start, later) => {
         const w = makeWorld();
@@ -166,9 +171,10 @@ describe('requested files', () => {
             await settle(w.form.submit());
           }
           const urls = w.fetchCalls.map((c) => c.url);
-          expect([...urls].sort()).toEqual(FIXED_NINE);
+          expect([...urls].sort()).toEqual(EXPECTED_REQUESTS);
           for (const u of urls) {
-            for (const re of FORBIDDEN) expect(u).not.toMatch(re);
+            // The Trips_File is the one path under data/derived/ that may be asked for.
+            for (const re of FORBIDDEN) if (u !== TRIPS_FILE_PATH || re !== FORBIDDEN[2]) expect(u).not.toMatch(re);
             if (u.startsWith('data/accounts/')) expect(ALLOWED_ACCOUNTS.has(u)).toBe(true);
           }
           const record = JSON.stringify(w.fetchCalls);

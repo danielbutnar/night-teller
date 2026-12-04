@@ -4,23 +4,288 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Night Teller</title>
+<style>
+/* The one stylesheet of the screen (designed-screen Requirement 1, criteria 3, 4 and 9). Every colour and size is var(--...),
+   written on the document root by the page's code before the first render (--t-... tokens, --m-... measures). The one raw
+   value is the breakpoint of the media query, which cannot take a variable. The font files are relative, under data/fonts/. */
+@font-face { font-family: "Barlow"; font-weight: 400; src: url(data/fonts/Barlow-Regular.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; src: url(data/fonts/Barlow-Medium.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; src: url(data/fonts/Barlow-SemiBold.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; src: url(data/fonts/BarlowSemiCondensed-SemiBold.woff2) format("woff2"); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--t-ground);
+  color: var(--t-bar-text);
+  font-family: var(--t-font-body);
+  font-size: var(--t-body-size);
+  line-height: var(--t-body-line);
+  font-variant-numeric: tabular-nums;
+}
+button, input, label { font: inherit; }
+button { cursor: pointer; }
+
+/* The top bar: one row, 56 px high at 1440 by 810. */
+#top-bar {
+  flex: none;
+  min-height: var(--m-top-bar-height);
+  background: var(--t-bar-ground);
+  border-bottom: thin solid var(--t-bar-edge);
+  padding: 0 var(--m-list-inset);
+  display: flex;
+  align-items: center;
+}
+#top-bar form { display: flex; flex-wrap: nowrap; align-items: center; gap: 0 0.6rem; width: 100%; }
+#top-bar form > * { flex: none; white-space: nowrap; }
+#top-bar .field { display: flex; align-items: center; gap: var(--t-radius-middle); }
+#top-bar .brand { font-family: var(--t-font-display); font-weight: 600; font-size: var(--t-heading-size-min); color: var(--t-bar-text); }
+#top-bar label { color: var(--t-bar-text-secondary); }
+#top-bar input {
+  background: var(--t-control-ground);
+  color: var(--t-control-text);
+  border: thin solid var(--t-control-border);
+  border-radius: var(--t-radius-small);
+  padding: 0.25rem 0.5rem;
+  width: 5rem;
+}
+#top-bar .group { display: inline-flex; align-items: center; gap: 0.35rem; }
+#top-bar .group-label { color: var(--t-bar-text-secondary); }
+/* At full width the one line has no room for the words "How you travel": the group keeps its name for a screen reader. */
+#top-bar .group[aria-label="How you travel"] .group-label { position: absolute; width: 0.1rem; height: 0.1rem; overflow: hidden; clip-path: inset(50%); }
+button.choice, #top-bar button, #scene-controls button.choice {
+  background: var(--t-control-ground);
+  color: var(--t-control-text);
+  border: thin solid var(--t-control-border);
+  border-radius: var(--t-radius-small);
+  padding: 0.25rem 0.5rem;
+}
+#top-bar button[aria-pressed="true"], button.choice[aria-pressed="true"] { background: var(--t-open-row-ground); color: var(--t-open-row-ink); border-color: var(--t-open-row-ground); font-weight: 600; }
+#top-bar button.print { margin-left: auto; }
+
+/* The main part: the scene fills it, the list and the open account lie over it. */
+#main { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+#scene { position: absolute; inset: 0; background: var(--t-ground); }
+#scene .scene-svg { position: absolute; inset: 0; }
+#scene .scene-svg svg { width: 100%; max-width: 100%; height: 100%; display: block; }
+#scene .scene-overlays { position: absolute; inset: 0; pointer-events: none; }
+#scene .overlay { position: absolute; pointer-events: auto; color: var(--t-stop-label-text); }
+#scene .overlay.badge {
+  background: var(--t-badge-ground);
+  color: var(--t-badge-ink);
+  border: var(--t-badge-edge-width) solid var(--t-on-ink);
+  border-radius: var(--t-badge-radius);
+  font-family: var(--t-font-display);
+  font-weight: 600;
+  font-size: var(--t-minutes-badge-size);
+}
+#scene .overlay.badge[data-grey="true"] { background: var(--t-branch-out-mark); }
+#scene .overlay.open-flag { background: var(--t-open-row-ground); color: var(--t-open-row-ink); border-radius: var(--t-radius-small); padding: 0.2rem 0.4rem; }
+#scene .overlay.open-flag[data-grey="true"] { background: var(--t-open-out-flag); }
+#scene .overlay.start-flag { background: var(--t-start-flag-ground); color: var(--t-start-flag-text); border-radius: var(--t-start-flag-radius); padding: 0.1rem 0.4rem; }
+#scene .overlay.closed-flag { background: var(--t-closed-flag-ground); color: var(--t-closed-flag-name); border-radius: var(--t-closed-flag-radius); padding: 0.1rem 0.4rem; }
+#scene .overlay.ring-label { color: var(--t-ring-label-text); }
+#scene .overlay .line { display: block; }
+#scene .scene-credit { position: absolute; left: var(--m-band-left); bottom: var(--m-credit-bottom); margin: 0; color: var(--t-small-print-text); }
+#scene-controls { position: absolute; left: var(--m-band-left); bottom: var(--m-view-buttons-bottom); z-index: 2; }
+#scene-controls .group { display: inline-flex; gap: 0.35rem; }
+#scene-controls .group-label { position: absolute; width: 0.1rem; height: 0.1rem; overflow: hidden; clip-path: inset(50%); }
+
+/* The list panel at the left. */
+#answer {
+  position: absolute;
+  z-index: 1;
+  top: var(--m-list-inset);
+  left: var(--m-list-inset);
+  bottom: var(--m-list-inset);
+  width: var(--m-list-width);
+  overflow: auto;
+  background: color-mix(in srgb, var(--t-list-ground) calc(var(--t-list-ground-opacity) * 100%), transparent);
+  border: thin solid var(--t-list-edge);
+  border-radius: var(--m-list-radius);
+  color: var(--t-bank-name);
+  overflow-wrap: anywhere;
+}
+#answer:empty { display: none; }
+.answer-panel { padding: 0 0 1rem; }
+.headline-block { padding: 1rem; border-bottom: thin solid var(--t-row-divider); }
+h2.headline { margin: 0 0 0.4rem; font-family: var(--t-font-display); font-weight: 600; font-size: var(--t-headline-size); line-height: var(--t-headline-line); }
+.from-line, .rule-text, .no-trip-line, .trip-absent, .trips-none { margin: 0.3rem 0 0; color: var(--t-row-second-line); }
+/* A line of the list that stands outside the headline block takes the same padding as the lines inside it. */
+.answer-panel > .trip-absent, .answer-panel > .trips-none { margin: 0; padding: var(--m-list-inset); border-bottom: thin solid var(--t-row-divider); }
+ul.accounts { list-style: none; margin: 0; padding: 0; }
+li.account { border-bottom: thin solid var(--t-row-divider); }
+button.row {
+  display: grid;
+  grid-template-columns: var(--t-minutes-square-width) minmax(0, 1fr);
+  grid-template-areas: "minutes bank" "minutes account" "way way";
+  column-gap: 0.7rem;
+  width: 100%;
+  min-height: var(--m-row-height);
+  text-align: left;
+  background: transparent;
+  color: var(--t-bank-name);
+  border: none;
+  padding: 0.5rem 1rem;
+}
+button.row .minutes {
+  grid-area: minutes;
+  align-self: center;
+  text-align: center;
+  background: var(--t-minutes-square-ground);
+  color: var(--t-minutes-square-ink);
+  border-radius: var(--t-minutes-square-radius);
+  height: var(--t-minutes-square-height);
+  line-height: var(--t-minutes-square-height);
+  font-family: var(--t-font-display);
+  font-weight: 600;
+  font-size: var(--t-minutes-row-size);
+}
+button.row .minutes[data-struck="true"] { text-decoration: line-through; }
+button.row .bank-name { grid-area: bank; font-family: var(--t-font-display); font-weight: 600; font-size: var(--t-heading-size-min); }
+button.row .account-name { grid-area: account; color: var(--t-row-second-line); }
+button.row .way, button.row .no-trip-text { grid-area: way; color: var(--t-row-second-line); }
+li.account[data-open="true"] > button.row { background: var(--t-open-row-ground); color: var(--t-open-row-ink); }
+li.account[data-open="true"] > button.row .minutes { background: var(--t-open-row-square); color: var(--t-open-row-square-figure); }
+li.account[data-open="true"] > button.row .account-name, li.account[data-open="true"] > button.row .way { color: var(--t-open-row-ink); }
+li.account[data-reach="out"] > button.row { color: var(--t-out-row-name); }
+li.account[data-reach="out"] > button.row .minutes { background: var(--t-out-row-square); color: var(--t-out-row-figure); }
+li.account[data-reach="out"][data-open="true"] > button.row { background: var(--t-open-out-row-ground); color: var(--t-open-out-row-ink); }
+li.account[data-reach="out"][data-open="true"] > button.row .minutes { background: var(--t-open-out-square); color: var(--t-open-out-square-figure); }
+
+/* The details of a row: shown for the open row only, as the white sheet at the right of the picture. */
+li.account .details { display: none; }
+li.account[data-open="true"] .details {
+  display: block;
+  position: fixed;
+  z-index: 3;
+  top: calc(var(--m-top-bar-height) + var(--m-list-inset));
+  right: var(--m-sheet-inset);
+  bottom: var(--m-list-inset);
+  width: var(--m-sheet-width);
+  overflow: auto;
+  padding: 1rem;
+  background: var(--t-sheet-ground);
+  color: var(--t-text);
+  border-radius: var(--m-list-radius);
+  overflow-wrap: anywhere;
+}
+.details .cell { margin: 0.3rem 0; }
+/* The open account is a light surface: its labels take the secondary text token, everything else the text token. */
+.details .label { color: var(--t-text-secondary); }
+.details .value, .details .trip-absent, .details .no-trip-text, .details .no-trip-line, .details .trips-none { color: var(--t-text); }
+.details a { color: inherit; }
+.details ol.steps { margin: 0 0 0.6rem; padding-left: 1.2rem; }
+.details .agency-credit { margin-top: 0.6rem; border-top: thin solid var(--t-line-between-rows); }
+.details .maps-buttons { display: flex; gap: 0.5rem; margin: 0.6rem 0; }
+.details .maps-button {
+  background: var(--t-page);
+  color: var(--t-card-button-text);
+  border: thin solid var(--t-card-button-border);
+  border-radius: var(--t-radius-small);
+  padding: 0.3rem 0.8rem;
+}
+.details .maps-button:hover { background: var(--t-card-button-hover); }
+/* The closed strip on dark: the sentence, its count, and one button for each year with its bar, figure and label. */
+.strip { padding: var(--m-list-inset); max-width: 100%; position: sticky; bottom: 0; background: var(--t-list-ground); border-top: thin solid var(--t-row-divider); }
+.strip-sentence { margin: 0; color: var(--t-strip-sentence); }
+.closed-count-sentence { margin: 0; color: var(--t-strip-count); }
+.strip-buttons { display: flex; flex-wrap: nowrap; align-items: flex-end; width: 100%; max-width: 100%; }
+button.strip-button {
+  background: transparent;
+  color: var(--t-strip-figure);
+  border: thin solid var(--t-strip-bar);
+  border-radius: var(--t-radius-small);
+  padding: 0;
+  flex: 1 1 0;
+  min-width: min-content;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  font-family: var(--t-font-display);
+  font-weight: 600;
+  font-size: var(--t-text-size-min);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+button.strip-button .strip-figure { order: 1; flex: none; white-space: nowrap; line-height: var(--t-body-line); }
+button.strip-button .strip-bar { order: 2; flex: none; align-self: stretch; margin: 0 var(--t-radius-small); background: var(--t-strip-bar); }
+button.strip-button .strip-label { order: 3; flex: none; min-height: calc(var(--t-body-line) * 2); line-height: var(--t-body-line); text-align: center; max-width: 100%; hyphens: manual; overflow-wrap: normal; word-break: keep-all; color: var(--t-strip-label); }
+button.strip-button[aria-pressed="true"] .strip-bar { background: var(--t-strip-picked-bar); }
+button.strip-button[aria-pressed="true"] .strip-figure, button.strip-button[aria-pressed="true"] .strip-label { color: var(--t-strip-picked-text); }
+button.strip-button[data-year="all"][aria-pressed="true"] .strip-figure, button.strip-button[data-year="all"][aria-pressed="true"] .strip-label { color: var(--t-strip-all-ink); }
+button.strip-button:disabled { color: var(--t-strip-label); cursor: default; }
+button.strip-button[aria-pressed="true"] {
+  background: var(--t-strip-picked-ground);
+  color: var(--t-strip-picked-text);
+  border-color: var(--t-strip-picked-bar);
+}
+button.strip-button[data-year="all"][aria-pressed="true"] {
+  background: var(--t-strip-all-ground);
+  color: var(--t-strip-all-ink);
+  border-color: var(--t-strip-all-ground);
+}
+.distance-sentence { margin: 0.8rem 1rem 0; color: var(--t-small-print-text); }
+/* Text blocks keep the width of the list column, wherever the parts stand. */
+.from-line, .rule-text, .no-trip-line, .trip-absent, .trips-none, .distance-sentence, footer.small-print, .strip-sentence, .closed-count-sentence, #disk-notice { max-width: var(--m-list-width); }
+footer.small-print { margin: 0.5rem 1rem 0; color: var(--t-small-print-text); }
+footer.small-print p { margin: 0.2rem 0; }
+#disk-notice { margin: 0; padding: 0.5rem 1rem; background: var(--t-bar-ground); color: var(--t-bar-text-secondary); }
+
+/* Under 1100 px the parts stack: the top bar wraps, the list with the open account under its own row, the picture, the small print. */
+@media (max-width: 1100px) {
+  body { height: auto; display: block; }
+  html, body { height: auto; }
+  #main { display: flex; flex-direction: column; overflow: visible; }
+  #answer { position: static; width: auto; order: 1; margin: var(--m-list-inset); max-height: none; }
+  #scene { position: relative; order: 2; height: var(--m-stacked-scene-height); inset: auto; }
+  li.account[data-open="true"] .details { position: static; width: auto; max-width: var(--m-list-width); }
+  .strip { position: static; }
+  /* The buttons may wrap to another row; each row stands on its own baseline, and no word is cut. */
+  .strip-buttons { flex-wrap: wrap; align-items: flex-end; row-gap: var(--t-radius-middle); }
+  #scene .scene-credit, #scene-controls { left: var(--m-list-inset); }
+  /* The top bar wraps, and every control's label stands above its box or its buttons. */
+  #top-bar { padding-top: var(--m-list-inset); padding-bottom: var(--m-list-inset); }
+  #top-bar form { flex-wrap: wrap; align-items: flex-end; gap: var(--m-list-inset); }
+  #top-bar .field { flex-direction: column; align-items: flex-start; gap: 0; }
+  #top-bar .group { flex-wrap: wrap; align-items: flex-start; }
+  #top-bar .group-label, #top-bar .group[aria-label="How you travel"] .group-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; flex-basis: 100%; }
+}
+
+/* The sheet: the answer as text, with no buttons, no picture and no controls. */
+@media print {
+  html, body { height: auto; background: var(--t-sheet-ground); color: var(--t-sheet-text); }
+  #top-bar, #scene, #scene-controls, #disk-notice, .maps-buttons { display: none; }
+  #main { position: static; overflow: visible; }
+  .strip { position: static; }
+  #answer { position: static; width: auto; overflow: visible; background: var(--t-sheet-ground); color: var(--t-sheet-text); border: none; }
+  button.row { background: transparent; color: var(--t-sheet-text); border: none; }
+  button.row .minutes, li.account[data-open="true"] > button.row .minutes { background: transparent; color: var(--t-sheet-text); }
+  li.account .details, li.account[data-open="true"] .details { display: block; position: static; width: auto; overflow: visible; padding: 0 1rem; }
+  .strip-sentence, .closed-count-sentence { color: var(--t-sheet-text); }
+  .strip-buttons { display: none; }
+  .from-line, .rule-text, .no-trip-line, .trip-absent, .trips-none, .details .label, footer.small-print, .distance-sentence { color: var(--t-text-secondary); }
+}
+</style>
 </head>
 <body>
-<h1>Night Teller</h1>
+<div id="top-bar">
 <form id="search-form">
-<p>
 <label for="postcode">Postcode (five digits)</label>
 <input type="text" id="postcode">
-</p>
-<p>
 <label for="reach">Reach (kilometres)</label>
 <input type="number" id="reach" value="10">
-</p>
-<p>
 <button type="submit">Show low-cost accounts</button>
-</p>
 </form>
+</div>
+<div id="main">
+<div id="scene" role="group" aria-label="The picture of the answer"></div>
+<div id="scene-controls"></div>
 <div id="answer"></div>
+</div>
 <p id="disk-notice">This page needs the local server. Start it with npm run dev and open the page from there. Opening the file directly from disk will not work.</p>
 <script type="module" src="./dist/page/dom.js"></script>
 </body>

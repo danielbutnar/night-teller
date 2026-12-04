@@ -8,7 +8,7 @@ import {
   resolveFileUrl,
   resolveModuleUrl,
 } from '../src/page/dom.js';
-import { FILE_ORDER, firstFailure } from '../src/page/loading.js';
+import { CORE_FILES, FILE_ORDER, firstFailure } from '../src/page/loading.js';
 import { FakeDocument, makePage } from './page-fake-dom.js';
 
 type Call = { url: string; init: unknown };
@@ -50,12 +50,12 @@ describe('resolving addresses', () => {
 });
 
 describe('loadAllFiles', () => {
-  it('Req 12.3, 12.9: asks for exactly the nine FILE_ORDER paths, with the same request every time', async () => {
+  it('Req 12.3, 12.9: asks for exactly the eleven FILE_ORDER paths, with the same request every time', async () => {
     const first = makeFetch();
     const second = makeFetch();
     await loadAllFiles(first.fetchFn);
     await loadAllFiles(second.fetchFn);
-    expect(FILE_ORDER).toHaveLength(9);
+    expect(FILE_ORDER).toHaveLength(11);
     expect(first.calls.map((c) => c.url).sort()).toEqual([...FILE_ORDER].map(resolveFileUrl).sort());
     expect(second.calls.map((c) => c.url).sort()).toEqual(first.calls.map((c) => c.url).sort());
     const byUrl = (cs: Call[]) => new Map(cs.map((c) => [c.url, JSON.stringify(c.init ?? null)]));
@@ -80,7 +80,7 @@ describe('loadAllFiles', () => {
 
   for (const behaviour of ['refuse', 'status500', 'empty'] as const) {
     it(`Req 10.1, 10.6: a fetch that ${behaviour === 'refuse' ? 'refuses' : behaviour === 'status500' ? 'fails' : 'answers with invalid content'} for each file in turn is an Error for that path, and firstFailure names it`, async () => {
-      for (const bad of FILE_ORDER) {
+      for (const bad of CORE_FILES) {
         // Empty text is invalid only for the Rule_File (readRuleText); other files are checked by their readers later.
         if (behaviour === 'empty' && bad !== 'data/accounts/low-cost-rule.txt') continue;
         const { fetchFn } = makeFetch((url) => (url === resolveFileUrl(bad) ? behaviour : 'ok'));

@@ -51,7 +51,7 @@ const CASE = (s: string, picks: boolean[]): string =>
   [...s].map((c, i) => (picks[i % picks.length] ? c.toUpperCase() : c)).join('');
 
 const TRAILERS = ['/', '.', ' ', '%00', '%20', '\\', '/.', '/..', '?x=1', '#frag', ';', '::$DATA', '%2e', '//'];
-const TRAVERSE_FROM = ['/dist', '/data/cache', '/data/accounts', '/dist/page', '/data', ''];
+const TRAVERSE_FROM = ['/dist', '/data/cache', '/data/accounts', '/data/derived', '/dist/page', '/data', ''];
 
 const bools = fc.array(fc.boolean(), { minLength: 1, maxLength: 12 });
 const mutation = fc.oneof(

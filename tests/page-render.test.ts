@@ -7,6 +7,7 @@ import { RULE_HEADING } from '../src/page/rule.js';
 import { makeRow, makeListed, makeListedAnswer, PAGE_DATES } from './page-generators.js';
 import { allElements, countOccurrences, makePage, FakeElement } from './page-fake-dom.js';
 import type { AccountRow } from '../src/accounts/read-accounts-table.js';
+import { domAnchorFindings } from './page-agency-link.js';
 
 const RULE_TEXT = 'RULE-TEXT-MARK  kept as written, with  doubled spaces';
 const POSTCODE_MSG = 'made-up postcode message';
@@ -36,9 +37,13 @@ const statementVm: ViewModel = {
 const rejectedVm: ViewModel = { kind: 'rejected', message: 'REJECTED-MARK made-up message', showDisclaimer: false };
 const loadErrorVm: ViewModel = { kind: 'load-error', message: 'LOADERR-MARK made-up message', showDisclaimer: false };
 
-function expectNoLinksOrOutsideAddresses(root: FakeElement): void {
+// bus-reach Req 9.3, 9.8: the one anchor allowed is the Agency_Link, and only where the output holds a Trip.
+// Every output here holds none, so any anchor still fails.
+function expectNoLinksOrOutsideAddresses(root: FakeElement, holdsTrip = false): void {
+  expect(domAnchorFindings(root, { holdsTrip })).toEqual([]);
   for (const el of allElements(root)) {
-    expect(['a', 'img', 'iframe', 'link', 'script', 'object', 'embed', 'form']).not.toContain(el.tagName);
+    if (el.tagName === 'a') continue;
+    expect(['img', 'iframe', 'link', 'script', 'object', 'embed', 'form']).not.toContain(el.tagName);
     expect('href' in el).toBe(false);
     for (const [name, value] of Object.entries(el.attributes)) {
       expect(['href', 'src', 'action', 'srcset', 'data']).not.toContain(name);
@@ -67,6 +72,28 @@ describe('render: page address and links', () => {
       const { root } = renderVm(vm);
       expectNoLinksOrOutsideAddresses(root);
     }
+  });
+
+  it('bus-reach Req 9.3, 9.6, 9.8, 9.10: the check finds a second anchor to a made-up address, and the Agency_Link in an output with no Trip', () => {
+    const { doc, root } = makePage();
+    const link = doc.createElement('a');
+    link.setAttribute('href', 'https://www.rtcsnv.com/');
+    link.append('RTC');
+    root.appendChild(link);
+    // With a Trip the Agency_Link alone passes; without one it fails (Req 9.6).
+    expect(() => expectNoLinksOrOutsideAddresses(root, true)).not.toThrow();
+    expect(() => expectNoLinksOrOutsideAddresses(root)).toThrow();
+    // A second anchor, to a made-up address, fails even with a Trip.
+    const second = doc.createElement('a');
+    second.setAttribute('href', 'https://madeup.example/y');
+    root.appendChild(second);
+    expect(() => expectNoLinksOrOutsideAddresses(root, true)).toThrow();
+    // Another element holding an href fails too.
+    const { doc: doc2, root: root2 } = makePage();
+    const span = doc2.createElement('span');
+    span.setAttribute('href', 'https://www.rtcsnv.com/');
+    root2.appendChild(span);
+    expect(() => expectNoLinksOrOutsideAddresses(root2, true)).toThrow();
   });
 
   it('Req 6.6, 11.11: the label of page_address is "the address of the low-cost account\'s page"', () => {

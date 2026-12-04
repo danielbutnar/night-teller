@@ -6,6 +6,7 @@ import { INVALID_POSTCODE_MESSAGE, INVALID_REACH_MESSAGE } from '../src/page/req
 import { allElements, makePage, type FakeElement } from './page-fake-dom.js';
 import { hostileArb, makeListed, makeListedAnswer, makeRow } from './page-generators.js';
 import type { AccountRow } from '../src/accounts/read-accounts-table.js';
+import { domAnchorFindings } from './page-agency-link.js';
 
 // Feature: plain-screen, Property 5: No Shown_Cell, statement or label is rendered as a link or as markup.
 // **Validates: Requirements 6.1, 6.2, 6.4, 6.5**
@@ -28,9 +29,13 @@ function rowWith(n: number, p: string[]): AccountRow {
   });
 }
 
-function assertNoLinkOrMarkup(root: FakeElement): void {
+// bus-reach Req 9.3, 9.8: the Agency_Link is the one anchor allowed, and only where the output holds a Trip.
+// The views here hold none, so any anchor still throws.
+function assertNoLinkOrMarkup(root: FakeElement, holdsTrip = false): void {
+  const anchorFindings = domAnchorFindings(root, { holdsTrip });
+  if (anchorFindings.length > 0) throw new Error(`anchor check: ${anchorFindings.join('; ')}`);
   for (const el of allElements(root)) {
-    if (el === root) continue;
+    if (el === root || el.tagName === 'a') continue;
     if (!ALLOWED_TAGS.has(el.tagName)) throw new Error(`forbidden element <${el.tagName}>`);
     for (const a of FORBIDDEN_ATTRS) {
       if (a in el.attributes || a in el) throw new Error(`forbidden attribute ${a} on <${el.tagName}>`);
@@ -45,6 +50,24 @@ function renderVm(vm: ViewModel): FakeElement {
 }
 
 describe('render: no link and no markup (Property 5)', () => {
+  it('bus-reach Req 9.3, 9.6, 9.8, 9.10: the check lets the Agency_Link through with a Trip only, and throws on a second anchor or another href', () => {
+    const { doc, root } = makePage();
+    const link = doc.createElement('a');
+    link.setAttribute('href', 'https://www.rtcsnv.com/');
+    root.appendChild(link);
+    expect(() => assertNoLinkOrMarkup(root, true)).not.toThrow();
+    expect(() => assertNoLinkOrMarkup(root)).toThrow();
+    const second = doc.createElement('a');
+    second.setAttribute('href', 'https://madeup.example/z');
+    root.appendChild(second);
+    expect(() => assertNoLinkOrMarkup(root, true)).toThrow();
+    const { doc: d2, root: r2 } = makePage();
+    const li = d2.createElement('li');
+    li.setAttribute('href', 'https://www.rtcsnv.com/');
+    r2.appendChild(li);
+    expect(() => assertNoLinkOrMarkup(r2, true)).toThrow();
+  });
+
   it('Req 6.1, 6.2, 6.4, 6.5: hostile text in every Shown_Cell and the Rule_Text of a listed page stays plain text', () => {
     fc.assert(
       fc.property(

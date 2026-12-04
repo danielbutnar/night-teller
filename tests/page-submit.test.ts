@@ -61,6 +61,8 @@ function madeUpFiles(n: number): Map<string, string> {
     [f[6] as string, JSON.stringify({ requestedAt: '2026-11-02', recordsReceived: offices.length })],
     [f[7] as string, `GEOID|INTPTLAT|INTPTLONG\n${POSTCODE}|${LAT}|${LON}\n99999|x|y\n`],
     [f[8] as string, JSON.stringify({ requestedAt: '2026-11-03', rowsReceived: 2 })],
+    [f[9] as string, '[]'],
+    [f[10] as string, JSON.stringify({ requestedAt: '2026-11-04', recordsReceived: 0 })],
   ]);
 }
 
@@ -318,7 +320,7 @@ describe('submit wiring', () => {
     expect(classNames(w)).not.toContain('load-error');
     expect(classNames(w)).not.toContain('rejected');
     expect(w.answer.textContent).toContain(DISCLAIMER);
-    expect(w.fetchCalls.length).toBe(FILE_ORDER.length); // one load of nine files, no second
+    expect(w.fetchCalls.length).toBe(FILE_ORDER.length + 1); // one load of nine files and the Trips_File (bus-reach 7.14), no second
     expect(w.form.listenerCount).toBe(1);
   });
 
@@ -346,7 +348,10 @@ describe('submit wiring', () => {
     }
     expect(seen[1]).toBe(seen[0]);
     expect(seen[2]).toBe(seen[0]);
-    expect(JSON.parse(seen[0] as string).map((c: { url: string }) => c.url).sort()).toEqual([...FILE_ORDER].sort());
+    // The nine fixed paths and the one path of the Trips_File (bus-reach Requirement 7, criterion 14, changed 4 December 2026).
+    expect(JSON.parse(seen[0] as string).map((c: { url: string }) => c.url).sort()).toEqual(
+      [...FILE_ORDER, 'data/derived/trips.json'].sort(),
+    );
   });
 
   it('Req 1.1: the Answer is written below the two boxes', async () => {

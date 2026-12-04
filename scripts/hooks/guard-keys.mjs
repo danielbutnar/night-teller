@@ -8,6 +8,7 @@
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { normalizePath, REPO_ROOT } from './guard-paths.mjs';
+import { judge as judgeShellWrites } from './guard-shell-writes.mjs';
 
 export const HOOK_NAME = 'Guard the keys';
 
@@ -260,6 +261,80 @@ export function isToolIdsLoad(event) {
   });
 }
 
+const isNonEmptyString = (v) => typeof v === 'string' && v !== '';
+const isAbsent = (v) => v === null || v === undefined;
+
+/** True when the input is an object whose keys outside `listed` hold no value (null counts as none). */
+function holdsOnly(input, listed) {
+  if (input === null || typeof input !== 'object' || Array.isArray(input)) return false;
+  return Object.entries(input).every(([k, v]) => listed.includes(k) || isAbsent(v));
+}
+
+/**
+ * True for a call of the tool named exactly get_process_output whose input
+ * holds only terminalId (a non-empty string or a number) and lines (null or a
+ * whole number from 0 up). Such a call reads no file.
+ */
+export function isTerminalOutputRead(event) {
+  if (event === null || typeof event !== 'object' || event.tool_name !== 'get_process_output') return false;
+  const input = event.tool_input;
+  if (!holdsOnly(input, ['terminalId', 'lines'])) return false;
+  const id = input.terminalId;
+  if (!(isNonEmptyString(id) || (typeof id === 'number' && Number.isFinite(id)))) return false;
+  const lines = input.lines;
+  return isAbsent(lines) || (Number.isInteger(lines) && lines >= 0);
+}
+
+/**
+ * For a call of the tool named exactly control_pwsh_process whose input holds
+ * only action (non-empty string), terminalId (non-empty string, number or
+ * null), command (string or null) and cwd (string or null): returns
+ * { command, cwd }. Any other shape returns null.
+ */
+export function terminalControlInput(event) {
+  if (event === null || typeof event !== 'object' || event.tool_name !== 'control_pwsh_process') return null;
+  const input = event.tool_input;
+  if (!holdsOnly(input, ['action', 'terminalId', 'command', 'cwd'])) return null;
+  if (!isNonEmptyString(input.action)) return null;
+  const id = input.terminalId;
+  if (!(isAbsent(id) || isNonEmptyString(id) || (typeof id === 'number' && Number.isFinite(id)))) return null;
+  const { command, cwd } = input;
+  if (!(isAbsent(command) || typeof command === 'string')) return null;
+  if (!(isAbsent(cwd) || typeof cwd === 'string')) return null;
+  return { command: isAbsent(command) ? null : command, cwd: isAbsent(cwd) ? null : cwd };
+}
+
+/** Returns a one-line reason when this terminal call is refused, else null. Both judges run here. */
+export function judgeTerminalControl({ command, cwd }) {
+  if (command !== null) {
+    const reason = judgeShell(command) ?? judgeShellWrites(command);
+    if (reason) return reason;
+  }
+  if (cwd !== null) {
+    const n = normalizePath(cwd);
+    if (!n.ok) return `refused, the working folder: ${n.reason}`;
+    if (n.path !== '') return 'refused, the working folder is not the root of this workspace';
+  }
+  return null;
+}
+
+function logTerminalRefusal(reason) {
+  const file = process.env.HOOK_LOG || join(REPO_ROOT, 'docs', 'kiro', 'hook-log.jsonl');
+  const line = JSON.stringify({
+    time: new Date().toISOString(),
+    hook: HOOK_NAME,
+    tool: 'control_pwsh_process',
+    result: 'refused',
+    reason,
+  });
+  try {
+    mkdirSync(dirname(file), { recursive: true });
+    appendFileSync(file, `${line}\n`);
+  } catch {
+    // A failed log write must not let the call through.
+  }
+}
+
 function main() {
   let event = null;
   let text = '';
@@ -270,6 +345,23 @@ function main() {
     parsed = true;
   } catch {
     event = null;
+  }
+  const toolName = event !== null && typeof event === 'object' ? event.tool_name : undefined;
+  if (toolName === 'get_process_output' || toolName === 'control_pwsh_process') {
+    // These two tools get only the exact shapes judged here; nothing else is read for them.
+    const control = terminalControlInput(event);
+    if (toolName === 'get_process_output' ? isTerminalOutputRead(event) : control !== null) {
+      const reason = control ? judgeTerminalControl(control) : null;
+      if (reason) {
+        logTerminalRefusal(reason);
+        process.stderr.write(`${HOOK_NAME}: ${reason}\n`);
+        process.exit(2);
+      }
+      process.exit(0);
+    }
+    logUnread({ event });
+    process.stderr.write(`${HOOK_NAME}: the guard could not read the event\n`);
+    process.exit(2);
   }
   if (
     event === null ||

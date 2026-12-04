@@ -214,7 +214,24 @@ The table of accounts holds what the entry's author read on each bank's own webs
 
 - Kiro calls this hosted service, named in `.kiro/settings/mcp.json`, for the documentation of libraries; the app does not call it. Its terms are the Upstash Terms of Service, https://upstash.com/trust/terms.pdf, and the Context7 Addendum, https://upstash.com/trust/context7addendum.pdf, both listed at https://upstash.com/docs/common/help/legal, the page that the link "Legal" of https://context7.com/ opens (seen on 2 December 2026). Terms not read.
 
+## 17. The OpenStreetMap files
+
+- **What is used:** two files in this repository for each demonstration postcode: the streets and parks (`data/streets/`) and the outlines of the buildings (`data/buildings/`).
+- **Source:** OpenStreetMap, fetched once by a script that is run outside Kiro, after its address is read. Nothing is fetched while a visitor uses the app.
+- **Terms, as read:** the Open Database License 1.0, as `docs/research/tech-additions.md` and `docs/research/tech-additions-3d.md` give it. Date read: 25 November 2026. The licence's own text was not opened for this entry, so no sentence of it is quoted here.
+- **What the terms ask:** the credit "© OpenStreetMap contributors" on the picture. The files stay under that licence, and the README says so. The credit is shown as plain text on the screen and as a link to https://www.openstreetmap.org/copyright in the README.
+- **Date each file was fetched:** written here when the files exist. Not yet written: the files are put in place by the maintainer.
+
+## 18. The Barlow typefaces
+
+- **What is used:** Barlow (400, 500, 600) and Barlow Semi Condensed (600), as font files in `data/fonts/`, loaded from the page's own origin.
+- **Source:** the fonts' own repository or Google Fonts, downloaded once. Nothing is fetched while a visitor uses the app.
+- **Terms, as read:** the SIL Open Font License 1.1, as `docs/research/tech-additions.md` gives it. Date read: 25 November 2026. The licence's own text was not opened for this entry, so no sentence of it is quoted here.
+- **What the terms ask:** the licence text and the copyright notice travel with the files. No credit on the page. The copyright notice is written here when the files are in place.
+
 ## Sources and credits
+
+**Note of 4 December 2026.** Sections 7 to 14 (the laser survey, the aerial photographs, the terrain tiles, the sky photograph, Source Serif 4, Libre Franklin, three.js and laz-perf) are of sources weighed for an earlier design and not used. None of them is credited on the screen or in the README, and the text block below is not copied for them.
 
 Text for a README section. After each line: the kind of duty. Items whose terms were not read are left out here and are listed below.
 
@@ -254,6 +271,8 @@ Their terms were not read, or no page gives a credit form.
 
 The repository is planned as public with the MIT licence. A data source may need a notice of its own.
 
+- **The OpenStreetMap files** (`data/streets/`, `data/buildings/`). Open Database License 1.0, section 17. They stay under that licence, with the credit "© OpenStreetMap contributors".
+- **The Barlow font files** (`data/fonts/`). SIL Open Font License 1.1, section 18. The licence text and the copyright notice sit beside the files.
 - **The typeface files** (Source Serif 4, Libre Franklin). SIL Open Font License, Version 1.1. The licence text and the copyright line must sit beside the files: "provided that each copy contains the above copyright notice and this license". They must stay under that licence: "The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this license, and must not be distributed under any other license." (condition 5)
 - **Copies of federal data under `data/cache/`.** By source:
   - USGS laser survey: public domain.

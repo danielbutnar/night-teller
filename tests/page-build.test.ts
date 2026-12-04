@@ -8,6 +8,7 @@ import { allElements, countOccurrences, FakeElement, makePage } from "./page-fak
 import fc from "fast-check";
 import { hostileArb, makeListed, makeListedAnswer, makeRow } from "./page-generators.js";
 import { BANNED_WORDS, bare, claims, FORBIDDEN_CLAIMS } from "./page-words.js";
+import { domAnchorFindings, linkFindings, textAnchorFindings, textHoldsTrip } from "./page-agency-link.js";
 
 type ViewModelModule = typeof import("../src/page/view-model.js");
 type DomModule = typeof import("../src/page/dom.js");
@@ -64,19 +65,8 @@ function stripComments(src: string): string {
   return out;
 }
 
-// What account-terms Req 7.1, 7.2 forbid, found in markup or in code (comments already removed).
-function linkFindings(text: string): string[] {
-  const checks: Array<[string, RegExp]> = [
-    ["anchor or image or icon-link markup", /<\s*(a|img|image|picture|svg|object|embed|iframe)\b|<\s*link\b[^>]*\bicon\b/i],
-    ["href", /\bhref\b/i],
-    ["src or action naming a scheme or a host", /\b(src|action)\s*=\s*["']?\s*([a-z][a-z0-9+.-]*:|\/\/)/i],
-    ["src, srcset or action attribute set by code", /\bsetAttribute\s*\(\s*["'`]\s*(src|srcset|action)\b|\.(src|srcset|action)\s*=[^=]/i],
-    ["createElement of a link or image element", /createElement\s*\(\s*["'`]\s*(a|img|link|image|picture|svg|object|embed|iframe)\s*["'`]/i],
-    ["image file reference", /\.(png|jpe?g|gif|svg|ico|webp|bmp|avif)\b/i],
-    ["style that loads an address", /\burl\s*\(|@import\b/i],
-  ];
-  return checks.filter(([, re]) => re.test(text)).map(([name]) => name);
-}
+// linkFindings (what account-terms Req 7.1, 7.2 forbid) now lives in tests/page-agency-link.ts, with the
+// one allowance of bus-reach Req 9.3: the Agency_Link, and only where the text holds a Trip.
 
 // The Banned_Words, the claim lists and the naming rule (bare) all come from tests/page-words.ts.
 function bannedFindings(s: string): string[] {
@@ -160,11 +150,16 @@ describe("page build", () => {
 
   it("account-terms Req 7.1, 7.2: `index.html` and the built modules hold no anchor, no `href`, no image element, no icon `link`, no reference to an image file, no `src` or `action` that names a scheme or a host, and no style that loads an address", () => {
     const html = readFileSync(join(repoRoot, "index.html"), "utf8").replace(/<!--[\s\S]*?-->/g, "");
-    expect(linkFindings(html), "index.html").toEqual([]);
+    // bus-reach Req 9.10: index.html holds no Trip, so it holds no anchor at all; a built module may hold the
+    // Agency_Link (one anchor, one href) when it handles Trips, and nothing else of the kind.
+    expect(textAnchorFindings(html, { holdsTrip: false }), "index.html").toEqual([]);
     const files = jsFiles(outDir);
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
-      expect(linkFindings(stripComments(readFileSync(file, "utf8"))), file).toEqual([]);
+      const code = stripComments(readFileSync(file, "utf8"));
+      // account-terms Req 7 as amended by designed-screen: the picture is inline SVG built by the app, so a built module
+      // may hold an svg element and url() that holds only a fragment starting with #.
+      expect(textAnchorFindings(code, { holdsTrip: textHoldsTrip(code), inlineSvg: true }), file).toEqual([]);
     }
     // The scan itself finds each planted fault.
     expect(linkFindings('<a href="x">y</a>')).toContain("anchor or image or icon-link markup");
@@ -173,6 +168,98 @@ describe("page build", () => {
     expect(linkFindings("a { background: url(x) }")).toContain("style that loads an address");
     expect(linkFindings("el.setAttribute('href', v)")).toContain("href");
     expect(stripComments("a(); // href\n/* <a> */ b('//href');")).toBe("a(); \n b('//href');");
+  });
+
+  it("account-terms Req 7.1, 7.2 (amended by designed-screen): in a built module the scan allows an inline svg element and url() holding only a # fragment, and still refuses every other url(), every .svg file name and every other element", () => {
+    const allow = { holdsTrip: false, inlineSvg: true };
+    const strict = { holdsTrip: false };
+    // Allowed in a built module.
+    expect(textAnchorFindings('s = \'<svg viewBox="0 0 1 1"><path fill="url(#glow)"/></svg>\';', allow)).toEqual([]);
+    expect(textAnchorFindings('s = "url( \'#a\' ) url(\\"#b\\")";', allow)).toEqual([]);
+    expect(textAnchorFindings('doc.createElement("svg");', allow)).toEqual([]);
+    // A member called svg (the picture's own `streets.svg`) is code, not a file name.
+    expect(textAnchorFindings('p.push(`<g>${streets.svg}</g>`); a = out.svg; f(o.svg, 1);', allow)).toEqual([]);
+    // Still refused there.
+    for (const name of ['"a.svg"', "'a.svg?v=1'", "`a.svg`", '"a.svg#x"']) expect(textAnchorFindings(`x = ${name};`, allow), name).toContain("image file reference");
+    expect(textAnchorFindings('x = "url(a.png)";', allow)).toContain("style that loads an address");
+    expect(textAnchorFindings('x = "url(https://madeup.example/a)";', allow)).toContain("style that loads an address");
+    expect(textAnchorFindings('x = "url(#a) url(b)";', allow)).toContain("style that loads an address");
+    expect(textAnchorFindings('x = "url(/#a)";', allow)).toContain("style that loads an address");
+    expect(textAnchorFindings('x = "@import";', allow)).toContain("style that loads an address");
+    expect(textAnchorFindings('x = "shape.svg";', allow)).toContain("image file reference");
+    expect(textAnchorFindings('x = "url(#a) shape.svg";', allow)).toContain("image file reference");
+    expect(textAnchorFindings('<img src="a">', allow)).toContain("anchor or image or icon-link markup");
+    expect(textAnchorFindings('<a href="x">y</a>', allow)).toContain("anchor or image or icon-link markup");
+    expect(textAnchorFindings('<iframe></iframe>', allow)).toContain("anchor or image or icon-link markup");
+    expect(textAnchorFindings('doc.createElement("img");', allow)).toContain("createElement of a link or image element");
+    // Without the allowance (index.html, every other scan) the svg element and any url() are still refused.
+    expect(textAnchorFindings('<svg></svg>', strict)).toContain("anchor or image or icon-link markup");
+    expect(textAnchorFindings('doc.createElement("svg");', strict)).toContain("createElement of a link or image element");
+    expect(textAnchorFindings('x = "url(#a)";', strict)).toContain("style that loads an address");
+  });
+
+  it("Req 22.11: `@font-face` addresses that are relative and under `data/fonts/` pass the scan, and a planted `@font-face` address outside `data/fonts/`, a planted absolute address, and a planted second anchor each fail it", () => {
+    const face = (address: string): string => `@font-face { font-family: "Made Up"; src: url(${address}) format("woff2"); }`;
+    for (const opts of [{ holdsTrip: false }, { holdsTrip: false, inlineSvg: true }]) {
+      // Allowed: relative, under data/fonts/, a font file, plain or quoted.
+      expect(textAnchorFindings(face("data/fonts/made-up-400.woff2"), opts)).toEqual([]);
+      expect(textAnchorFindings(face('"data/fonts/made-up-600.woff"'), opts)).toEqual([]);
+      expect(textAnchorFindings(`${face("data/fonts/a.woff2")}\n${face("data/fonts/b.woff2")}`, opts)).toEqual([]);
+      // Refused: outside data/fonts/, absolute, a scheme, a host, a climb, a non-font file.
+      for (const bad of [
+        "data/other/made-up.woff2",
+        "fonts/made-up.woff2",
+        "/data/fonts/made-up.woff2",
+        "./data/fonts/../made-up.woff2",
+        "data/fonts/../../made-up.woff2",
+        "https://madeup.example/made-up.woff2",
+        "//madeup.example/made-up.woff2",
+        "data/fonts/made-up.png",
+        "data/fonts/made-up.svg",
+        "data/fonts/",
+      ]) {
+        expect(textAnchorFindings(face(bad), opts), bad).not.toEqual([]);
+      }
+      // One good and one bad address in the same text: the bad one is still found.
+      expect(textAnchorFindings(`${face("data/fonts/a.woff2")}\n${face("https://madeup.example/b.woff2")}`, opts)).not.toEqual([]);
+      // The same address outside an @font-face rule is still a style that loads an address.
+      expect(textAnchorFindings("a { background: url(data/fonts/a.woff2) }", opts)).toContain("style that loads an address");
+      // A second anchor beside a good @font-face still fails.
+      expect(textAnchorFindings(`${face("data/fonts/a.woff2")} <a href="https://madeup.example/">x</a>`, opts)).not.toEqual([]);
+      expect(textAnchorFindings(`${face("data/fonts/a.woff2")} <a href="https://www.rtcsnv.com/">x</a> <a href="https://www.rtcsnv.com/">y</a>`, { ...opts, holdsTrip: true })).not.toEqual([]);
+    }
+  });
+
+  it("bus-reach Req 9.3, 9.6, 9.8, 9.10: the scan allows the Agency_Link once, with a Trip, and finds a second anchor, another href, and the Agency_Link without a Trip on planted made-up strings", () => {
+    const agency = '<a href="https://www.rtcsnv.com/">RTC</a>';
+    const other = '<a href="https://madeup.example/x">y</a>';
+    // Allowed: the one Agency_Link, with a Trip.
+    expect(textAnchorFindings(`trips ${agency}`, { holdsTrip: true })).toEqual([]);
+    // A second anchor to a made-up address still fails, and so does a second Agency_Link.
+    expect(textAnchorFindings(`trips ${agency} ${other}`, { holdsTrip: true })).not.toEqual([]);
+    expect(textAnchorFindings(`trips ${agency} ${agency}`, { holdsTrip: true })).not.toEqual([]);
+    // The Agency_Link with no Trip fails (Req 9.6).
+    expect(textAnchorFindings(agency, { holdsTrip: false })).not.toEqual([]);
+    expect(textHoldsTrip("made-up text with no such word")).toBe(false);
+    expect(textHoldsTrip("a made-up trip")).toBe(true);
+    // The same in code: one createElement("a") with the Agency_Link's href is allowed; a second, or another href, is not.
+    const code = 'const a = document.createElement("a"); a.setAttribute("href", AGENCY_LINK_HREF);';
+    expect(textAnchorFindings(code, { holdsTrip: true })).toEqual([]);
+    expect(textAnchorFindings(code, { holdsTrip: false })).not.toEqual([]);
+    expect(textAnchorFindings(`${code} const b = document.createElement("a");`, { holdsTrip: true })).not.toEqual([]);
+    expect(textAnchorFindings('const a = document.createElement("a"); a.setAttribute("href", "https://madeup.example/");', { holdsTrip: true })).not.toEqual([]);
+    expect(textAnchorFindings('x.setAttribute("href", v); y.setAttribute("href", AGENCY_LINK_HREF);', { holdsTrip: true })).not.toEqual([]);
+    // The tree check, planted: a second anchor and a Trip-less Agency_Link fail on the made-up document.
+    const { doc, root } = makePage();
+    const first = doc.createElement("a");
+    first.setAttribute("href", "https://www.rtcsnv.com/");
+    root.appendChild(first);
+    expect(domAnchorFindings(root, { holdsTrip: true })).toEqual([]);
+    expect(domAnchorFindings(root, { holdsTrip: false })).not.toEqual([]);
+    const second = doc.createElement("a");
+    second.setAttribute("href", "https://madeup.example/x");
+    root.appendChild(second);
+    expect(domAnchorFindings(root, { holdsTrip: true })).not.toEqual([]);
   });
 
   it("account-terms Req 7.3, 7.5: a made-up table whose cells hold a web address, angle brackets with an ampersand and a script-shaped text renders the Standards_Cell as plain text with no link", async () => {
@@ -335,6 +422,170 @@ describe("page build", () => {
       { numRuns: 100 },
     );
   }, 60000);
+
+  // bus-reach, task 12.1: the Built_Page with made-up Trips_Files. The one build above, the built modules imported by
+  // file URL, the made-up document. Every expected sentence is written out here from the Glossary.
+  type TripsModule = typeof import("../src/page/trips.js");
+  const TRIP_POSTCODE = "89169";
+  const TRIP_RECORD = { serviceDay: "2027-02-09", startTime: "08:45", reachKm: 10, feedVersion: null as string | null };
+  const AGENCY_NAME_TEXT = "Regional Transportation Commission of Southern Nevada (RTC)";
+  const AGENCY_LINE_TEXT = "This app is unofficial and is not endorsed by, sponsored by or affiliated with the RTC.";
+  const AGENCY_HREF = "https://www.rtcsnv.com/";
+
+  async function loadBuiltTrips(): Promise<{ vm: ViewModelModule; dom: DomModule; trips: TripsModule }> {
+    const { vm, dom } = await loadBuilt();
+    const trips = (await import(/* @vite-ignore */ pathToFileURL(join(outDir, "page", "trips.js")).href)) as TripsModule;
+    return { vm, dom, trips };
+  }
+
+  function madeUpJourney(n: number) {
+    return {
+      legs: [
+        { kind: "walk", startIso: "08:45:00", endIso: "08:52:00" },
+        {
+          kind: "ride",
+          boardingStopName: `Made Up Boarding ${n}`,
+          alightingStopName: `Made Up Alighting ${n}`,
+          boardingPosition: { lat: 36.1, lon: -115.1 },
+          alightingPosition: { lat: 36.2, lon: -115.2 },
+          departureIso: "08:57:00",
+          arrivalIso: "09:08:00",
+          routeLabel: `${n}0 Made Up Line ${n}`,
+          headsign: null,
+        },
+      ],
+      tripMinutes: 1500,
+      firstDeparture: "08:57:00",
+    };
+  }
+
+  function tripsFileText(count: number, record = TRIP_RECORD): string {
+    const list = Array.from({ length: count }, (_, i) => ({
+      postcode: TRIP_POSTCODE,
+      cert: i + 1,
+      trip: madeUpJourney(i + 1),
+      walkingJourney: { legs: [{ kind: "walk", startIso: "08:45:00", endIso: "09:30:00" }], tripMinutes: 2700, firstDeparture: null },
+    }));
+    return JSON.stringify({ record, trips: list });
+  }
+
+  async function renderBuiltTrips(fileText: string | undefined, count: number): Promise<FakeElement> {
+    const { vm, dom, trips } = await loadBuiltTrips();
+    const rows = Array.from({ length: count }, (_, i) => makeRow(i + 1));
+    const answer = makeListedAnswer(rows.map((r, i) => makeListed(r, i + 1)));
+    const model = vm.buildViewModel(answer, rows, "made-up rule text", "p", "r");
+    const names = new Map(rows.map((r, i) => [i + 1, vm.shownCell("the bank's name, from the bank's own website", `Made Up Bank ${i + 1}`)]));
+    const section = vm.buildTripsSection(trips.readTripsFile(fileText), TRIP_POSTCODE, rows.map((_, i) => i + 1), names, "bus", 45);
+    const { doc, root } = makePage();
+    dom.render(doc as unknown as Document, root as unknown as HTMLElement, model, section);
+    return root;
+  }
+
+  // What the Agency_Credit needs in the output; each missing part is a finding.
+  function creditFindings(root: FakeElement): string[] {
+    const out: string[] = [];
+    const text = root.textContent;
+    const all = allElements(root);
+    const anchors = all.filter((e) => e.tagName === "a");
+    if (countOccurrences(text, AGENCY_NAME_TEXT) < 1) out.push("Agency_Name");
+    if (!(anchors.length === 1 && anchors[0]!.attributes["href"] === AGENCY_HREF)) out.push("Agency_Link");
+    if (countOccurrences(text, AGENCY_LINE_TEXT) < 1) out.push("Agency_Line");
+    if (all.some((e) => ["img", "image", "picture", "svg", "iframe", "frame", "object", "embed"].includes(e.tagName))) out.push("image or frame");
+    return out;
+  }
+
+  it("bus-reach Req 9.7, 9.8: the built Page with one Trip and with five holds the Agency_Name, the Agency_Link and the Agency_Line, one anchor in all, no image, no frame; a planted output missing each of the three fails", async () => {
+    for (const n of [1, 5]) {
+      const root = await renderBuiltTrips(tripsFileText(n), n);
+      expect(creditFindings(root), `${n} trips`).toEqual([]);
+      expect(allElements(root).filter((e) => e.tagName === "a")).toHaveLength(1);
+      expect(domAnchorFindings(root, { holdsTrip: true })).toEqual([]);
+    }
+    // Planted outputs: each of the three taken out in turn is found.
+    const planted = (build: (doc: ReturnType<typeof makePage>["doc"], root: FakeElement) => void): string[] => {
+      const { doc, root } = makePage();
+      build(doc, root);
+      return creditFindings(root);
+    };
+    const withName = (doc: ReturnType<typeof makePage>["doc"], root: FakeElement) => {
+      const p = doc.createElement("p");
+      p.textContent = AGENCY_NAME_TEXT;
+      root.appendChild(p);
+    };
+    const withLine = (doc: ReturnType<typeof makePage>["doc"], root: FakeElement) => {
+      const p = doc.createElement("p");
+      p.textContent = AGENCY_LINE_TEXT;
+      root.appendChild(p);
+    };
+    const withLink = (doc: ReturnType<typeof makePage>["doc"], root: FakeElement) => {
+      const a = doc.createElement("a");
+      a.setAttribute("href", AGENCY_HREF);
+      a.textContent = "RTC";
+      root.appendChild(a);
+    };
+    expect(planted((d, r) => { withName(d, r); withLine(d, r); withLink(d, r); })).toEqual([]);
+    expect(planted((d, r) => { withLine(d, r); withLink(d, r); })).toContain("Agency_Name");
+    expect(planted((d, r) => { withName(d, r); withLine(d, r); })).toContain("Agency_Link");
+    expect(planted((d, r) => { withName(d, r); withLink(d, r); })).toContain("Agency_Line");
+    expect(planted((d, r) => { withName(d, r); withLine(d, r); withLink(d, r); withLink(d, r); })).toContain("Agency_Link");
+    expect(planted((d, r) => { withName(d, r); withLine(d, r); withLink(d, r); r.appendChild(d.createElement("img")); })).toContain("image or frame");
+  });
+
+  it("bus-reach Req 13.8: the built Page with one Trip and with five holds the Day_And_Time of a made-up Trips_Record that differs from the Settings_File; a planted output without it fails", async () => {
+    const holdsDayAndTime = (text: string) => text.includes(TRIP_RECORD.serviceDay) && text.includes(TRIP_RECORD.startTime);
+    for (const n of [1, 5]) {
+      const text = (await renderBuiltTrips(tripsFileText(n), n)).textContent;
+      expect(holdsDayAndTime(text), `${n} trips`).toBe(true);
+      expect(text).not.toContain("2026-11-24");
+    }
+    const text = (await renderBuiltTrips(tripsFileText(1), 1)).textContent;
+    expect(holdsDayAndTime(text.split(TRIP_RECORD.serviceDay).join("made-up day"))).toBe(false);
+    expect(holdsDayAndTime(text.split(TRIP_RECORD.startTime).join("made-up time"))).toBe(false);
+  });
+
+  it("bus-reach Req 13.9: the made-up Feed_Version is in the Trips_File text and not in the built output", async () => {
+    const fileText = tripsFileText(2, { ...TRIP_RECORD, feedVersion: "FEEDV-MARK-BUILT-31" });
+    expect(fileText).toContain("FEEDV-MARK-BUILT-31");
+    const shown = (await renderBuiltTrips(fileText, 2)).textContent;
+    expect(shown).not.toContain("FEEDV-MARK-BUILT-31");
+    expect(shown).toContain("Made Up Bank 1");
+  });
+
+  it("bus-reach Req 8.1, 9.6, 13.11: with each unusable Trips_File of Requirement 8.6 the built Page shows the Trip_Absent_Text and no anchor", async () => {
+    const { vm } = await loadBuiltTrips();
+    const good = JSON.parse(tripsFileText(1)) as { record: Record<string, unknown>; trips: unknown[] };
+    const without = (key: string) => {
+      const record = { ...good.record };
+      delete record[key];
+      return JSON.stringify({ record, trips: good.trips });
+    };
+    const unusable: Array<[string, string | undefined]> = [
+      ["absent", undefined],
+      ["empty", ""],
+      ["not JSON", "{ this is not json"],
+      ["no Trips_Record", JSON.stringify({ trips: good.trips })],
+      ["no Service_Day", without("serviceDay")],
+      ["no Start_Time", without("startTime")],
+      ["no Reach", without("reachKm")],
+    ];
+    expect(vm.TRIP_ABSENT_TEXT.length).toBeGreaterThan(0);
+    for (const [name, fileText] of unusable) {
+      const root = await renderBuiltTrips(fileText, 1);
+      expect(countOccurrences(root.textContent, vm.TRIP_ABSENT_TEXT), name).toBe(1);
+      expect(allElements(root).filter((e) => e.tagName === "a"), name).toHaveLength(0);
+      expect(root.textContent, name).not.toContain(AGENCY_NAME_TEXT);
+      expect(domAnchorFindings(root, { holdsTrip: false }), name).toEqual([]);
+    }
+  });
+
+  it("bus-reach Req 7.14: no built module names a GTFS file or the timetable path", () => {
+    const gtfsName = /\b(agency|stops|routes|trips|stop_times|calendar|calendar_dates|feed_info|shapes|frequencies|transfers)\.txt\b|google_transit|\bdata[\\/]+timetables\b|\btimetables[\\/]/i;
+    const files = jsFiles(outDir);
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) expect(stripComments(readFileSync(file, "utf8")), file).not.toMatch(gtfsName);
+    expect("const f = 'stop_times.txt';").toMatch(gtfsName);
+    expect("load('data/timetables/x/google_transit.zip')").toMatch(gtfsName);
+  });
 
   it("account-terms Req 7.6, 8.3, 8.5: none of the above is skipped or guarded; no test of the file writes under `data/` or opens the keys file", () => {
     const own = readFileSync(join(repoRoot, "tests", "page-build.test.ts"), "utf8");

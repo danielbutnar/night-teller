@@ -77,6 +77,10 @@ export function validatePostcodeText(text: string): boolean {
 
 // Absorbs floating-point rounding at the boundary, so that an office exactly at the Reach counts.
 export const REACH_ROUNDING_ALLOWANCE = 1e-12;
+// The key of a branch the saved closings record as closed: its CERT and its office number (UNINUM).
+export function closedOfficeKey(cert: number, officeNumber: number): string {
+  return `${cert}:${officeNumber}`;
+}
 export function computeAnswer(
   postcodeText: string,
   reach: number,
@@ -86,6 +90,7 @@ export function computeAnswer(
   rows: AccountRow[],
   sourceDates: SourceDates,
   leftOut: LeftOutCounts,
+  closedOffices: ReadonlySet<string> = new Set(),
 ): Answer | RejectedRequest {
   // Step 1: the postcode text is checked first, then the Reach.
   if (!validatePostcodeText(postcodeText)) {
@@ -110,6 +115,7 @@ export function computeAnswer(
   const nearest = new Map<number, { office: Office; km: number }>();
   for (const o of offices) {
     if (!o.openFullService) continue;
+    if (closedOffices.has(closedOfficeKey(o.cert, o.officeNumber))) continue;
     const km = distanceKm(centre, o);
     const best = nearest.get(o.cert);
     if (best === undefined || km < best.km || (km === best.km && o.officeNumber < best.office.officeNumber)) {
